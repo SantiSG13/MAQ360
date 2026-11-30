@@ -1,0 +1,83 @@
+/* ===========================================
+   WelcomePage - Estilos de la página de bienvenida
+   =========================================== */
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--spacing-xl);
+  text-align: center;
+}
+
+.welcome__badge {
+  display: inline-block;
+  background-color: var(--color-primary-medium);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius-full);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-lg);
+  border: 1px solid rgba(24, 182, 176, 0.2);
+}
+
+.welcome__title {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--color-white);
+  margin-bottom: var(--spacing-md);
+  letter-spacing: -0.02em;
+}
+
+.welcome__title--accent {
+  color: var(--color-accent);
+}
+
+.welcome__description {
+  font-size: var(--font-size-lg);
+  color: var(--color-gray);
+  max-width: 540px;
+  margin-bottom: var(--spacing-2xl);
+  line-height: 1.7;
+}
+
+.welcome__status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background-color: var(--color-primary-medium);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.welcome__status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: var(--border-radius-full);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .welcome__title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .welcome__description {
+    font-size: var(--font-size-base);
+  }
+}

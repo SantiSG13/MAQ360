@@ -1,0 +1,32 @@
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Maven Wrapper jar (se permite el wrapper, se ignora lo descargado)
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+*.swp
+
+# ===== Node.js / React / Vite =====
+node_modules/
+dist/
+
+# ===== Variables de entorno =====
+.env
+.env.local
+.env.*.local
+
+# ===== Sistema operativo =====
+.DS_Store
+Thumbs.db
+desktop.ini

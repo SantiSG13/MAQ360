@@ -1,0 +1,84 @@
+/* ===========================================
+   MAQ360 - Estilos Globales
+   ===========================================
+   
+   Importamos las variables y aplicamos los estilos
+   base a todo el documento.
+   
+   "Reset" CSS: eliminamos los estilos por defecto
+   del navegador para tener un punto de partida limpio.
+*/
+
+@import './variables.css';
+
+/* ---- Reset básico ---- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* box-sizing: border-box hace que padding y border
+     se incluyan dentro del ancho/alto del elemento,
+     no se sumen por fuera. Es la forma moderna de trabajar. */
+}
+
+/* ---- Estilos base del documento ---- */
+html {
+  font-size: 16px;  /* Base para rem */
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-white);
+  background-color: var(--color-primary-dark);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Links ---- */
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-accent-light);
+}
+
+/* ---- Listas ---- */
+ul, ol {
+  list-style: none;
+}
+
+/* ---- Imágenes ---- */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ---- Botones base ---- */
+button {
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+}
+
+/* ---- Inputs base ---- */
+input, textarea, select {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+}
+
+/* ---- Contenedor raíz de React ---- */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

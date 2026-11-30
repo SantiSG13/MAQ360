@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Proyecto padre: hereda configuraciones y versiones de Spring Boot -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.16</version>
+		<relativePath/> <!-- busca el parent en el repositorio Maven, no localmente -->
+	</parent>
+
+	<!-- Identificación de NUESTRO proyecto -->
+	<groupId>com.maq360</groupId>
+	<artifactId>maq360-backend</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>maq360-backend</name>
+	<description>Backend para MAQ360 - Gestión de mantenimiento de maquinaria industrial</description>
+
+	<!-- Propiedades del proyecto -->
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+
+	<!-- Dependencias: las librerías que necesita el proyecto -->
+	<dependencies>
+		<!--
+			spring-boot-starter-web:
+			Incluye todo lo necesario para crear una API REST:
+			- Servidor web embebido (Tomcat)
+			- Spring MVC para manejar peticiones HTTP
+			- Serialización JSON con Jackson
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!--
+			spring-boot-starter-test:
+			Herramientas para pruebas:
+			- JUnit 5 para escribir tests
+			- Mockito para simular dependencias
+			- Spring Test para probar el contexto de Spring
+			scope=test: solo se usa al ejecutar pruebas, no en producción
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<!-- Configuración de compilación -->
+	<build>
+		<plugins>
+			<!--
+				spring-boot-maven-plugin:
+				Permite ejecutar la app con 'mvnw spring-boot:run'
+				y empaquetarla como un JAR ejecutable
+			-->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
