@@ -13,10 +13,13 @@ import { Eye, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useMaquinas } from '../hooks/useMaquinas';
+import { useAuth } from '../context/AuthContext';
 import './MaquinasPage.css';
 
 function MaquinasPage() {
   const { empresaActual } = useEmpresa();
+  const { usuario } = useAuth();
+  const esJefe = usuario?.rol === 'ADMINISTRADOR';
   const { maquinas, loading, error, recargar, cambiarEstado } = useMaquinas();
 
   const [busqueda, setBusqueda] = useState('');
@@ -61,10 +64,10 @@ function MaquinasPage() {
           </p>
         </div>
 
-        <Link to="/maquinas/nueva" className="btn btn--primary">
+        {esJefe && <Link to="/maquinas/nueva" className="btn btn--primary">
           <Plus size={18} />
           <span>Nueva Máquina</span>
-        </Link>
+        </Link>}
       </div>
 
       {/* Filtros de búsqueda */}
@@ -128,8 +131,8 @@ function MaquinasPage() {
                 <th>Máquina</th>
                 <th>Ubicación</th>
                 <th>Criticidad</th>
-                <th>Estado Actual</th>
-                <th>Cambiar Estado</th>
+                {esJefe && <th>Estado Actual</th>}
+                {esJefe && <th>Cambiar Estado</th>}
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -149,10 +152,10 @@ function MaquinasPage() {
                   <td>
                     <StatusBadge value={maquina.criticidad} />
                   </td>
-                  <td>
+                  {esJefe && <td>
                     <StatusBadge value={maquina.estadoOperativo} />
-                  </td>
-                  <td>
+                  </td>}
+                  {esJefe && <td>
                     <select
                       className="status-select"
                       value={maquina.estadoOperativo}
@@ -164,23 +167,24 @@ function MaquinasPage() {
                       <option value="EN_MANTENIMIENTO">En mantenimiento</option>
                       <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
                     </select>
-                  </td>
+                  </td>}
                   <td>
                     <div className="table-actions">
-                      <Link
+                      {(esJefe || usuario?.rol === 'TECNICO' || usuario?.rol === 'OPERARIO') && <Link
                         to={`/maquinas/${maquina.id}`}
                         className="icon-btn"
                         title="Ver detalle"
+                        aria-label={`Ver detalles de ${maquina.nombre}`}
                       >
                         <Eye size={16} />
-                      </Link>
-                      <Link
+                      </Link>}
+                      {esJefe && <Link
                         to={`/maquinas/${maquina.id}/editar`}
                         className="icon-btn"
                         title="Editar máquina"
                       >
                         <Pencil size={16} />
-                      </Link>
+                      </Link>}
                     </div>
                   </td>
                 </tr>

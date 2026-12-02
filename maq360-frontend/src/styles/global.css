@@ -83,6 +83,10 @@ input, textarea, select {
   flex-direction: column;
 }
 
+.route-transition {
+  min-height: 100vh;
+}
+
 /* ---- Animaciones globales elegantes ---- */
 @keyframes fadeInUp {
   from {

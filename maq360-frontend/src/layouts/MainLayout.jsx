@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Building2, Cog, Cpu, Home, LogOut, Menu, UsersRound, X } from 'lucide-react';
+import { AlertTriangle, Building2, CalendarClock, ClipboardList, Cog, Cpu, Home, LogOut, Menu, UsersRound, Wrench, X } from 'lucide-react';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
 import './MainLayout.css';
@@ -76,6 +76,19 @@ function MainLayout() {
             </NavLink>
 
             <NavLink
+              to={usuario?.rol === 'ADMINISTRADOR' ? '/tareas' : '/reportes-fallas'}
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              {usuario?.rol === 'ADMINISTRADOR' ? <ClipboardList size={18} /> : <AlertTriangle size={18} />}
+              <span>{usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Reporte de fallas'}</span>
+            </NavLink>
+
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink to="/reportes-fallas" onClick={cerrarMenu} className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}>
+              <AlertTriangle size={18} /><span>Reportes recibidos</span>
+            </NavLink>}
+
+            <NavLink
               to="/maquinas"
               onClick={cerrarMenu}
               className={({ isActive }) =>
@@ -85,6 +98,42 @@ function MainLayout() {
               <Cog size={18} />
               <span>Maquinaria</span>
             </NavLink>
+
+            {usuario?.rol === 'TECNICO' && <NavLink
+              to="/mis-mantenimientos"
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              <Wrench size={18} />
+              <span>Mis mantenimientos</span>
+            </NavLink>}
+
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
+              to="/programacion"
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              <CalendarClock size={18} />
+              <span>Horarios de operadores</span>
+            </NavLink>}
+
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
+              to="/preventivos"
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              <CalendarClock size={18} />
+              <span>Planes preventivos</span>
+            </NavLink>}
+
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
+              to="/mantenimientos"
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              <Wrench size={18} />
+              <span>Mantenimientos</span>
+            </NavLink>}
 
             {usuario?.rol === 'ADMINISTRADOR' && <NavLink
               to="/equipo"

@@ -1,0 +1,32 @@
+import { apiRequest } from './apiClient';
+
+export const ordenTrabajoService = {
+  async listar() {
+    const response = await apiRequest('/ordenes', { method: 'GET' });
+    return response.data;
+  },
+  async crear(datos) {
+    const response = await apiRequest('/ordenes', { method: 'POST', body: datos });
+    return response.data;
+  },
+  async reportar(datos) {
+    const response = await apiRequest('/ordenes/reportes', { method: 'POST', body: datos });
+    return response.data;
+  },
+  async asignar(id, empleadoId) {
+    const response = await apiRequest(`/ordenes/${id}/asignacion`, { method: 'PATCH', body: { empleadoId } });
+    return response.data;
+  },
+  async cambiarEstado(id, estado, informe) {
+    const response = await apiRequest(`/ordenes/${id}/estado`, { method: 'PATCH', body: { estado, informe } });
+    return response.data;
+  },
+  async cancelar(id) {
+    const response = await apiRequest(`/ordenes/${id}/cancelar`, { method: 'PATCH' });
+    return response.data;
+  },
+  async revisar(id, aprobado, comentario) {
+    const response = await apiRequest(`/ordenes/${id}/revision`, { method: 'PATCH', body: { aprobado, comentario } });
+    return response.data;
+  },
+};

@@ -9,7 +9,7 @@
 ---
 
 ## 1. Última etapa completada
-- **Etapa 6: Autenticación JWT, Empresas, Usuarios y Roles** *(Completada — 2026-12-01, rama `IDE`)*
+- **Etapa 7: Mantenimiento Preventivo** *(Completada — 2026-12-01, rama `IDE`)*
 
 ---
 
@@ -58,6 +58,7 @@ npm run dev
 - **Enrutamiento:** `react-router-dom`
 - **Íconos:** `lucide-react`
 - **Generación de QR:** `qrcode.react` (`QRCodeCanvas`)
+- **Animaciones:** Motion `14.14.0` (`motion`), con `LazyMotion`/`domAnimation`, componentes ligeros desde `motion/react-m` y respeto por la preferencia de movimiento reducido del sistema.
 - **Estilos:** CSS modular + tokens globales (`#101B2D`, `#17283D`, `#18B6B0`, `#38D6CA`, `#F4F7FA`, `#94A3B8`, tipografía `Inter`) y animaciones suaves en `global.css` (`fadeInUp`).
 
 ---
@@ -71,16 +72,16 @@ npm run dev
   - `adapter/in/rest/`: Controladores REST, DTOs Request/Response, Mappers y `GlobalExceptionHandler`.
   - `adapter/out/persistence/`: Entidades `@Entity` JPA, repositorios `JpaRepository` y adaptadores que implementan `port/out/`.
   - `security/`: `UsuarioPrincipal`, `JwtTokenProviderAdapter`, `JwtAuthenticationFilter`, `BCryptPasswordEncoderAdapter`.
-  - `config/`: `SecurityConfig`, `CorsConfig`, `AuthBeanConfig`, `MaquinaBeanConfig`, `AdminSeedConfig`.
+  - `config/`: `SecurityConfig`, `CorsConfig`, `AuthBeanConfig`, `MaquinaBeanConfig`, `OrdenTrabajoBeanConfig`, `MantenimientoPreventivoBeanConfig`, `AdminSeedConfig`.
 
 ### Frontend: Arquitectura Modular por Capas
-- `src/components/`: Componentes reutilizables (`StatusBadge`, etc.).
-- `src/pages/`: `LandingPage`, `WelcomePage`, `LoginPage`, `RegisterPage` (con 2 paneles: Jefe/Empresa y Operario/Técnico), `SuperAdminPage`, `MaquinasPage`, `MaquinaFormPage`, `MaquinaDetallePage`, `PasaporteDigitalPage`.
+- `src/components/`: Componentes reutilizables (`StatusBadge`, `AuthShowcase`, etc.).
+- `src/pages/`: `LandingPage`, `WelcomePage` (dashboard de jefe), `EmployeeDashboardPage` (dashboard de operario/técnico), `OrdenesTrabajoPage`, `PreventivosPage`, `LoginPage`, `RegisterPage` (con 2 paneles: Jefe/Empresa y Operario/Técnico), `SuperAdminPage`, `MaquinasPage`, `MaquinaFormPage`, `MaquinaDetallePage`, `PasaporteDigitalPage`.
 - `src/layouts/`: `MainLayout` (Sidebar según rol, Topbar con empresa activa y botón **Cerrar sesión**).
-- `src/services/`: `apiClient.js` (adjunta `Authorization: Bearer <token>`), `authService.js`, `maquinaService.js`, `usuarioService.js`, `adminEmpresaService.js`.
+- `src/services/`: `apiClient.js` (adjunta `Authorization: Bearer <token>`), `authService.js`, `maquinaService.js`, `ordenTrabajoService.js`, `mantenimientoPreventivoService.js`, `usuarioService.js`, `adminEmpresaService.js`.
 - `src/hooks/`: `useMaquinas.js`.
 - `src/context/`: `AuthContext.jsx` (token JWT + usuario + empresa).
-- `src/routes/`: `AppRoutes.jsx`.
+- `src/routes/`: `AppRoutes.jsx` (transiciones entre páginas con Motion y rutas administrativas protegidas por rol).
 - `src/styles/`: `variables.css`, `global.css`.
 
 ---
@@ -90,13 +91,15 @@ npm run dev
 ### Roles del sistema (`RolUsuario`)
 - `SUPER_ADMIN`: Administrador global de la plataforma MAQ360 ("nosotros"). Sin `empresaId`.
 - `ADMINISTRADOR`: Jefe/administrador de una empresa cliente. Gestiona su empresa, máquinas y equipo.
-- `OPERARIO`: Empleado que opera máquinas (consulta máquinas y reportará fallas).
-- `TECNICO`: Empleado de mantenimiento (cambia estado operativo de máquinas, atenderá fallas/mantenimientos/órdenes).
+- `TECNICO`: Empleado de mantenimiento (consulta activos, atiende órdenes asignadas, informa bloqueos y envía trabajos a revisión; no administra máquinas).
+- `OPERARIO`: Opera activos, consulta fichas, reporta fallas/condiciones inseguras y atiende órdenes de operación asignadas; no administra máquinas ni cambia su estado.
 
 ### Tablas en Supabase PostgreSQL
 - **`empresas`:** `id` (UUID), `nombre`, `nit` (único), `telefono`, `direccion`, `activa`, `created_at`, `updated_at`.
 - **`usuarios`:** `id` (UUID), `empresa_id` (UUID, nullable solo para `SUPER_ADMIN`), `nombre_completo`, `email` (único global), `password_hash` (BCrypt), `rol` (`CHECK (rol IN ('SUPER_ADMIN', 'ADMINISTRADOR', 'OPERARIO', 'TECNICO'))`), `activo`, `created_at`, `updated_at`.
 - **`maquinas`:** `id` (UUID), `empresa_id` (UUID), `codigo_interno`, `nombre`, `marca`, `modelo`, `numero_serie`, `anio_fabricacion`, `ubicacion`, `fecha_adquisicion`, `descripcion`, `estado_operativo` (`OPERATIVA`, `EN_MANTENIMIENTO`, `FUERA_DE_SERVICIO`), `criticidad` (`BAJA`, `MEDIA`, `ALTA`), `identificador_publico_qr` (UUID único), `created_at`, `updated_at`.
+- **`ordenes_trabajo`:** `id`, `empresa_id`, `maquina_id` (opcional salvo reporte de falla), `asignado_a_id` (nullable para fallas por asignar), `creado_por_id`, `tipo`, `titulo`, `descripcion`, `prioridad`, `estado`, `fecha_limite`, `informe`, `comentario_revision`, `created_at`, `updated_at`, `completed_at`. Hibernate `ddl-auto=update` crea/actualiza la tabla e índices.
+- **`mantenimientos_preventivos`:** `id`, `empresa_id`, `maquina_id`, `tecnico_id`, `creado_por_id`, `nombre`, `instrucciones`, `intervalo_dias`, `proxima_fecha`, `activo`, `orden_activa_id` (único y nullable), `ultimo_mantenimiento_at`, `created_at`, `updated_at`. Hibernate crea/actualiza la tabla e índices.
 
 ---
 
@@ -108,8 +111,10 @@ npm run dev
   - `POST /login` (público — devuelve JWT)
   - `GET /me` (autenticado)
 - **Maquinaria (`/api/v1/maquinas`):**
-  - `POST` (`ADMINISTRADOR`), `GET` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `GET /{id}` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `PUT /{id}` (`ADMINISTRADOR`), `PATCH /{id}/estado` (`ADMINISTRADOR`, `TECNICO`)
+  - `POST` (`ADMINISTRADOR`), `GET` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `GET /{id}` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `PUT /{id}` (`ADMINISTRADOR`), `PATCH /{id}/estado` (`ADMINISTRADOR`)
   - `GET /qr/{qrId}` (público — devuelve `MaquinaPasaporteResponse` sin `id` ni `empresaId`)
+- **Órdenes (`/api/v1/ordenes`):** `GET` (jefe: todas las de su empresa; empleado: asignadas y reportes propios), `POST` (jefe crea y asigna), `POST /reportes` (operario reporta una falla), `PATCH /{id}/asignacion` (jefe asigna/reasigna una orden pendiente), `PATCH /{id}/estado` (responsable inicia, bloquea o envía a revisión), `PATCH /{id}/revision` (jefe aprueba o devuelve con observación), `PATCH /{id}/cancelar` (jefe cancela). Estados: `PENDIENTE` → `EN_PROGRESO` → `EN_REVISION` → `COMPLETADA`; también `BLOQUEADA` con motivo y `CANCELADA` por el jefe.
+- **Mantenimiento preventivo (`/api/v1/preventivos`):** endpoints protegidos para `ADMINISTRADOR`: `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/estado`, `POST /{id}/orden`. Cada plan es de una máquina y técnico activo de la empresa. Un plan admite una orden activa; al aprobarla se registra el último servicio y se avanza la fecha según el intervalo; al cancelarla se libera el plan.
 - **Usuarios (`/api/v1/usuarios`):** gestión de equipo por empresa (`ADMINISTRADOR`).
 - **Admin Plataforma (`/api/v1/admin/...`):** gestión de empresas, usuarios y estadísticas (`SUPER_ADMIN`).
 
@@ -122,16 +127,14 @@ npm run dev
 - ✅ **Etapa 4:** Frontend SaaS oscuro, Layout, Rutas y CRUD de Maquinaria.
 - ✅ **Etapa 5:** Pasaporte Digital y Códigos QR (endpoint público + descarga PNG + vista móvil `/pasaporte/:qrId`).
 - ✅ **Etapa 6:** Autenticación JWT, Empresas, Usuarios, Roles (`SUPER_ADMIN`, `ADMINISTRADOR`, `OPERARIO`, `TECNICO`), Login con botón volver a landing, Registro en 2 paneles, botón Cerrar sesión y animaciones globales.
+- ✅ **Mejora visual frontend (2026-12-01, rama `IDE`):** Landing, login, registro y dashboards con Motion; nuevo panel visual industrial compartido para autenticación, transiciones de rutas, microinteracciones y preferencia de movimiento reducido. Se mantienen los comandos de inicio de esta guía.
+- ✅ **Flujo por roles y órdenes de trabajo (2026-12-01, rama `IDE`):** Dashboard distinto para jefes y empleados; jefe crea/asigna/reasigna/cancela órdenes y asigna reportes a técnicos; el operario reporta fallas sin cambiar el activo; el responsable registra avance, bloqueos e informe final; el jefe revisa, aprueba o devuelve el trabajo. Acceso multiempresa validado en el caso de uso. Crear/editar máquinas y cambiar su estado queda reservado a `ADMINISTRADOR` tanto en UI como en API.
+- ✅ **Etapa 7 — Mantenimiento Preventivo (2026-12-01, rama `IDE`):** Planes por máquina con intervalo y próxima fecha, asignación a técnico activo, alertas de vencidos y próximos 30 días, pausa/reactivación, creación de orden enlazada y avance automático de la periodicidad tras la aprobación del jefe.
 
 ---
 
 ## 8. Plan de desarrollo pendiente (en orden)
-- 📋 **Etapa 7 — Reporte de Fallas y Mantenimiento Preventivo:**
-  - Reporte de fallas asociadas a una máquina (`OPERARIO` / `ADMINISTRADOR`).
-  - Programación de mantenimientos preventivos periódicos por máquina.
-- 📋 **Etapa 8 — Órdenes de Trabajo, Intervenciones Técnicas e Historial:**
-  - Creación y asignación de órdenes de trabajo a un `TECNICO`.
-  - Flujo de estados (`PENDIENTE` → `EN_PROCESO` → `COMPLETADA`) e historial completo por máquina.
+- 📋 **Etapa 8 — Historial de Intervenciones:** Historial detallado por máquina, materiales utilizados y trazabilidad ampliada de cambios.
 - 📋 **Etapa 9 — Repuestos e Inventario:**
   - Catálogo de repuestos por empresa, control de stock mínimo y consumo en intervenciones.
 - 📋 **Etapa 10 — Dashboard con Indicadores (KPIs):**

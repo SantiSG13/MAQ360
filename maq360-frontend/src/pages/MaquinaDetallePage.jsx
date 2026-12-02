@@ -11,12 +11,15 @@ import { ArrowLeft, Download, ExternalLink, Pencil, QrCode } from 'lucide-react'
 import { QRCodeCanvas } from 'qrcode.react';
 import StatusBadge from '../components/StatusBadge';
 import { useEmpresa } from '../context/EmpresaContext';
+import { useAuth } from '../context/AuthContext';
 import { maquinaService } from '../services/maquinaService';
 import './MaquinaDetallePage.css';
 
 function MaquinaDetallePage() {
   const { id } = useParams();
   const { empresaId } = useEmpresa();
+  const { usuario } = useAuth();
+  const esJefe = usuario?.rol === 'ADMINISTRADOR';
   const qrContainerRef = useRef(null);
 
   const [maquina, setMaquina] = useState(null);
@@ -93,10 +96,10 @@ function MaquinaDetallePage() {
             <ArrowLeft size={16} />
             <span>Volver</span>
           </Link>
-          <Link to={`/maquinas/${maquina.id}/editar`} className="btn btn--primary">
+          {esJefe && <Link to={`/maquinas/${maquina.id}/editar`} className="btn btn--primary">
             <Pencil size={16} />
             <span>Editar</span>
-          </Link>
+          </Link>}
         </div>
       </div>
 

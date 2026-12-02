@@ -132,7 +132,7 @@ public class MaquinaController {
      * Cambia el estado operativo (ADMINISTRADOR o TECNICO).
      */
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'TECNICO')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<ApiResponse<MaquinaResponse>> cambiarEstado(
             @AuthenticationPrincipal UsuarioPrincipal principal,
             @PathVariable("id") UUID id,

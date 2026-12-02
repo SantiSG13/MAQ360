@@ -7,6 +7,7 @@ import com.maq360.domain.exception.EmailDuplicadoException;
 import com.maq360.domain.exception.EmpresaNoEncontradaException;
 import com.maq360.domain.exception.MaquinaNoEncontradaException;
 import com.maq360.domain.exception.NitDuplicadoException;
+import com.maq360.domain.exception.OrdenTrabajoNoEncontradaException;
 import com.maq360.domain.exception.NumeroSerieDuplicadoException;
 import com.maq360.domain.exception.UsuarioNoEncontradoException;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiErrorResponse;
@@ -136,6 +137,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             MaquinaNoEncontradaException.class,
+            OrdenTrabajoNoEncontradaException.class,
             UsuarioNoEncontradoException.class,
             EmpresaNoEncontradaException.class
     })

@@ -1,0 +1,1 @@
+.ops-management-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.ops-management-card--preventive{border-color:rgba(75,177,165,.18)}.ops-management-card--preventive>span:last-child svg{color:#6acbbb}@media(max-width:1050px){.ops-management-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.ops-management-strip{grid-template-columns:1fr}}
