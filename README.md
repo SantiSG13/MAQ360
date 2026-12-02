@@ -53,6 +53,10 @@ mvnw.cmd spring-boot:run      # Windows
 ```
 El backend se ejecuta en `http://localhost:8080`.
 
+Antes de iniciar el backend, configura `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` y `JWT_SECRET` en el entorno. `JWT_SECRET` debe tener al menos 32 bytes. No guardes esos valores en archivos versionados.
+
+El aprovisionamiento de `SUPER_ADMIN` está desactivado por defecto. Para una creación controlada, define temporalmente `SUPER_ADMIN_PROVISIONING_ENABLED=true`, `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL` y `SUPER_ADMIN_PASSWORD` (mínimo 12 caracteres), inicia el backend una vez y vuelve a dejar el aprovisionamiento desactivado. La contraseña se almacena con BCrypt; el login es el mismo que para las cuentas de empresa.
+
 ### Frontend
 ```bash
 cd maq360-frontend

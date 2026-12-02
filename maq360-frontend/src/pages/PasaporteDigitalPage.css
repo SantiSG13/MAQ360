@@ -1,0 +1,102 @@
+/* ===========================================
+   PasaporteDigitalPage - Vista pública móvil
+   =========================================== */
+
+.passport-shell {
+  min-height: 100vh;
+  background-color: var(--color-primary-dark);
+  padding: var(--spacing-xl) var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.passport-card {
+  width: 100%;
+  max-width: 680px;
+  background-color: var(--color-primary-medium);
+  border: 1px solid rgba(24, 182, 176, 0.25);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.passport-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.passport-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.passport-brand__accent {
+  color: var(--color-accent);
+}
+
+.passport-tag {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  background-color: rgba(24, 182, 176, 0.12);
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--border-radius-full);
+  border: 1px solid rgba(24, 182, 176, 0.25);
+}
+
+.passport-title {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-white);
+  margin-bottom: 0.25rem;
+}
+
+.passport-code {
+  font-family: monospace;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-light);
+  margin-bottom: var(--spacing-md);
+}
+
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg) 0;
+  margin-top: var(--spacing-md);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.passport-footer {
+  margin-top: var(--spacing-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-gray);
+}
+
+@media (max-width: 600px) {
+  .passport-card {
+    padding: var(--spacing-lg);
+  }
+
+  .passport-grid {
+    grid-template-columns: 1fr;
+  }
+}

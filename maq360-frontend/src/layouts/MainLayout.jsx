@@ -1,0 +1,119 @@
+/*
+  MainLayout.jsx
+  ==============
+  Layout principal de MAQ360.
+
+  Proporciona una estructura SaaS consistente para todas las pantallas:
+  - Barra lateral de navegación (Sidebar)
+  - Barra superior (Topbar) con selector temporal de empresa activa
+  - Área de contenido donde React Router renderiza la página activa vía <Outlet />
+*/
+
+import { useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { Building2, Cog, Cpu, Home, Menu, X } from 'lucide-react';
+import { useEmpresa } from '../context/EmpresaContext';
+import './MainLayout.css';
+
+function MainLayout() {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const { empresaActual } = useEmpresa();
+
+  const cerrarMenu = () => setMenuAbierto(false);
+
+  return (
+    <div className="layout">
+      {/* Fondo oscuro para cerrar el menú en pantallas pequeñas */}
+      <div
+        className={`sidebar-backdrop ${menuAbierto ? 'sidebar-backdrop--visible' : ''}`}
+        onClick={cerrarMenu}
+      />
+
+      {/* Menú lateral izquierdo */}
+      <aside className={`sidebar ${menuAbierto ? 'sidebar--open' : ''}`}>
+        <div>
+          <div className="sidebar__header">
+            <div className="sidebar__brand">
+              <span className="sidebar__brand-icon">
+                <Cpu size={24} />
+              </span>
+              <span>
+                MAQ<span className="sidebar__brand-accent">360</span>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="sidebar__close-btn"
+              onClick={cerrarMenu}
+              aria-label="Cerrar menú"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          <nav className="sidebar__nav" aria-label="Navegación principal">
+            <span className="sidebar__section-label">Plataforma</span>
+
+            <NavLink
+              to="/inicio"
+              end
+              onClick={cerrarMenu}
+              className={({ isActive }) =>
+                `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`
+              }
+            >
+              <Home size={18} />
+              <span>Inicio</span>
+            </NavLink>
+
+            <NavLink
+              to="/maquinas"
+              onClick={cerrarMenu}
+              className={({ isActive }) =>
+                `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`
+              }
+            >
+              <Cog size={18} />
+              <span>Maquinaria</span>
+            </NavLink>
+          </nav>
+        </div>
+
+        <div className="sidebar__footer">
+          <p>MAQ360 Industrial SaaS</p>
+          <p>Versión en desarrollo</p>
+        </div>
+      </aside>
+
+      {/* Columna derecha: Topbar + Contenido */}
+      <div className="layout__main">
+        <header className="topbar">
+          <div className="topbar__left">
+            <button
+              type="button"
+              className="topbar__menu-btn"
+              onClick={() => setMenuAbierto(true)}
+              aria-label="Abrir menú"
+            >
+              <Menu size={22} />
+            </button>
+            <span className="topbar__title">Gestión de Mantenimiento Industrial</span>
+          </div>
+
+          {/* La empresa activa proviene del perfil autenticado, nunca de una selección local. */}
+          <div className="topbar__empresa">
+            <Building2 size={16} className="topbar__empresa-icon" />
+            <span className="topbar__empresa-label">{empresaActual?.nombre || 'Empresa'}</span>
+          </div>
+        </header>
+
+        <main className="layout__content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default MainLayout;

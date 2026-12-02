@@ -1,0 +1,51 @@
+/* ===========================================
+   StatusBadge - Etiquetas de estado y criticidad
+   =========================================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--border-radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge--operativa {
+  background-color: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.badge--mantenimiento {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge--fuera-servicio {
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badge--criticidad-baja {
+  background-color: rgba(148, 163, 184, 0.14);
+  color: var(--color-gray);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.badge--criticidad-media {
+  background-color: rgba(24, 182, 176, 0.14);
+  color: var(--color-accent-light);
+  border: 1px solid rgba(24, 182, 176, 0.3);
+}
+
+.badge--criticidad-alta {
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}

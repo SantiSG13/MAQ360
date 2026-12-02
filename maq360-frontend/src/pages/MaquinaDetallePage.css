@@ -1,0 +1,123 @@
+/* ===========================================
+   MaquinaDetallePage - Ficha técnica
+   =========================================== */
+
+.detail-card {
+  background-color: var(--color-primary-medium);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg) 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.detail-item__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.detail-item__value {
+  font-size: var(--font-size-sm);
+  color: var(--color-white);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.detail-item__value--mono {
+  font-family: monospace;
+  color: var(--color-accent-light);
+}
+
+.detail-description {
+  margin-top: var(--spacing-lg);
+}
+
+.detail-description__text {
+  margin-top: 0.35rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-gray);
+  line-height: 1.7;
+}
+
+/* ---- Tarjeta de Código QR ---- */
+.qr-card {
+  margin-top: var(--spacing-xl);
+  background-color: var(--color-primary-medium);
+  border: 1px solid rgba(24, 182, 176, 0.25);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-xl);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xl);
+}
+
+.qr-card__canvas-box {
+  background-color: var(--color-white);
+  padding: 0.65rem;
+  border-radius: var(--border-radius-md);
+  display: inline-flex;
+  box-shadow: var(--shadow-md);
+}
+
+.qr-card__info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.qr-card__title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-white);
+  margin-bottom: 0.35rem;
+}
+
+.qr-card__subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray);
+  margin-bottom: var(--spacing-md);
+  line-height: 1.6;
+}
+
+.qr-card__url {
+  font-family: monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-light);
+  background-color: var(--color-primary-dark);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: var(--spacing-md);
+  word-break: break-all;
+}
+
+.qr-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+@media (max-width: 768px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

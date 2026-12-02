@@ -1,17 +1,22 @@
 /*
   App.jsx
   =======
-  Componente raíz de la aplicación.
-  
-  Por ahora simplemente renderiza la página de bienvenida.
-  Más adelante aquí configuraremos el sistema de rutas (React Router)
-  para navegar entre las diferentes páginas del sistema.
+  Componente raíz de MAQ360.
+  Envuelve el sistema de rutas con los proveedores globales (EmpresaProvider).
 */
 
-import WelcomePage from './pages/WelcomePage';
+import { AuthProvider } from './context/AuthContext';
+import { EmpresaProvider } from './context/EmpresaContext';
+import AppRoutes from './routes/AppRoutes';
 
 function App() {
-  return <WelcomePage />;
+  return (
+    <AuthProvider>
+      <EmpresaProvider>
+        <AppRoutes />
+      </EmpresaProvider>
+    </AuthProvider>
+  );
 }
 
 export default App;

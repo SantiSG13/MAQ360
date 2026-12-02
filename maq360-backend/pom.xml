@@ -38,6 +38,73 @@
 		</dependency>
 
 		<!--
+			spring-boot-starter-validation:
+			Provee Jakarta Bean Validation junto con Hibernate Validator.
+			Permite validar DTOs de entrada automáticamente con anotaciones
+			como @Valid, @NotBlank, @NotNull, @Size y @Min.
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		<!--
+			spring-boot-starter-security:
+			Provee autenticación, autorización por roles y BCryptPasswordEncoder
+			para cifrar contraseñas de forma segura.
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!--
+			jjwt (Java JWT):
+			Generación, firma HMAC y validación de tokens JWT sin estado.
+		-->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!--
+			spring-boot-starter-data-jpa:
+			Provee persistencia de datos mediante JPA e Hibernate:
+			- Manejo automático de transacciones (@Transactional)
+			- Repositorios listos para usar (JpaRepository)
+			- Mapeo de objetos Java a tablas relacionales (@Entity)
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!--
+			postgresql:
+			Driver JDBC oficial para conectar aplicaciones Java
+			con bases de datos PostgreSQL (como Supabase).
+			scope=runtime: solo se necesita cuando la app está corriendo.
+		-->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!--
 			spring-boot-starter-test:
 			Herramientas para pruebas:
 			- JUnit 5 para escribir tests
@@ -48,6 +115,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
