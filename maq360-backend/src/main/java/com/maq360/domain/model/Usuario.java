@@ -69,6 +69,22 @@ public class Usuario {
         return crearInterno(empresaId, nombreCompleto, email, passwordHash, rol);
     }
 
+    /** Crea una solicitud de acceso de empleado pendiente de aprobación del jefe. */
+    public static Usuario crearSolicitudUsuarioEmpresa(
+            UUID empresaId,
+            String nombreCompleto,
+            String email,
+            String passwordHash,
+            RolUsuario rol
+    ) {
+        Objects.requireNonNull(empresaId, "Todo usuario de empresa debe tener una empresa asignada.");
+        Objects.requireNonNull(rol, "El rol del usuario es obligatorio.");
+        if (rol != RolUsuario.OPERARIO && rol != RolUsuario.TECNICO) {
+            throw new IllegalArgumentException("Las solicitudes solo están disponibles para operarios o técnicos.");
+        }
+        return crearInterno(empresaId, nombreCompleto, email, passwordHash, rol, false);
+    }
+
     /**
      * Crea el usuario administrador global de la plataforma (SUPER_ADMIN).
      */
@@ -104,6 +120,17 @@ public class Usuario {
             String passwordHash,
             RolUsuario rol
     ) {
+        return crearInterno(empresaId, nombreCompleto, email, passwordHash, rol, true);
+    }
+
+    private static Usuario crearInterno(
+            UUID empresaId,
+            String nombreCompleto,
+            String email,
+            String passwordHash,
+            RolUsuario rol,
+            boolean activo
+    ) {
         if (nombreCompleto == null || nombreCompleto.isBlank()) {
             throw new IllegalArgumentException("El nombre completo es obligatorio.");
         }
@@ -122,7 +149,7 @@ public class Usuario {
                 email.trim().toLowerCase(),
                 passwordHash,
                 rol,
-                true,
+                activo,
                 ahora,
                 ahora
         );

@@ -57,8 +57,11 @@ export async function apiRequest(endpoint, { method = 'GET', body, skipAuth = fa
   }
 
   if (!response.ok) {
+    const detalles = payload?.fieldErrors
+      ? Object.values(payload.fieldErrors).join(' ')
+      : '';
     throw new ApiError(
-      payload?.message || `Error inesperado del servidor (${response.status})`,
+      [payload?.message, detalles].filter(Boolean).join('. ') || `Error inesperado del servidor (${response.status})`,
       response.status,
       payload?.fieldErrors || null
     );

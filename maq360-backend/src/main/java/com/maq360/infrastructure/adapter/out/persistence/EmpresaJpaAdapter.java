@@ -30,6 +30,14 @@ public class EmpresaJpaAdapter implements EmpresaRepositoryPort {
     }
 
     @Override
+    public Optional<Empresa> buscarPorNit(String nit) {
+        if (nit == null) {
+            return Optional.empty();
+        }
+        return repository.findByNit(nit.trim()).map(this::toDomain);
+    }
+
+    @Override
     public List<Empresa> listarTodas() {
         return repository.findAll().stream().map(this::toDomain).toList();
     }

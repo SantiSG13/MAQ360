@@ -10,16 +10,24 @@
 */
 
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
-import { Building2, Cog, Cpu, Home, Menu, X } from 'lucide-react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Building2, Cog, Cpu, Home, LogOut, Menu, UsersRound, X } from 'lucide-react';
 import { useEmpresa } from '../context/EmpresaContext';
+import { useAuth } from '../context/AuthContext';
 import './MainLayout.css';
 
 function MainLayout() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { empresaActual } = useEmpresa();
+  const { usuario, cerrarSesion } = useAuth();
+  const navigate = useNavigate();
 
   const cerrarMenu = () => setMenuAbierto(false);
+
+  const manejarCerrarSesion = () => {
+    cerrarSesion();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <div className="layout">
@@ -77,6 +85,15 @@ function MainLayout() {
               <Cog size={18} />
               <span>Maquinaria</span>
             </NavLink>
+
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
+              to="/equipo"
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              <UsersRound size={18} />
+              <span>Equipo</span>
+            </NavLink>}
           </nav>
         </div>
 
@@ -102,9 +119,32 @@ function MainLayout() {
           </div>
 
           {/* La empresa activa proviene del perfil autenticado, nunca de una selección local. */}
-          <div className="topbar__empresa">
-            <Building2 size={16} className="topbar__empresa-icon" />
-            <span className="topbar__empresa-label">{empresaActual?.nombre || 'Empresa'}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div className="topbar__empresa">
+              <Building2 size={16} className="topbar__empresa-icon" />
+              <span className="topbar__empresa-label">{empresaActual?.nombre || 'Empresa'}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={manejarCerrarSesion}
+              title="Cerrar sesión"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                color: '#fca5a5',
+                border: '1px solid rgba(239, 68, 68, 0.28)',
+                borderRadius: '0.5rem',
+                padding: '0.42rem 0.75rem',
+                fontSize: '0.85rem',
+                fontWeight: 500,
+              }}
+            >
+              <LogOut size={16} />
+              <span>Cerrar sesión</span>
+            </button>
           </div>
         </header>
 

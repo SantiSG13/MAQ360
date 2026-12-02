@@ -19,6 +19,15 @@ export const authService = {
     return response.data;
   },
 
+  async registrarEmpleado(datos) {
+    const response = await apiRequest('/auth/registro-empleado', {
+      method: 'POST',
+      body: datos,
+      skipAuth: true,
+    });
+    return response.data;
+  },
+
   async me() {
     const response = await apiRequest('/auth/me', {
       method: 'GET',

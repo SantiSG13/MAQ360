@@ -224,3 +224,25 @@
 .state-card__actions {
   margin-top: var(--spacing-md);
 }
+
+/* ---- Animaciones suaves para botones, filas e íconos ---- */
+.btn--primary {
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(24, 182, 176, 0.25);
+}
+
+.icon-btn {
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.icon-btn:hover {
+  transform: scale(1.08);
+}
+
+.machines-table tbody tr {
+  transition: background-color 150ms ease;
+}

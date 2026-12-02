@@ -25,6 +25,39 @@
 .platform-register__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .platform-register__full{grid-column:1/-1}
 .platform-register__form label span,.platform-register__form label small{color:#94a3b8;font-size:.8rem}
+.platform-card select{background:#101b2d;border:1px solid #3b4c61;border-radius:8px;color:#f4f7fa;padding:.8rem}
 .platform-back{display:inline-flex;align-items:center;gap:.45rem;color:#b7c3d2;font-size:.88rem}
+.platform-success{padding:.75rem .9rem;border:1px solid rgba(73,209,156,.25);border-radius:8px;background:rgba(73,209,156,.08);color:#7be0ae!important;font-size:.9rem}
+.register-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.5rem 0 .9rem}
+.register-tabs__tab{display:flex;align-items:center;gap:.7rem;padding:.8rem .9rem;text-align:left;border:1px solid rgba(148,163,184,.2);border-radius:9px;background:#101b2d;color:#aab8c8}
+.register-tabs__tab>span{display:grid;gap:.2rem}.register-tabs__tab b{font-size:.88rem;color:#dce5ed}.register-tabs__tab small{font-size:.72rem;color:#8799ab}
+.register-tabs__tab.is-active{border-color:rgba(56,214,202,.65);background:rgba(24,182,176,.1);color:#38d6ca}
+.register-tabs__tab.is-active b{color:#f4f7fa}
+.register-panel-heading{margin:.2rem 0 1.2rem}.register-panel-heading h2{margin:0 0 .35rem!important}.register-panel-heading p{font-size:.88rem}
+.platform-register__form form{display:grid;gap:1rem}
 @media(max-width:600px){.platform-register__grid{grid-template-columns:1fr}.platform-register__full{grid-column:auto}}
 @media(max-width:600px){.platform-header{align-items:flex-start;flex-direction:column}.platform-table th,.platform-table td{padding:.65rem .45rem}}
+
+/* ---- Animaciones suaves para tarjetas, botones y paneles ---- */
+.platform-card,
+.platform-panel {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.platform-button {
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.platform-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(24, 182, 176, 0.25);
+}
+
+.platform-stat {
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+.platform-stat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(24, 182, 176, 0.35);
+}

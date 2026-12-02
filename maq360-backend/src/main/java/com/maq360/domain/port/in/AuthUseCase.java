@@ -1,6 +1,7 @@
 package com.maq360.domain.port.in;
 
 import com.maq360.domain.model.Empresa;
+import com.maq360.domain.model.RolUsuario;
 import com.maq360.domain.model.Usuario;
 
 import java.util.UUID;
@@ -11,6 +12,8 @@ import java.util.UUID;
 public interface AuthUseCase {
 
     AuthResult registrarEmpresaYAdministrador(RegistrarEmpresaCommand command);
+
+    Usuario solicitarAccesoEmpleado(RegistroEmpleadoCommand command);
 
     AuthResult iniciarSesion(LoginCommand command);
 
@@ -24,6 +27,15 @@ public interface AuthUseCase {
             String nombreAdministrador,
             String email,
             String password
+    ) {
+    }
+
+    record RegistroEmpleadoCommand(
+            String nitEmpresa,
+            String nombreCompleto,
+            String email,
+            String password,
+            com.maq360.domain.model.RolUsuario rol
     ) {
     }
 

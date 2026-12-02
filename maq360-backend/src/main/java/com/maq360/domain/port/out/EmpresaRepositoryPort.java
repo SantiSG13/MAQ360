@@ -15,6 +15,8 @@ public interface EmpresaRepositoryPort {
 
     Optional<Empresa> buscarPorId(UUID id);
 
+    Optional<Empresa> buscarPorNit(String nit);
+
     List<Empresa> listarTodas();
 
     long contar();

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './PlatformAdmin.css';
 
@@ -31,6 +31,9 @@ export default function LoginPage() {
   return (
     <main className="platform-page platform-login">
       <form className="platform-card platform-login__form" onSubmit={enviar}>
+        <Link className="platform-back" to="/">
+          <ArrowLeft size={16} /> Volver al inicio
+        </Link>
         <span className="platform-eyebrow">MAQ360</span>
         <h1>Iniciar sesión</h1>
         <p>Ingresa con la cuenta que te fue asignada.</p>

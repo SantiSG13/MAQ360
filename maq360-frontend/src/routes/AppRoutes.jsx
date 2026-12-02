@@ -16,6 +16,7 @@ import PasaporteDigitalPage from '../pages/PasaporteDigitalPage';
 import WelcomePage from '../pages/WelcomePage';
 import LandingPage from '../pages/LandingPage';
 import RegisterPage from '../pages/RegisterPage';
+import EquipoPage from '../pages/EquipoPage';
 
 function InicioPublico() {
   const { usuario, cargandoSesion } = useAuth();
@@ -56,6 +57,9 @@ function AppRoutes() {
           <Route path="/maquinas/nueva" element={<MaquinaFormPage />} />
           <Route path="/maquinas/:id" element={<MaquinaDetallePage />} />
           <Route path="/maquinas/:id/editar" element={<MaquinaFormPage />} />
+          <Route element={<RutaAutenticada rol="ADMINISTRADOR" />}>
+            <Route path="/equipo" element={<EquipoPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Route>
