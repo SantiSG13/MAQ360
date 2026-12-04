@@ -12,6 +12,7 @@ public class MantenimientoPreventivoJpaAdapter implements MantenimientoPreventiv
     private final SpringDataMantenimientoPreventivoRepository repository;
     public MantenimientoPreventivoJpaAdapter(SpringDataMantenimientoPreventivoRepository repository){this.repository=repository;}
     @Override public MantenimientoPreventivo guardar(MantenimientoPreventivo p){return toDomain(repository.save(toEntity(p)));}
+    @Override public void eliminar(UUID id){repository.deleteById(id);}
     @Override public Optional<MantenimientoPreventivo> buscarPorId(UUID id){return repository.findById(id).map(this::toDomain);}
     @Override public Optional<MantenimientoPreventivo> buscarPorOrdenActivaId(UUID id){return repository.findByOrdenActivaId(id).map(this::toDomain);}
     @Override public List<MantenimientoPreventivo> listarPorEmpresa(UUID empresaId){return repository.findByEmpresaIdOrderByProximaFechaAsc(empresaId).stream().map(this::toDomain).toList();}

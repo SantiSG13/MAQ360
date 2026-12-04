@@ -24,12 +24,12 @@ public class OrdenTrabajoJpaAdapter implements OrdenTrabajoRepositoryPort {
     }
     private OrdenTrabajoEntity toEntity(OrdenTrabajo o) {
         return new OrdenTrabajoEntity(o.getId(), o.getEmpresaId(), o.getMaquinaId(), o.getAsignadoAId(), o.getCreadoPorId(),
-                o.getTipo(), o.getTitulo(), o.getDescripcion(), o.getPrioridad(), o.getEstado(), o.getFechaLimite(),
-                o.getInforme(), o.getComentarioRevision(), o.getCreatedAt(), o.getUpdatedAt(), o.getCompletedAt());
+                o.getTipo(), o.getTitulo(), o.getDescripcion(), o.getPrioridad(), o.getEstado(), o.getFechaInicio(), o.getFechaLimite(),
+                o.getInforme(), o.getComentarioRevision(), o.getCreatedAt(), o.getUpdatedAt(), o.getCompletedAt(), o.getMaterialesUsados());
     }
     private OrdenTrabajo toDomain(OrdenTrabajoEntity e) {
         return OrdenTrabajo.reconstituir(e.getId(), e.getEmpresaId(), e.getMaquinaId(), e.getAsignadoAId(), e.getCreadoPorId(),
-                e.getTipo(), e.getTitulo(), e.getDescripcion(), e.getPrioridad(), e.getEstado(), e.getFechaLimite(),
-                e.getInforme(), e.getComentarioRevision(), e.getCreatedAt(), e.getUpdatedAt(), e.getCompletedAt());
+                e.getTipo(), e.getTitulo(), e.getDescripcion(), e.getPrioridad(), e.getEstado(), e.getFechaInicio(), e.getFechaLimite(),
+                e.getInforme(), e.getComentarioRevision(), e.getCreatedAt(), e.getUpdatedAt(), e.getCompletedAt(), e.getMaterialesUsados());
     }
 }

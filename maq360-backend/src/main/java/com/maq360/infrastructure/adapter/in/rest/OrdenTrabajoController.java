@@ -37,7 +37,7 @@ public class OrdenTrabajoController {
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> crear(@AuthenticationPrincipal UsuarioPrincipal p,
                                                                      @Valid @RequestBody CrearOrdenTrabajoRequest r) {
         var orden = useCase.crear(new CrearOrdenCommand(p.empresaId(), p.id(), r.maquinaId(), r.empleadoId(),
-                r.tipo(), r.titulo(), r.descripcion(), r.prioridad(), r.fechaLimite()));
+                r.tipo(), r.titulo(), r.descripcion(), r.prioridad(), r.fechaInicio(), r.fechaLimite()));
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Orden asignada", OrdenTrabajoResponse.fromDomain(orden)));
     }
 
@@ -67,7 +67,7 @@ public class OrdenTrabajoController {
         if (r.estado() != EstadoOrdenTrabajo.EN_PROGRESO && r.estado() != EstadoOrdenTrabajo.BLOQUEADA
                 && r.estado() != EstadoOrdenTrabajo.EN_REVISION)
             throw new IllegalArgumentException("El empleado puede iniciar, bloquear o enviar a revisión una orden.");
-        return ok("Avance de la orden actualizado", useCase.cambiarEstado(p.empresaId(), id, p.id(), r.estado(), r.informe()));
+        return ok("Avance de la orden actualizado", useCase.cambiarEstado(p.empresaId(), id, p.id(), r.estado(), r.informe(), r.materialesUsados()));
     }
 
     @PatchMapping("/{id}/revision")

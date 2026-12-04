@@ -3,6 +3,7 @@ package com.maq360.infrastructure.adapter.in.rest;
 import com.maq360.domain.model.Maquina;
 import com.maq360.domain.port.in.ActualizarMaquinaUseCase;
 import com.maq360.domain.port.in.CambiarEstadoMaquinaUseCase;
+import com.maq360.domain.port.in.EliminarMaquinaUseCase;
 import com.maq360.domain.port.in.ConsultarMaquinaUseCase;
 import com.maq360.domain.port.in.RegistrarMaquinaUseCase;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.ActualizarMaquinaRequest;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,6 +37,7 @@ public class MaquinaController {
     private final ConsultarMaquinaUseCase consultarMaquinaUseCase;
     private final ActualizarMaquinaUseCase actualizarMaquinaUseCase;
     private final CambiarEstadoMaquinaUseCase cambiarEstadoMaquinaUseCase;
+    private final EliminarMaquinaUseCase eliminarMaquinaUseCase;
     private final MaquinaRestMapper mapper;
 
     public MaquinaController(
@@ -42,12 +45,14 @@ public class MaquinaController {
             ConsultarMaquinaUseCase consultarMaquinaUseCase,
             ActualizarMaquinaUseCase actualizarMaquinaUseCase,
             CambiarEstadoMaquinaUseCase cambiarEstadoMaquinaUseCase,
+            EliminarMaquinaUseCase eliminarMaquinaUseCase,
             MaquinaRestMapper mapper
     ) {
         this.registrarMaquinaUseCase = registrarMaquinaUseCase;
         this.consultarMaquinaUseCase = consultarMaquinaUseCase;
         this.actualizarMaquinaUseCase = actualizarMaquinaUseCase;
         this.cambiarEstadoMaquinaUseCase = cambiarEstadoMaquinaUseCase;
+        this.eliminarMaquinaUseCase = eliminarMaquinaUseCase;
         this.mapper = mapper;
     }
 
@@ -144,5 +149,16 @@ public class MaquinaController {
                 request.estadoOperativo()
         );
         return ResponseEntity.ok(ApiResponse.ok("Estado operativo actualizado exitosamente", mapper.toResponse(maquina)));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @Transactional
+    public ResponseEntity<ApiResponse<Void>> eliminar(
+            @AuthenticationPrincipal UsuarioPrincipal principal,
+            @PathVariable("id") UUID id
+    ) {
+        eliminarMaquinaUseCase.eliminar(id, principal.empresaId());
+        return ResponseEntity.ok(ApiResponse.ok("Máquina eliminada exitosamente", null));
     }
 }

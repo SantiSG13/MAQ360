@@ -11,6 +11,7 @@ public interface GestionarMantenimientosPreventivosUseCase {
     MantenimientoPreventivo crear(PlanCommand command);
     MantenimientoPreventivo actualizar(UUID empresaId, UUID planId, PlanCommand command);
     MantenimientoPreventivo cambiarActivo(UUID empresaId, UUID planId, boolean activo);
+    void eliminar(UUID empresaId, UUID planId);
     OrdenTrabajo generarOrden(UUID empresaId, UUID planId, UUID creadorId);
 
     record PlanCommand(UUID empresaId, UUID creadorId, UUID maquinaId, UUID tecnicoId, String nombre,

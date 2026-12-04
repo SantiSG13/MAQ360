@@ -21,10 +21,8 @@ import RegisterPage from '../pages/RegisterPage';
 import EquipoPage from '../pages/EquipoPage';
 import OrdenesTrabajoPage from '../pages/OrdenesTrabajoPage';
 import EmployeeDashboardPage from '../pages/EmployeeDashboardPage';
-import PreventivosPage from '../pages/PreventivosPage';
 import OperadoresPage from '../pages/OperadoresPage';
 import ProgramacionPage from '../pages/ProgramacionPage';
-import MantenimientosTecnicoPage from '../pages/MantenimientosTecnicoPage';
 import ReportesFallasPage from '../pages/ReportesFallasPage';
 
 function InicioPublico() {
@@ -78,11 +76,12 @@ function RutasAnimadas() {
           <Route path="/maquinas/:id" element={<MaquinaDetallePage />} />
           <Route path="/tareas" element={<VistaTareas />} />
           <Route path="/reportes-fallas" element={<ReportesFallasPage />} />
-          <Route element={<RutaAutenticada roles={['ADMINISTRADOR', 'TECNICO']} />}>
-            <Route path="/mantenimientos" element={<MantenimientosTecnicoPage empresa />} />
+          <Route element={<RutaAutenticada rol="ADMINISTRADOR" />}>
+            <Route path="/mantenimientos" element={<OrdenesTrabajoPage soloMantenimiento />} />
+            <Route path="/preventivos" element={<Navigate to="/mantenimientos" replace />} />
           </Route>
           <Route element={<RutaAutenticada rol="TECNICO" />}>
-            <Route path="/mis-mantenimientos" element={<MantenimientosTecnicoPage />} />
+            <Route path="/mis-mantenimientos" element={<OrdenesTrabajoPage soloMantenimiento />} />
           </Route>
           <Route element={<RutaAutenticada rol="ADMINISTRADOR" />}>
             <Route path="/maquinas/nueva" element={<MaquinaFormPage />} />
@@ -90,7 +89,6 @@ function RutasAnimadas() {
           </Route>
           <Route element={<RutaAutenticada rol="ADMINISTRADOR" />}>
             <Route path="/equipo" element={<EquipoPage />} />
-            <Route path="/preventivos" element={<PreventivosPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/inicio" replace />} />
           </Route>

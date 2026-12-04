@@ -17,8 +17,8 @@ export const ordenTrabajoService = {
     const response = await apiRequest(`/ordenes/${id}/asignacion`, { method: 'PATCH', body: { empleadoId } });
     return response.data;
   },
-  async cambiarEstado(id, estado, informe) {
-    const response = await apiRequest(`/ordenes/${id}/estado`, { method: 'PATCH', body: { estado, informe } });
+  async cambiarEstado(id, estado, informe, materialesUsados = '') {
+    const response = await apiRequest(`/ordenes/${id}/estado`, { method: 'PATCH', body: { estado, informe, materialesUsados } });
     return response.data;
   },
   async cancelar(id) {

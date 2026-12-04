@@ -10,6 +10,9 @@ import com.maq360.domain.port.out.MaquinaRepositoryPort;
 import com.maq360.domain.port.out.MantenimientoPreventivoRepositoryPort;
 import com.maq360.domain.port.out.OrdenTrabajoRepositoryPort;
 import com.maq360.domain.port.out.UsuarioRepositoryPort;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -36,18 +39,34 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
     }
 
     @Override public OrdenTrabajo crear(CrearOrdenCommand c) {
-        validarMaquina(c.maquinaId(), c.empresaId(), false);
+        validarMaquina(c.maquinaId(), c.empresaId(), c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO);
         validarEmpleado(c.empleadoId(), c.empresaId(), c.tipo());
         var prioridad = c.prioridad() == null ? PrioridadOrdenTrabajo.MEDIA : c.prioridad();
+        LocalDate fechaLimite = c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO
+                ? fechaEnCincoDiasHabiles(c.fechaInicio())
+                : c.fechaLimite();
         return ordenes.guardar(OrdenTrabajo.crear(c.empresaId(), c.maquinaId(), c.empleadoId(), c.creadorId(),
-                c.tipo(), c.titulo(), c.descripcion(), prioridad, c.fechaLimite()));
+                c.tipo(), c.titulo(), c.descripcion(), prioridad, c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO ? c.fechaInicio() : null, fechaLimite));
+    }
+
+    private LocalDate fechaEnCincoDiasHabiles(LocalDate fechaInicio) {
+        if (fechaInicio == null) throw new IllegalArgumentException("Selecciona la fecha de inicio del mantenimiento.");
+        LocalDate fecha = fechaInicio;
+        int diasHabiles = 0;
+        while (diasHabiles < 5) {
+            fecha = fecha.plusDays(1);
+            if (fecha.getDayOfWeek() != DayOfWeek.SATURDAY && fecha.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                diasHabiles++;
+            }
+        }
+        return fecha;
     }
 
     @Override public OrdenTrabajo reportarFalla(ReportarFallaCommand c) {
         validarMaquina(c.maquinaId(), c.empresaId(), true);
         var prioridad = c.prioridad() == null ? PrioridadOrdenTrabajo.ALTA : c.prioridad();
         return ordenes.guardar(OrdenTrabajo.crear(c.empresaId(), c.maquinaId(), null, c.creadorId(),
-                TipoOrdenTrabajo.REPORTE_FALLA, c.titulo(), c.descripcion(), prioridad, null));
+                TipoOrdenTrabajo.REPORTE_FALLA, c.titulo(), c.descripcion(), prioridad, null, null));
     }
 
     @Override public OrdenTrabajo asignar(UUID empresaId, UUID ordenId, UUID empleadoId) {
@@ -62,10 +81,14 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
         return guardada;
     }
 
-    @Override public OrdenTrabajo cambiarEstado(UUID empresaId, UUID ordenId, UUID actorId, EstadoOrdenTrabajo estado, String informe) {
+    @Override public OrdenTrabajo cambiarEstado(UUID empresaId, UUID ordenId, UUID actorId, EstadoOrdenTrabajo estado, String informe, String materialesUsados) {
         var orden = buscar(ordenId, empresaId);
         if (!actorId.equals(orden.getAsignadoAId())) throw new AccesoDenegadoException("Solo la persona asignada puede actualizar esta orden.");
-        orden.cambiarEstado(estado, informe);
+        if (estado == EstadoOrdenTrabajo.EN_PROGRESO && orden.getFechaInicio() != null
+                && LocalDate.now(ZoneId.of("America/Bogota")).isBefore(orden.getFechaInicio())) {
+            throw new IllegalArgumentException("El mantenimiento no se puede iniciar antes de la fecha programada.");
+        }
+        orden.cambiarEstado(estado, informe, materialesUsados);
         return ordenes.guardar(orden);
     }
 

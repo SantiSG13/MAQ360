@@ -7,12 +7,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, ExternalLink, Pencil, QrCode } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Download, ExternalLink, Pencil, QrCode } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 import StatusBadge from '../components/StatusBadge';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
 import { maquinaService } from '../services/maquinaService';
+import { ordenTrabajoService } from '../services/ordenTrabajoService';
 import './MaquinaDetallePage.css';
 
 function MaquinaDetallePage() {
@@ -23,6 +24,7 @@ function MaquinaDetallePage() {
   const qrContainerRef = useRef(null);
 
   const [maquina, setMaquina] = useState(null);
+  const [historial, setHistorial] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -34,6 +36,9 @@ function MaquinaDetallePage() {
       try {
         const data = await maquinaService.obtenerPorId(id, empresaId);
         if (activo) setMaquina(data);
+        const ordenes = await ordenTrabajoService.listar().catch(() => []);
+        if (activo) setHistorial(ordenes.filter((orden) => orden.maquinaId === id && orden.estado === 'COMPLETADA')
+          .sort((a, b) => new Date(b.completedAt || b.updatedAt) - new Date(a.completedAt || a.updatedAt)));
       } catch (err) {
         if (activo) setError(err.message || 'No se pudo cargar la máquina.');
       } finally {
@@ -169,6 +174,18 @@ function MaquinaDetallePage() {
           </p>
         </div>
       </div>
+
+      <section className="machine-history" aria-labelledby="machine-history-title">
+        <div className="machine-history__heading"><span><ClipboardList size={18} /></span><div><h2 id="machine-history-title">Historial de intervenciones</h2><p>Trabajos aprobados para esta máquina con su trazabilidad e informe técnico.</p></div></div>
+        {!historial.length ? <div className="machine-history__empty">Aún no hay intervenciones aprobadas registradas para esta máquina.</div> : <div className="machine-history__list">{historial.map((orden) => <article className="machine-history__item" key={orden.id}>
+          <div className="machine-history__timeline" />
+          <div className="machine-history__body"><div className="machine-history__top"><h3>{orden.titulo}</h3><span>{orden.tipo === 'REPORTE_FALLA' ? 'Falla atendida' : orden.tipo === 'MANTENIMIENTO' ? 'Mantenimiento' : orden.tipo}</span></div>
+            <p>{orden.informe || orden.descripcion}</p>
+            {orden.materialesUsados && <p className="machine-history__materials"><b>Materiales usados:</b> {orden.materialesUsados}</p>}
+            <div className="machine-history__meta"><span>Creada: {orden.createdAt ? new Date(orden.createdAt).toLocaleString() : '—'}</span><span>Aprobada: {orden.completedAt ? new Date(orden.completedAt).toLocaleString() : '—'}</span><span>Orden: {orden.id.slice(0, 8)}</span></div>
+          </div>
+        </article>)}</div>}
+      </section>
 
       {/* Tarjeta de Pasaporte Digital QR */}
       <div className="qr-card">

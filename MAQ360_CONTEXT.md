@@ -9,7 +9,7 @@
 ---
 
 ## 1. Última etapa completada
-- **Etapa 7: Mantenimiento Preventivo** *(Completada — 2026-12-01, rama `IDE`)*
+- **Etapa 8: Historial de Intervenciones** *(Completada — 2026-12-02, rama `IDE`)*
 
 ---
 
@@ -76,9 +76,9 @@ npm run dev
 
 ### Frontend: Arquitectura Modular por Capas
 - `src/components/`: Componentes reutilizables (`StatusBadge`, `AuthShowcase`, etc.).
-- `src/pages/`: `LandingPage`, `WelcomePage` (dashboard de jefe), `EmployeeDashboardPage` (dashboard de operario/técnico), `OrdenesTrabajoPage`, `PreventivosPage`, `LoginPage`, `RegisterPage` (con 2 paneles: Jefe/Empresa y Operario/Técnico), `SuperAdminPage`, `MaquinasPage`, `MaquinaFormPage`, `MaquinaDetallePage`, `PasaporteDigitalPage`.
+- `src/pages/`: `LandingPage`, `WelcomePage` (dashboard de jefe), `EmployeeDashboardPage` (dashboard de operario/técnico), `OrdenesTrabajoPage`, `ReportesFallasPage`, `OperadoresPage`, `ProgramacionPage`, `PreventivosPage`, `MantenimientosTecnicoPage`, `LoginPage`, `RegisterPage` (con 2 paneles: Jefe/Empresa y Operario/Técnico), `SuperAdminPage`, `MaquinasPage`, `MaquinaFormPage`, `MaquinaDetallePage`, `PasaporteDigitalPage`.
 - `src/layouts/`: `MainLayout` (Sidebar según rol, Topbar con empresa activa y botón **Cerrar sesión**).
-- `src/services/`: `apiClient.js` (adjunta `Authorization: Bearer <token>`), `authService.js`, `maquinaService.js`, `ordenTrabajoService.js`, `mantenimientoPreventivoService.js`, `usuarioService.js`, `adminEmpresaService.js`.
+- `src/services/`: `apiClient.js` (adjunta `Authorization: Bearer <token>`), `authService.js`, `maquinaService.js`, `ordenTrabajoService.js`, `mantenimientoPreventivoService.js`, `programacionOperadorService.js`, `usuarioService.js`, `adminEmpresaService.js`.
 - `src/hooks/`: `useMaquinas.js`.
 - `src/context/`: `AuthContext.jsx` (token JWT + usuario + empresa).
 - `src/routes/`: `AppRoutes.jsx` (transiciones entre páginas con Motion y rutas administrativas protegidas por rol).
@@ -100,6 +100,8 @@ npm run dev
 - **`maquinas`:** `id` (UUID), `empresa_id` (UUID), `codigo_interno`, `nombre`, `marca`, `modelo`, `numero_serie`, `anio_fabricacion`, `ubicacion`, `fecha_adquisicion`, `descripcion`, `estado_operativo` (`OPERATIVA`, `EN_MANTENIMIENTO`, `FUERA_DE_SERVICIO`), `criticidad` (`BAJA`, `MEDIA`, `ALTA`), `identificador_publico_qr` (UUID único), `created_at`, `updated_at`.
 - **`ordenes_trabajo`:** `id`, `empresa_id`, `maquina_id` (opcional salvo reporte de falla), `asignado_a_id` (nullable para fallas por asignar), `creado_por_id`, `tipo`, `titulo`, `descripcion`, `prioridad`, `estado`, `fecha_limite`, `informe`, `comentario_revision`, `created_at`, `updated_at`, `completed_at`. Hibernate `ddl-auto=update` crea/actualiza la tabla e índices.
 - **`mantenimientos_preventivos`:** `id`, `empresa_id`, `maquina_id`, `tecnico_id`, `creado_por_id`, `nombre`, `instrucciones`, `intervalo_dias`, `proxima_fecha`, `activo`, `orden_activa_id` (único y nullable), `ultimo_mantenimiento_at`, `created_at`, `updated_at`. Hibernate crea/actualiza la tabla e índices.
+- **`programacion_operadores`:** `id`, `empresa_id`, `operador_id` (único), `maquina_id` (nullable), `turno`, `hora_inicio`, `hora_fin`, `dias_semana`, `area`, `observaciones`, `updated_at`. Hibernate crea/actualiza la tabla.
+- **`ordenes_trabajo.materiales_usados`:** texto nullable (máximo 4000 caracteres) con los materiales/repuestos declarados por el responsable al enviar el trabajo a revisión. Se conserva con la orden para la ficha histórica de la máquina.
 
 ---
 
@@ -111,10 +113,11 @@ npm run dev
   - `POST /login` (público — devuelve JWT)
   - `GET /me` (autenticado)
 - **Maquinaria (`/api/v1/maquinas`):**
-  - `POST` (`ADMINISTRADOR`), `GET` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `GET /{id}` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `PUT /{id}` (`ADMINISTRADOR`), `PATCH /{id}/estado` (`ADMINISTRADOR`)
+  - `POST` (`ADMINISTRADOR`), `GET` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `GET /{id}` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `PUT /{id}` (`ADMINISTRADOR`), `PATCH /{id}/estado` (`ADMINISTRADOR`), `DELETE /{id}` (`ADMINISTRADOR`; se bloquea si tiene órdenes, planes preventivos u horarios asociados)
   - `GET /qr/{qrId}` (público — devuelve `MaquinaPasaporteResponse` sin `id` ni `empresaId`)
-- **Órdenes (`/api/v1/ordenes`):** `GET` (jefe: todas las de su empresa; empleado: asignadas y reportes propios), `POST` (jefe crea y asigna), `POST /reportes` (operario reporta una falla), `PATCH /{id}/asignacion` (jefe asigna/reasigna una orden pendiente), `PATCH /{id}/estado` (responsable inicia, bloquea o envía a revisión), `PATCH /{id}/revision` (jefe aprueba o devuelve con observación), `PATCH /{id}/cancelar` (jefe cancela). Estados: `PENDIENTE` → `EN_PROGRESO` → `EN_REVISION` → `COMPLETADA`; también `BLOQUEADA` con motivo y `CANCELADA` por el jefe.
-- **Mantenimiento preventivo (`/api/v1/preventivos`):** endpoints protegidos para `ADMINISTRADOR`: `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/estado`, `POST /{id}/orden`. Cada plan es de una máquina y técnico activo de la empresa. Un plan admite una orden activa; al aprobarla se registra el último servicio y se avanza la fecha según el intervalo; al cancelarla se libera el plan.
+- **Órdenes (`/api/v1/ordenes`):** `GET` (jefe: todas las de su empresa; empleado: asignadas y reportes propios), `POST` (jefe crea y asigna), `POST /reportes` (operario o técnico reporta una falla), `PATCH /{id}/asignacion` (jefe asigna/reasigna una orden pendiente), `PATCH /{id}/estado` (responsable inicia, bloquea o envía a revisión con informe y materiales usados), `PATCH /{id}/revision` (jefe aprueba o devuelve con observación), `PATCH /{id}/cancelar` (jefe cancela). Estados: `PENDIENTE` → `EN_PROGRESO` → `EN_REVISION` → `COMPLETADA`; también `BLOQUEADA` con motivo y `CANCELADA` por el jefe.
+- **Programación de operadores (`/api/v1/programacion-operadores`):** `GET` (jefe consulta programación de su empresa), `PUT /{operadorId}` (jefe asigna/actualiza turno, horas, días, área, máquina y observaciones; bloquea turnos solapados en la misma máquina), `GET /mi-horario` (empleado autenticado consulta su horario). La UI predetermina MAÑANA 06:00–14:00, TARDE 14:00–22:00 y NOCHE 22:00–06:00.
+- **Mantenimiento preventivo (`/api/v1/preventivos`):** endpoints protegidos para `ADMINISTRADOR`: `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/estado`, `POST /{id}/orden`, `DELETE /{id}`. No se elimina un plan con una orden activa. Cada plan es de una máquina y técnico activo de la empresa. Al aprobar la orden se registra el servicio y se avanza la fecha según el intervalo.
 - **Usuarios (`/api/v1/usuarios`):** gestión de equipo por empresa (`ADMINISTRADOR`).
 - **Admin Plataforma (`/api/v1/admin/...`):** gestión de empresas, usuarios y estadísticas (`SUPER_ADMIN`).
 
@@ -130,11 +133,14 @@ npm run dev
 - ✅ **Mejora visual frontend (2026-12-01, rama `IDE`):** Landing, login, registro y dashboards con Motion; nuevo panel visual industrial compartido para autenticación, transiciones de rutas, microinteracciones y preferencia de movimiento reducido. Se mantienen los comandos de inicio de esta guía.
 - ✅ **Flujo por roles y órdenes de trabajo (2026-12-01, rama `IDE`):** Dashboard distinto para jefes y empleados; jefe crea/asigna/reasigna/cancela órdenes y asigna reportes a técnicos; el operario reporta fallas sin cambiar el activo; el responsable registra avance, bloqueos e informe final; el jefe revisa, aprueba o devuelve el trabajo. Acceso multiempresa validado en el caso de uso. Crear/editar máquinas y cambiar su estado queda reservado a `ADMINISTRADOR` tanto en UI como en API.
 - ✅ **Etapa 7 — Mantenimiento Preventivo (2026-12-01, rama `IDE`):** Planes por máquina con intervalo y próxima fecha, asignación a técnico activo, alertas de vencidos y próximos 30 días, pausa/reactivación, creación de orden enlazada y avance automático de la periodicidad tras la aprobación del jefe.
+- ✅ **Programación de operadores (2026-12-02, rama `IDE`):** El jefe asigna máquina, turno, horario, días de semana, área y observaciones a cada operario; el operario ve su horario en el dashboard.
+- ✅ **Eliminaciones y validación de turnos (2026-12-04, rama `IDE`):** El jefe puede eliminar máquinas sin órdenes, preventivos ni programaciones asociadas y planes preventivos sin orden activa. La programación impide compartir máquina con horas/días solapados, incluso cruzando medianoche; valida en frontend y backend. Los turnos comunes rellenan horas predeterminadas.
+- ✅ **Reportes de fallas por rol (2026-12-02, rama `IDE`):** Operarios y técnicos reportan fallas; el jefe recibe los reportes, asigna técnicos, revisa avances y aprueba o devuelve el cierre. La programación de operarios se mantiene en una sección independiente.
+- ✅ **Etapa 8 — Historial de Intervenciones (2026-12-02, rama `IDE`):** En la ficha de cada máquina se muestran los trabajos aprobados con informe técnico, materiales usados, fecha de creación/aprobación y referencia de orden. El técnico registra materiales al enviar mantenimiento o falla atendida a revisión; el dato se conserva en `ordenes_trabajo.materiales_usados`.
 
 ---
 
 ## 8. Plan de desarrollo pendiente (en orden)
-- 📋 **Etapa 8 — Historial de Intervenciones:** Historial detallado por máquina, materiales utilizados y trazabilidad ampliada de cambios.
 - 📋 **Etapa 9 — Repuestos e Inventario:**
   - Catálogo de repuestos por empresa, control de stock mínimo y consumo en intervenciones.
 - 📋 **Etapa 10 — Dashboard con Indicadores (KPIs):**
@@ -145,5 +151,6 @@ npm run dev
 ---
 
 ## 9. Errores conocidos y notas operativas
+- El borrado de máquinas se rechaza si quedan órdenes (incluido historial), planes preventivos u horarios vinculados. Primero se deben eliminar los planes y quitar la máquina de los horarios; las órdenes se conservan como trazabilidad.
 - **Restricción `usuarios_rol_check` en Supabase:** Hibernate `ddl-auto=update` no actualiza `CHECK` constraints existentes en PostgreSQL. Si en el futuro se agrega un nuevo valor a un `Enum`, debe actualizarse el `CHECK` en Supabase SQL Editor.
 - **CORS:** `app.cors.allowed-origins` en `application.properties` incluye `http://localhost:5173,http://localhost:5174`.

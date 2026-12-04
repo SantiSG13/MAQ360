@@ -41,11 +41,18 @@ public class MantenimientoPreventivoService implements GestionarMantenimientosPr
         var plan=buscar(empresaId,id); plan.cambiarActivo(activo); return planes.guardar(plan);
     }
 
+    @Override public void eliminar(UUID empresaId, UUID id) {
+        var plan = buscar(empresaId, id);
+        if (plan.getOrdenActivaId() != null)
+            throw new IllegalArgumentException("No se puede eliminar un plan con una orden preventiva activa. Cierra o cancela esa orden primero.");
+        planes.eliminar(id);
+    }
+
     @Override public OrdenTrabajo generarOrden(UUID empresaId, UUID planId, UUID creadorId) {
         var plan=buscar(empresaId,planId);
         var orden=ordenes.crear(new CrearOrdenCommand(empresaId,creadorId,plan.getMaquinaId(),plan.getTecnicoId(),
                 TipoOrdenTrabajo.MANTENIMIENTO,"Preventivo · "+plan.getNombre(),plan.getInstrucciones(),
-                PrioridadOrdenTrabajo.MEDIA,plan.getProximaFecha()));
+                PrioridadOrdenTrabajo.MEDIA,plan.getProximaFecha(),plan.getProximaFecha()));
         plan.asociarOrden(orden.getId()); planes.guardar(plan);
         return orden;
     }

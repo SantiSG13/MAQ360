@@ -7,6 +7,7 @@ import com.maq360.domain.model.EstadoOperativo;
 import com.maq360.domain.model.Maquina;
 import com.maq360.domain.port.in.ActualizarMaquinaUseCase;
 import com.maq360.domain.port.in.CambiarEstadoMaquinaUseCase;
+import com.maq360.domain.port.in.EliminarMaquinaUseCase;
 import com.maq360.domain.port.in.ConsultarMaquinaUseCase;
 import com.maq360.domain.port.in.RegistrarMaquinaUseCase;
 import com.maq360.domain.port.out.MaquinaRepositoryPort;
@@ -27,7 +28,8 @@ public class MaquinaService implements
         RegistrarMaquinaUseCase,
         ConsultarMaquinaUseCase,
         ActualizarMaquinaUseCase,
-        CambiarEstadoMaquinaUseCase {
+        CambiarEstadoMaquinaUseCase,
+        EliminarMaquinaUseCase {
 
     private final MaquinaRepositoryPort maquinaRepository;
 
@@ -162,5 +164,11 @@ public class MaquinaService implements
         }
 
         return maquinaRepository.guardar(maquina);
+    }
+
+    @Override
+    public void eliminar(UUID maquinaId, UUID empresaId) {
+        buscarPorId(maquinaId, empresaId);
+        maquinaRepository.eliminar(maquinaId);
     }
 }

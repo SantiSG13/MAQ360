@@ -84,6 +84,15 @@ function MainLayout() {
               <span>{usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Reporte de fallas'}</span>
             </NavLink>
 
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
+              to="/programacion"
+              onClick={cerrarMenu}
+              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
+            >
+              <CalendarClock size={18} />
+              <span>Horarios de operadores</span>
+            </NavLink>}
+
             {usuario?.rol === 'ADMINISTRADOR' && <NavLink to="/reportes-fallas" onClick={cerrarMenu} className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}>
               <AlertTriangle size={18} /><span>Reportes recibidos</span>
             </NavLink>}
@@ -106,24 +115,6 @@ function MainLayout() {
             >
               <Wrench size={18} />
               <span>Mis mantenimientos</span>
-            </NavLink>}
-
-            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
-              to="/programacion"
-              onClick={cerrarMenu}
-              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
-            >
-              <CalendarClock size={18} />
-              <span>Horarios de operadores</span>
-            </NavLink>}
-
-            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
-              to="/preventivos"
-              onClick={cerrarMenu}
-              className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
-            >
-              <CalendarClock size={18} />
-              <span>Planes preventivos</span>
             </NavLink>}
 
             {usuario?.rol === 'ADMINISTRADOR' && <NavLink

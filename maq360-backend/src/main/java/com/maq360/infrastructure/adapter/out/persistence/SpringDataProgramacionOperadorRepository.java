@@ -8,4 +8,6 @@ import java.util.UUID;
 public interface SpringDataProgramacionOperadorRepository extends JpaRepository<ProgramacionOperadorEntity, UUID> {
     List<ProgramacionOperadorEntity> findByEmpresaId(UUID empresaId);
     Optional<ProgramacionOperadorEntity> findByEmpresaIdAndOperadorId(UUID empresaId, UUID operadorId);
+    List<ProgramacionOperadorEntity> findByEmpresaIdAndMaquinaId(UUID empresaId, UUID maquinaId);
+    boolean existsByEmpresaIdAndMaquinaId(UUID empresaId, UUID maquinaId);
 }

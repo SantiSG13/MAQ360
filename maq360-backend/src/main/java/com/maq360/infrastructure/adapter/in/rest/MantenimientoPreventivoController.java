@@ -59,6 +59,14 @@ public class MantenimientoPreventivoController {
         return ResponseEntity.ok(ApiResponse.ok("Estado del plan actualizado",MantenimientoPreventivoResponse.fromDomain(useCase.cambiarActivo(p.empresaId(),id,r.activo()))));
     }
 
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @Transactional
+    public ResponseEntity<ApiResponse<Void>> eliminar(@AuthenticationPrincipal UsuarioPrincipal p, @PathVariable UUID id) {
+        useCase.eliminar(p.empresaId(), id);
+        return ResponseEntity.ok(ApiResponse.ok("Plan preventivo eliminado", null));
+    }
+
     @PostMapping("/{id}/orden")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     @Transactional

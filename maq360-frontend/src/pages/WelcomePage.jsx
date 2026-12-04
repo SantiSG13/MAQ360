@@ -7,14 +7,11 @@ import { useEmpresa } from '../context/EmpresaContext';
 import { useMaquinas } from '../hooks/useMaquinas';
 import { ordenTrabajoService } from '../services/ordenTrabajoService';
 import { usuarioService } from '../services/usuarioService';
-import { mantenimientoPreventivoService } from '../services/mantenimientoPreventivoService';
 import { programacionOperadorService } from '../services/programacionOperadorService';
 import './WelcomePage.css';
-import './WelcomePreventivos.css';
 
 const estadoLabel = { OPERATIVA: 'En operación', EN_MANTENIMIENTO: 'En mantenimiento', FUERA_DE_SERVICIO: 'Fuera de servicio' };
 const estadoRank = { FUERA_DE_SERVICIO: 0, EN_MANTENIMIENTO: 1, OPERATIVA: 2 };
-const fechaLocalISO = () => { const date = new Date(); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const entrada = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } } };
 
 function WelcomePage() {
@@ -30,19 +27,21 @@ function WelcomePage() {
   const nombre = usuario?.nombreCompleto?.trim().split(/\s+/)[0] || 'equipo';
   const fecha = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const esJefe = usuario?.rol === 'ADMINISTRADOR';
-  const [planesPreventivos, setPlanesPreventivos] = useState([]);
+  const [mantenimientosActivos, setMantenimientosActivos] = useState(0);
   const [solicitudesPendientes, setSolicitudesPendientes] = useState(0);
   const [operadoresProgramados, setOperadoresProgramados] = useState(0);
   const [reportesPendientes, setReportesPendientes] = useState(0);
 
   useEffect(() => {
     let activo = true;
-    Promise.allSettled([usuarioService.listarEquipo(), mantenimientoPreventivoService.listar(), programacionOperadorService.listar(), ordenTrabajoService.listar()]).then(([equipoResult, preventivosResult, programacionResult, reportesResult]) => {
+    Promise.allSettled([usuarioService.listarEquipo(), programacionOperadorService.listar(), ordenTrabajoService.listar()]).then(([equipoResult, programacionResult, ordenesResult]) => {
       if (!activo) return;
       if (equipoResult.status === 'fulfilled') setSolicitudesPendientes(equipoResult.value.filter((miembro) => !miembro.activo).length);
-      if (preventivosResult.status === 'fulfilled') setPlanesPreventivos(preventivosResult.value);
       if (programacionResult.status === 'fulfilled') setOperadoresProgramados(programacionResult.value.length);
-      if (reportesResult.status === 'fulfilled') setReportesPendientes(reportesResult.value.filter((orden) => orden.tipo === 'REPORTE_FALLA' && ['PENDIENTE', 'EN_PROGRESO', 'BLOQUEADA', 'EN_REVISION'].includes(orden.estado)).length);
+      if (ordenesResult.status === 'fulfilled') {
+        setMantenimientosActivos(ordenesResult.value.filter((orden) => orden.tipo === 'MANTENIMIENTO' && !['COMPLETADA', 'CANCELADA'].includes(orden.estado)).length);
+        setReportesPendientes(ordenesResult.value.filter((orden) => orden.tipo === 'REPORTE_FALLA' && ['PENDIENTE', 'EN_PROGRESO', 'BLOQUEADA', 'EN_REVISION'].includes(orden.estado)).length);
+      }
     });
     return () => { activo = false; };
   }, []);
@@ -56,10 +55,9 @@ function WelcomePage() {
 
       <div className="ops-management-strip">
         <Link to="/equipo" className="ops-management-card ops-management-card--team"><span className="ops-management-card__index">01 / EQUIPO</span><strong>{solicitudesPendientes.toString().padStart(2, '0')}</strong><span>Solicitudes de acceso <ArrowRight size={14} /></span></Link>
-        <Link to="/preventivos" className="ops-management-card ops-management-card--preventive"><span className="ops-management-card__index">02 / PLANIFICACIÓN</span><strong>{planesPreventivos.filter((plan) => plan.activo && !plan.ordenActivaId && Math.ceil((new Date(`${plan.proximaFecha}T12:00:00`) - new Date(`${fechaLocalISO()}T12:00:00`)) / 86400000) <= 30).length.toString().padStart(2, '0')}</strong><span>Alertas preventivas <ArrowRight size={14} /></span></Link>
-        <Link to="/programacion" className="ops-management-card ops-management-card--schedule"><span className="ops-management-card__index">03 / HORARIOS</span><strong>{operadoresProgramados.toString().padStart(2, '0')}</strong><span>Horarios de operadores <ArrowRight size={14} /></span></Link>
-        <Link to="/mantenimientos" className="ops-management-card ops-management-card--maintenance"><span className="ops-management-card__index">04 / TÉCNICOS</span><strong>{planesPreventivos.filter((plan) => plan.activo).length.toString().padStart(2, '0')}</strong><span>Mantenimientos activos <ArrowRight size={14} /></span></Link>
-        <Link to="/reportes-fallas" className="ops-management-card ops-management-card--reports"><span className="ops-management-card__index">05 / ALERTAS</span><strong>{reportesPendientes.toString().padStart(2, '0')}</strong><span>Reportes por atender <ArrowRight size={14} /></span></Link>
+        <Link to="/programacion" className="ops-management-card ops-management-card--schedule"><span className="ops-management-card__index">02 / HORARIOS</span><strong>{operadoresProgramados.toString().padStart(2, '0')}</strong><span>Horarios de operadores <ArrowRight size={14} /></span></Link>
+        <Link to="/mantenimientos" className="ops-management-card ops-management-card--maintenance"><span className="ops-management-card__index">03 / TÉCNICOS</span><strong>{mantenimientosActivos.toString().padStart(2, '0')}</strong><span>Mantenimientos pendientes <ArrowRight size={14} /></span></Link>
+        <Link to="/reportes-fallas" className="ops-management-card ops-management-card--reports"><span className="ops-management-card__index">04 / ALERTAS</span><strong>{reportesPendientes.toString().padStart(2, '0')}</strong><span>Reportes por atender <ArrowRight size={14} /></span></Link>
       </div>
 
       <motion.section className="ops-signal" initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } }} aria-label="Resumen de maquinaria">
