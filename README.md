@@ -37,7 +37,15 @@ Vite normalmente sirve en `http://localhost:5173`. Si la API usa otra URL, defin
 
 ## Comprobaciones disponibles
 
-En el frontend, ejecuta `npm run lint` y `npm run build`. El resultado de compilación queda en `dist/`. Para el backend, usa `.\mvnw.cmd test` en Windows o `./mvnw test` en macOS y Linux. Antes de ejecutar la suite completa, comprueba que Spring apunta a una base aislada de pruebas.
+En el frontend, ejecuta `npm run lint` y `npm run build`. El resultado de compilación queda en `dist/`.
+
+Desde `maq360-backend`, ejecuta las pruebas unitarias y las comprobaciones de aislamiento:
+
+```powershell
+.\mvnw.cmd '-Dtest=AuthServiceTest,MaquinaServiceTest,UsuarioServiceTest,TestEnvironmentIsolationTest' test
+```
+
+En macOS y Linux, usa `./mvnw` con los mismos argumentos. Las pruebas Spring arrancan con configuración exclusiva de pruebas y sin autoconfiguración JDBC/JPA. Una URL JDBC o un origen JNDI explícito para el datasource se rechaza al preparar el entorno. Para incluir las pruebas MVC, ejecuta el objetivo test sin el selector de clases. La prueba de contexto completo figura como omitida hasta disponer de infraestructura PostgreSQL aislada y autorizada.
 
 ## Administración de plataforma
 

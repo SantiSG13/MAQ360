@@ -10,7 +10,10 @@ import com.maq360.domain.model.RolUsuario;
 import com.maq360.domain.port.in.ActualizarMaquinaUseCase;
 import com.maq360.domain.port.in.CambiarEstadoMaquinaUseCase;
 import com.maq360.domain.port.in.ConsultarMaquinaUseCase;
+import com.maq360.domain.port.in.EliminarMaquinaUseCase;
 import com.maq360.domain.port.in.RegistrarMaquinaUseCase;
+import com.maq360.domain.port.out.EmpresaRepositoryPort;
+import com.maq360.domain.port.out.UsuarioRepositoryPort;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.ActualizarMaquinaRequest;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.CambiarEstadoMaquinaRequest;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.RegistrarMaquinaRequest;
@@ -36,6 +39,7 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -46,6 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(MaquinaController.class)
 @Import({MaquinaRestMapper.class, SecurityConfig.class})
+@MockitoBean(types = {UsuarioRepositoryPort.class, EmpresaRepositoryPort.class, EliminarMaquinaUseCase.class})
 class MaquinaControllerTest {
 
     @Autowired
@@ -182,8 +187,18 @@ class MaquinaControllerTest {
     }
 
     @Test
-    void deberiaCambiarEstadoOperativoComoTecnicoYRetornar200() throws Exception {
+    void deberiaReservarElCambioDeEstadoOperativoAlAdministrador() throws Exception {
         var request = new CambiarEstadoMaquinaRequest(EstadoOperativo.EN_MANTENIMIENTO);
+        var body = objectMapper.writeValueAsString(request);
+
+        mockMvc.perform(patch("/api/v1/maquinas/{id}/estado", maquinaEjemplo.getId())
+                        .with(authentication(authComo(RolUsuario.TECNICO)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+        verifyNoInteractions(cambiarEstadoMaquinaUseCase);
+
         maquinaEjemplo.ponerEnMantenimiento();
 
         when(cambiarEstadoMaquinaUseCase.cambiarEstado(
@@ -191,9 +206,9 @@ class MaquinaControllerTest {
                 .thenReturn(maquinaEjemplo);
 
         mockMvc.perform(patch("/api/v1/maquinas/{id}/estado", maquinaEjemplo.getId())
-                        .with(authentication(authComo(RolUsuario.TECNICO)))
+                        .with(authentication(authComo(RolUsuario.ADMINISTRADOR)))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.estadoOperativo").value("EN_MANTENIMIENTO"));
     }
