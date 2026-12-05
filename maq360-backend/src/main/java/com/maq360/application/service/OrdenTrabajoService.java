@@ -84,6 +84,7 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
     @Override public OrdenTrabajo cambiarEstado(UUID empresaId, UUID ordenId, UUID actorId, EstadoOrdenTrabajo estado, String informe, String materialesUsados) {
         var orden = buscar(ordenId, empresaId);
         if (!actorId.equals(orden.getAsignadoAId())) throw new AccesoDenegadoException("Solo la persona asignada puede actualizar esta orden.");
+        validarEmpleado(actorId, empresaId, orden.getTipo());
         if (estado == EstadoOrdenTrabajo.EN_PROGRESO && orden.getFechaInicio() != null
                 && LocalDate.now(ZoneId.of("America/Bogota")).isBefore(orden.getFechaInicio())) {
             throw new IllegalArgumentException("El mantenimiento no se puede iniciar antes de la fecha programada.");
@@ -105,6 +106,14 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
 
     @Override public OrdenTrabajo resolverRevision(UUID empresaId, UUID ordenId, boolean aprobado, String comentario) {
         var orden = buscar(ordenId, empresaId);
+        if (!aprobado && orden.getEstado() == EstadoOrdenTrabajo.EN_REVISION) {
+            var responsable = orden.getAsignadoAId() == null ? null
+                    : usuarios.buscarParaActualizar(orden.getAsignadoAId()).orElse(null);
+            if (responsable == null || !responsable.isActivo() || !empresaId.equals(responsable.getEmpresaId())) {
+                throw new IllegalArgumentException(
+                        "No se puede devolver la orden: reactiva primero a la persona responsable.");
+            }
+        }
         orden.resolverRevision(aprobado, comentario);
         var guardada=ordenes.guardar(orden);
         if (aprobado) {
@@ -117,7 +126,7 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
     }
 
     private OrdenTrabajo buscar(UUID id, UUID empresaId) {
-        return ordenes.buscarPorId(id).filter(o -> o.getEmpresaId().equals(empresaId))
+        return ordenes.buscarParaActualizar(id, empresaId)
                 .orElseThrow(() -> new OrdenTrabajoNoEncontradaException(id));
     }
 
@@ -132,7 +141,7 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
 
     private void validarEmpleado(UUID empleadoId, UUID empresaId, TipoOrdenTrabajo tipo) {
         if (empleadoId == null) throw new IllegalArgumentException("Asigna la orden a un empleado.");
-        var usuario = usuarios.buscarPorId(empleadoId).orElseThrow(() -> new UsuarioNoEncontradoException(empleadoId));
+        var usuario = usuarios.buscarParaActualizar(empleadoId).orElseThrow(() -> new UsuarioNoEncontradoException(empleadoId));
         if (!empresaId.equals(usuario.getEmpresaId()) || !usuario.isActivo()
                 || (usuario.getRol() != RolUsuario.OPERARIO && usuario.getRol() != RolUsuario.TECNICO)) {
             throw new AccesoDenegadoException("Solo puedes asignar órdenes a empleados activos de tu empresa.");

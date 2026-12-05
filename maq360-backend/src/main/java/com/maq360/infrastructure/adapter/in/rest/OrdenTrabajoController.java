@@ -32,6 +32,7 @@ public class OrdenTrabajoController {
         return ResponseEntity.ok(ApiResponse.ok("Órdenes consultadas", data));
     }
 
+    @Transactional
     @PostMapping
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> crear(@AuthenticationPrincipal UsuarioPrincipal p,
@@ -59,6 +60,7 @@ public class OrdenTrabajoController {
         return ok("Orden asignada", useCase.asignar(p.empresaId(), id, r.empleadoId()));
     }
 
+    @Transactional
     @PatchMapping("/{id}/estado")
     @PreAuthorize("hasAnyRole('OPERARIO', 'TECNICO')")
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> cambiarEstado(@AuthenticationPrincipal UsuarioPrincipal p,

@@ -19,13 +19,15 @@ public class UsuarioService implements GestionarUsuariosUseCase {
 
     private final UsuarioRepositoryPort usuarioRepository;
     private final PasswordEncoderPort passwordEncoder;
+    private final EstadoCuentaService estadoCuenta;
 
     public UsuarioService(
             UsuarioRepositoryPort usuarioRepository,
-            PasswordEncoderPort passwordEncoder
+            PasswordEncoderPort passwordEncoder, EstadoCuentaService estadoCuenta
     ) {
         this.usuarioRepository = Objects.requireNonNull(usuarioRepository);
         this.passwordEncoder = Objects.requireNonNull(passwordEncoder);
+        this.estadoCuenta = Objects.requireNonNull(estadoCuenta);
     }
 
     @Override
@@ -70,15 +72,11 @@ public class UsuarioService implements GestionarUsuariosUseCase {
             throw new IllegalArgumentException("No puedes desactivar tu propia cuenta de jefe.");
         }
 
-        Usuario usuario = usuarioRepository.buscarPorId(usuarioId)
+        Usuario usuario = usuarioRepository.buscarParaActualizar(usuarioId)
                 .filter(u -> empresaId.equals(u.getEmpresaId()))
                 .orElseThrow(() -> new UsuarioNoEncontradoException(usuarioId));
 
-        if (activo) {
-            usuario.activar();
-        } else {
-            usuario.desactivar();
-        }
+        estadoCuenta.aplicar(usuario, activo);
 
         return usuarioRepository.guardar(usuario);
     }

@@ -8,6 +8,7 @@ import java.util.UUID;
 public interface OrdenTrabajoRepositoryPort {
     OrdenTrabajo guardar(OrdenTrabajo orden);
     Optional<OrdenTrabajo> buscarPorId(UUID id);
+    Optional<OrdenTrabajo> buscarParaActualizar(UUID id, UUID empresaId);
     List<OrdenTrabajo> listarPorEmpresa(UUID empresaId);
     List<OrdenTrabajo> listarPorAsignado(UUID empresaId, UUID usuarioId);
     List<OrdenTrabajo> listarParaUsuario(UUID empresaId, UUID usuarioId);

@@ -13,6 +13,9 @@ public class OrdenTrabajoJpaAdapter implements OrdenTrabajoRepositoryPort {
     public OrdenTrabajoJpaAdapter(SpringDataOrdenTrabajoRepository repository) { this.repository = repository; }
     @Override public OrdenTrabajo guardar(OrdenTrabajo orden) { return toDomain(repository.save(toEntity(orden))); }
     @Override public Optional<OrdenTrabajo> buscarPorId(UUID id) { return repository.findById(id).map(this::toDomain); }
+    @Override public Optional<OrdenTrabajo> buscarParaActualizar(UUID id, UUID empresaId) {
+        return repository.buscarParaActualizar(id, empresaId).map(this::toDomain);
+    }
     @Override public List<OrdenTrabajo> listarPorEmpresa(UUID empresaId) {
         return repository.findByEmpresaIdOrderByCreatedAtDesc(empresaId).stream().map(this::toDomain).toList();
     }

@@ -1,5 +1,7 @@
 package com.maq360.infrastructure.adapter.in.rest;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import com.maq360.domain.model.Usuario;
 import com.maq360.domain.port.in.GestionarUsuariosUseCase;
 import com.maq360.domain.port.in.GestionarUsuariosUseCase.CrearEmpleadoCommand;
@@ -62,6 +64,7 @@ public class UsuarioController {
                 .body(ApiResponse.created("Empleado registrado exitosamente", UsuarioResponse.fromDomain(empleado)));
     }
 
+    @Transactional
     @PatchMapping("/{id}/estado")
     public ResponseEntity<ApiResponse<UsuarioResponse>> cambiarEstado(
             @AuthenticationPrincipal UsuarioPrincipal principal,

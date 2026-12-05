@@ -2,7 +2,6 @@ package com.maq360.infrastructure.adapter.in.rest;
 
 import com.maq360.domain.model.RolUsuario;
 import com.maq360.domain.model.HorarioOperador;
-import com.maq360.domain.exception.ConflictoProgramacionException;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import com.maq360.infrastructure.adapter.out.persistence.*;
 import com.maq360.infrastructure.security.UsuarioPrincipal;
@@ -23,11 +22,11 @@ import java.util.*;
 public class ProgramacionOperadorController {
     private final SpringDataProgramacionOperadorRepository programaciones;
     private final SpringDataUsuarioRepository usuarios;
-    private final SpringDataMaquinaRepository maquinas;
+    private final DisponibilidadTurno disponibilidad;
 
     public ProgramacionOperadorController(SpringDataProgramacionOperadorRepository programaciones,
-            SpringDataUsuarioRepository usuarios, SpringDataMaquinaRepository maquinas) {
-        this.programaciones = programaciones; this.usuarios = usuarios; this.maquinas = maquinas;
+            SpringDataUsuarioRepository usuarios, DisponibilidadTurno disponibilidad) {
+        this.programaciones = programaciones; this.usuarios = usuarios; this.disponibilidad = disponibilidad;
     }
 
     public record ProgramacionRequest(UUID maquinaId, @NotBlank @Size(max=30) String turno,
@@ -60,24 +59,18 @@ public class ProgramacionOperadorController {
     @Transactional
     public ResponseEntity<ApiResponse<ProgramacionResponse>> guardar(@AuthenticationPrincipal UsuarioPrincipal principal,
             @PathVariable UUID operadorId, @Valid @RequestBody ProgramacionRequest request) {
-        var operador = usuarios.findById(operadorId)
+        var operador = usuarios.buscarParaActualizar(operadorId)
                 .filter(u -> principal.empresaId().equals(u.getEmpresaId()) && u.getRol() == RolUsuario.OPERARIO)
                 .orElseThrow(() -> new IllegalArgumentException("El operador no pertenece a esta empresa."));
-        if (request.maquinaId() != null && maquinas.findByIdForUpdate(request.maquinaId(), principal.empresaId()).isEmpty())
-            throw new IllegalArgumentException("La máquina no pertenece a esta empresa.");
+        if (!operador.isActivo()) throw new IllegalArgumentException("Solo puedes programar operarios activos.");
         if (!request.horaInicio().matches("(?:[01]\\d|2[0-3]):[0-5]\\d") || !request.horaFin().matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))
             throw new IllegalArgumentException("Indica las horas en formato HH:mm.");
         LocalTime inicio = LocalTime.parse(request.horaInicio());
         LocalTime fin = LocalTime.parse(request.horaFin());
         if (inicio.equals(fin)) throw new IllegalArgumentException("La hora de inicio y fin no pueden ser iguales.");
         HorarioOperador.parsearDias(request.diasSemana());
-        if (request.maquinaId() != null) {
-            boolean ocupada = programaciones.findByEmpresaIdAndMaquinaId(principal.empresaId(), request.maquinaId()).stream()
-                    .filter(actual -> !actual.getOperadorId().equals(operadorId))
-                    .anyMatch(actual -> HorarioOperador.seCruzan(request.diasSemana(), inicio, fin,
-                            actual.getDiasSemana(), LocalTime.parse(actual.getHoraInicio()), LocalTime.parse(actual.getHoraFin())));
-            if (ocupada) throw new ConflictoProgramacionException("Esa máquina ya está asignada a otro operador durante parte de ese turno y esos días.");
-        }
+        disponibilidad.validarReserva(principal.empresaId(), operadorId, request.maquinaId(), request.diasSemana(),
+                inicio, fin, "Esa máquina ya está asignada a otro operador durante parte de ese turno y esos días.");
         var existente = programaciones.findByEmpresaIdAndOperadorId(principal.empresaId(), operadorId);
         var entity = new ProgramacionOperadorEntity(existente.map(ProgramacionOperadorEntity::getId).orElse(UUID.randomUUID()),
                 principal.empresaId(), operador.getId(), request.maquinaId(), request.turno().trim(),

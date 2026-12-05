@@ -31,7 +31,8 @@ class UsuarioServiceTest {
 
     @BeforeEach
     void setUp() {
-        usuarioService = new UsuarioService(usuarioRepository, passwordEncoder);
+        usuarioService = new UsuarioService(usuarioRepository, passwordEncoder,
+                org.mockito.Mockito.mock(EstadoCuentaService.class));
         empresaId = UUID.randomUUID();
     }
 

@@ -1,6 +1,6 @@
 # MAQ360 — Contexto técnico y funcional
 
-**Última revisión:** 4 de diciembre de 2026. Rama `IDE`, commit base `f8af091`, con cambios locales de frontend. La actualización se basa en inspección estática. Para arrancar, consulta [README.md](README.md). Para convenciones de ingeniería, consulta [AGENTS.md](AGENTS.md).
+**Última revisión:** 5 de diciembre de 2026. MAQ-007 se verificó localmente en `develop` sobre la línea base `f79d763`. Para arrancar, consulta [README.md](README.md). Para convenciones de ingeniería, consulta [AGENTS.md](AGENTS.md).
 
 **Ramas vigentes:** `develop` es la rama de desarrollo activo y `main` conserva la línea base estable. La primera línea base integrada es `f79d763`.
 
@@ -113,6 +113,8 @@ Las rutas de esta tabla son relativas a `/api/v1`. Los controladores usan DTO de
 - **Reporte de falla.** Lo registra un operario o técnico contra una máquina. Nace sin asignación y el jefe puede asignarlo a un técnico activo. El flujo permite registrar avance, bloqueo e informe. `OrdenTrabajo` valida las transiciones. El jefe resuelve la revisión y el historial de la máquina recoge el trabajo aprobado.
 - **Preventivos recurrentes.** Continúan como modelo y API. La generación enlaza una orden con el plan. Cancelar libera el enlace y aprobar puede avanzar la periodicidad. No se identificó un planificador automático en el código revisado. La sección visible de mantenimiento gira alrededor de misiones directas.
 
+**MAQ-007.** El jefe y el administrador de plataforma no pueden desactivar técnicos con órdenes pendientes, en progreso o bloqueadas. Una orden en revisión aún se puede aprobar, pero para devolverla debe haber un responsable activo. El horario de un operario inactivo se conserva sin reservar la máquina. Antes de reactivarlo se valida su turno guardado contra las reservas activas, incluso si cruza medianoche. Las escrituras sobre órdenes existentes bloquean la fila de la orden dentro de la transacción y evalúan las reglas sobre el estado leído bajo ese bloqueo. No se cambia el esquema. La concurrencia real y las consultas JPA quedan pendientes de validación contra PostgreSQL aislado.
+
 Fuentes: [controladores REST y DTO](maq360-backend/src/main/java/com/maq360/infrastructure/adapter/in/rest), [servicios de aplicación](maq360-backend/src/main/java/com/maq360/application/service), [modelo OrdenTrabajo](maq360-backend/src/main/java/com/maq360/domain/model/OrdenTrabajo.java).
 
 ## 6. Base de datos y relaciones
@@ -162,7 +164,7 @@ Fuentes: [variables.css](maq360-frontend/src/styles/variables.css), [global.css]
 | Estado | Hallazgo |
 |---|---|
 | Implementado en código | Registro y acceso, perfiles por rol, administración de empresa y equipo, CRUD de máquinas, pasaporte QR, horarios de operarios, reporte de fallas, mantenimiento por misión, revisión de informes, materiales e historial por activo. |
-| Implementado en el workspace | Dashboard del jefe con indicadores, gráfica semanal y disponibilidad. `MAQ360_CONTEXT.md` todavía presenta los KPI como etapa pendiente. |
+| Implementado en código | Dashboard del jefe con indicadores, gráfica semanal y disponibilidad a partir de los estados registrados. |
 | Capacidad backend sin interfaz dedicada | Planes preventivos recurrentes. La antigua ruta del frontend redirige al flujo de misiones. Hace falta decidir el destino de la API y de sus datos históricos. |
 | Alcance por precisar | El flujo de horarios está diseñado para operarios. El técnico ve sus mantenimientos, pero no se identificó un módulo equivalente para programar su jornada. |
 | Pendiente documentado | Catálogo de repuestos, existencias, mínimos de stock y consumo ligado a intervenciones. El texto de materiales de una orden no sustituye un inventario. |
@@ -187,7 +189,7 @@ Fuentes adicionales: [ProgramacionOperadorController.java](maq360-backend/src/ma
 
 ## 11. Pruebas automatizadas
 
-La línea base MAQ-001 inventarió **28 métodos anotados con `@Test` en seis clases**. La suite actual contiene **30 pruebas en siete clases**, incluidas las dos comprobaciones de aislamiento añadidas en MAQ-002. Los servicios cubiertos por clases específicas son autenticación, maquinaria y usuarios. Hay pruebas web dedicadas a `AuthController` y `MaquinaController`, y una prueba de arranque con `@SpringBootTest`. El frontend declara scripts de compilación y lint. El frontend no declara un script de pruebas automatizadas.
+La línea base MAQ-001 inventarió **28 métodos anotados con `@Test` en seis clases**. Tras MAQ-002 había 30 pruebas. MAQ-007 añade seis comprobaciones de integridad, para un total de **36 pruebas en nueve clases**. Los servicios cubiertos por clases específicas son autenticación, maquinaria y usuarios. Hay pruebas web dedicadas a `AuthController` y `MaquinaController`, y una prueba de arranque con `@SpringBootTest`. El frontend declara scripts de compilación y lint. El frontend no declara un script de pruebas automatizadas.
 
 MAQ-002 añade dos comprobaciones de aislamiento. Un `EnvironmentPostProcessor` registrado solo en recursos de prueba fija la ubicación de configuración antes de que Spring Boot cargue Config Data. Sustituye las rutas e importaciones heredadas, bloquea URLs JDBC y orígenes JNDI explícitos de datasource, y excluye las autoconfiguraciones de datasource, Hibernate y repositorios JPA. La suite mantiene `@SpringBootTest` explícitamente deshabilitada hasta definir una vía de integración con PostgreSQL aislado y autorizado. Esta protección cubre los arranques de Spring Boot con el classpath de pruebas, no conexiones JDBC programadas directamente en una prueba futura.
 

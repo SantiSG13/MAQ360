@@ -2,6 +2,9 @@ package com.maq360.infrastructure.config;
 
 import com.maq360.application.service.AdminEmpresaService;
 import com.maq360.application.service.AuthService;
+import com.maq360.application.service.EstadoCuentaService;
+import com.maq360.domain.port.out.OrdenTrabajoRepositoryPort;
+import com.maq360.domain.port.out.ValidarReactivacionOperarioPort;
 import com.maq360.application.service.UsuarioService;
 import com.maq360.application.service.UsuariosPlataformaService;
 import com.maq360.application.service.EstadisticasPlataformaService;
@@ -32,11 +35,17 @@ public class AuthBeanConfig {
     }
 
     @Bean
+    public EstadoCuentaService estadoCuentaService(OrdenTrabajoRepositoryPort ordenes,
+                                                   ValidarReactivacionOperarioPort reactivacion) {
+        return new EstadoCuentaService(ordenes, reactivacion);
+    }
+
+    @Bean
     public UsuarioService usuarioService(
             UsuarioRepositoryPort usuarioRepository,
-            PasswordEncoderPort passwordEncoder
+            PasswordEncoderPort passwordEncoder, EstadoCuentaService estadoCuenta
     ) {
-        return new UsuarioService(usuarioRepository, passwordEncoder);
+        return new UsuarioService(usuarioRepository, passwordEncoder, estadoCuenta);
     }
 
     @Bean
@@ -45,8 +54,8 @@ public class AuthBeanConfig {
     }
 
     @Bean
-    public GestionarUsuariosPlataformaUseCase usuariosPlataformaService(UsuarioRepositoryPort usuarioRepository) {
-        return new UsuariosPlataformaService(usuarioRepository);
+    public GestionarUsuariosPlataformaUseCase usuariosPlataformaService(UsuarioRepositoryPort usuarioRepository, EstadoCuentaService estadoCuenta) {
+        return new UsuariosPlataformaService(usuarioRepository, estadoCuenta);
     }
 
     @Bean

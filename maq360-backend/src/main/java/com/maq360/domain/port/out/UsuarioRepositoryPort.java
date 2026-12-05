@@ -15,6 +15,7 @@ public interface UsuarioRepositoryPort {
     Usuario guardar(Usuario usuario);
 
     Optional<Usuario> buscarPorId(UUID id);
+    Optional<Usuario> buscarParaActualizar(UUID id);
 
     Optional<Usuario> buscarPorEmail(String email);
 

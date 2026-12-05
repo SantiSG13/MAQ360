@@ -31,6 +31,11 @@ public class UsuarioJpaAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
+    public Optional<Usuario> buscarParaActualizar(UUID id) {
+        return repository.buscarParaActualizar(id).map(this::toDomain);
+    }
+
+    @Override
     public Optional<Usuario> buscarPorEmail(String email) {
         if (email == null) {
             return Optional.empty();

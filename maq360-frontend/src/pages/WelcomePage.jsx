@@ -36,7 +36,10 @@ function WelcomePage() {
     Promise.allSettled([usuarioService.listarEquipo(), programacionOperadorService.listar(), ordenTrabajoService.listar()]).then(([equipoResult, programacionResult, ordenesResult]) => {
       if (!activo) return;
       if (equipoResult.status === 'fulfilled') setEquipo(equipoResult.value);
-      if (programacionResult.status === 'fulfilled') setOperadoresProgramados(programacionResult.value.length);
+      if (programacionResult.status === 'fulfilled' && equipoResult.status === 'fulfilled') {
+        const activos = new Set(equipoResult.value.filter((persona) => persona.activo).map((persona) => persona.id));
+        setOperadoresProgramados(programacionResult.value.filter((turno) => activos.has(turno.operadorId)).length);
+      }
       if (ordenesResult.status === 'fulfilled') {
         setOrdenesMantenimiento(ordenesResult.value.filter((orden) => orden.tipo === 'MANTENIMIENTO'));
         setReportesPendientes(ordenesResult.value.filter((orden) => orden.tipo === 'REPORTE_FALLA' && activa(orden.estado)).length);
