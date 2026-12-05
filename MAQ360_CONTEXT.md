@@ -1,156 +1,219 @@
-# MAQ360 — Memoria Técnica del Proyecto (`MAQ360_CONTEXT.md`)
+# MAQ360 — Contexto técnico y funcional
 
-> **⚠️ INSTRUCCIÓN OBLIGATORIA PARA CUALQUIER IA / ASISTENTE:**
-> 1. **Lee este archivo completo antes de hacer cambios.**
-> 2. **Actualiza este archivo (`MAQ360_CONTEXT.md`) al finalizar cada etapa o cambio relevante** (nueva entidad, endpoint, pantalla, dependencia o decisión arquitectónica).
-> 3. **Rama de trabajo:** Trabajar en la rama `IDE` (creada desde `main`).
-> 4. **Forma de trabajo:** Actúa como tutor senior; trabaja por etapas pequeñas y ordenadas, explica cada archivo/dependencia antes de crearlo y no implementes módulos futuros sin aprobación.
+**Última revisión:** 4 de diciembre de 2026. Rama `IDE`, commit base `f8af091`, con cambios locales de frontend. La actualización se basa en inspección estática. Para arrancar, consulta [README.md](README.md). Para convenciones de ingeniería, consulta [AGENTS.md](AGENTS.md).
 
----
+El directorio de trabajo ya tenía cambios locales, principalmente en el frontend, y mostraba `GUIA_DEFENSA_CODIGO_MAQ360.md` como eliminado respecto al commit. El informe describe el código visible en el workspace. Una copia limpia de `f8af091` puede tener diferencias en las pantallas y estilos.
 
-## 1. Última etapa completada
-- **Etapa 8: Historial de Intervenciones** *(Completada — 2026-12-02, rama `IDE`)*
+**Cómo interpretar el informe.** «Verificado» significa que existe evidencia en el repositorio. «Riesgo» identifica una condición que merece revisión. «No determinado» significa que se requiere información del entorno o una comprobación posterior. No se incluyen valores de configuración sensibles.
 
----
+## 1. Propósito y objetivos
 
-## 2. Cómo iniciar los servidores (Backend y Frontend)
+MAQ360 es una aplicación web multiempresa para gestionar maquinaria y mantenimiento industrial. Centraliza la ficha de cada activo, su estado operativo, la programación de operarios, los reportes de fallas y las intervenciones técnicas. La trazabilidad conecta la máquina con el reporte, el técnico asignado, el informe, los materiales registrados y la revisión del jefe.
 
-### Requisitos de archivos locales (ignorados por Git)
-1. **`maq360-backend/.env`** (leído por `application.properties` vía `spring.config.import=optional:file:.env[.properties]`):
-   - `DATABASE_URL` (JDBC PostgreSQL Supabase Session Pooler IPv4, puerto `5432`, `?sslmode=require`)
-   - `DATABASE_USERNAME`
-   - `DATABASE_PASSWORD`
-   - `JWT_SECRET` (mínimo 32 bytes para HMAC-SHA256)
-   - `SUPER_ADMIN_PROVISIONING_ENABLED=true`, `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`
-2. **`maq360-frontend/.env.local`**:
-   - `VITE_API_URL=http://localhost:8080/api/v1`
+La aplicación separa **administración global de la plataforma**, **gestión de una planta** y **trabajo del personal**. El pasaporte digital agrega una entrada pública mediante QR. Esa ruta debe tratarse como una superficie de publicación de datos, con reglas propias sobre qué información mostrar.
 
-### Comandos de arranque (en dos terminales separadas)
+Fuentes: [README](README.md), [memoria técnica existente](MAQ360_CONTEXT.md).
 
-**Terminal 1 — Backend (Spring Boot en puerto `8080`):**
-```powershell
-cd "maq360-backend"
-.\mvnw.cmd spring-boot:run
+## 2. Stack y dependencias
+
+| Área | Tecnologías y versiones detectadas |
+|---|---|
+| Frontend | JavaScript con módulos ES y JSX. React y React DOM **19.3.1**, React Router DOM **7.18.7**. |
+| Compilación y análisis frontend | Vite **8.4.0**, plugin React **6.3.0**, Oxlint **1.96.0**. El paquete Vite del archivo de bloqueo declara Node `^20.19.0 \|\| >=22.12.0`. |
+| Presentación frontend | CSS, Motion **14.14.0**, Lucide React **1.84.0**, `qrcode.react` **4.2.0**, tipografía Inter. |
+| Tipos de desarrollo | `@types/react` **19.3.3**, `@types/react-dom` **19.3.0**. Las declaraciones no convierten el código a TypeScript. |
+| Backend | Java **21**, Spring Boot **3.5.16**, Maven Wrapper con distribución **3.10.2**, aplicación **0.0.1-SNAPSHOT**. |
+| Web, validación y persistencia | Spring MVC, Tomcat embebido, Jackson, Jakarta Bean Validation, Hibernate Validator, Spring Data JPA, Hibernate y JDBC PostgreSQL. El POM delega sus versiones transitivas al padre de Spring Boot. |
+| Seguridad | Spring Security, BCrypt para hashes de contraseñas, JJWT **0.12.6** para JWT. |
+| Pruebas | Spring Boot Starter Test, JUnit Jupiter, Mockito, Spring MVC Test y Spring Security Test. |
+| Servicios externos | PostgreSQL como dependencia operativa. La documentación menciona Supabase como proveedor. Google Fonts sirve Inter con fuentes alternativas del sistema. Maven y npm abastecen las dependencias de desarrollo. |
+
+Las versiones exactas del frontend son las resueltas en el archivo de bloqueo. No se determinó la versión efectiva del servidor PostgreSQL ni el árbol de dependencias transitivas que podría resolver un entorno desplegado. No se observó integración de autenticación con Supabase Auth ni un proveedor externo de correo, notificaciones o SSO.
+
+Fuentes: [package.json](maq360-frontend/package.json), [package-lock.json](maq360-frontend/package-lock.json), [pom.xml](maq360-backend/pom.xml), [Maven Wrapper](maq360-backend/.mvn/wrapper/maven-wrapper.properties).
+
+## 3. Estructura y arquitectura
+
+```text
+MAQ360/
+├── README.md y MAQ360_CONTEXT.md
+├── maq360-frontend/
+│   ├── index.html, package.json, package-lock.json, vite.config.js
+│   ├── public/ y src/assets/       Recursos gráficos
+│   └── src/
+│       ├── main.jsx y App.jsx      Montaje de React y proveedores
+│       ├── routes/                 Rutas, restricciones y redirecciones
+│       ├── layouts/                Navegación y estructura interior
+│       ├── pages/                  Pantallas y CSS de cada módulo
+│       ├── components/             Presentación reutilizable
+│       ├── context/                Sesión y empresa activa
+│       ├── hooks/                  Carga y gestión de maquinaria
+│       ├── services/               Cliente HTTP y módulos de API
+│       └── styles/                 Tokens y estilos globales
+└── maq360-backend/
+    ├── pom.xml, mvnw, mvnw.cmd, .mvn/
+    └── src/
+        ├── main/resources/        Configuración de Spring
+        ├── main/java/com/maq360/
+        │   ├── domain/           Modelos, excepciones y puertos de entrada y salida
+        │   ├── application/      Servicios que implementan los casos de uso
+        │   └── infrastructure/   REST, DTO, JPA, seguridad y configuración
+        └── test/java/com/maq360/ Pruebas de servicios, controladores y arranque
 ```
-> *Nota:* Spring Boot no tiene recarga automática; si editas archivos Java debes reiniciar el proceso (`Ctrl + C` y volver a ejecutar).
 
-**Terminal 2 — Frontend (React + Vite en puerto `5173`):**
-```powershell
-cd "maq360-frontend"
-npm run dev
-```
+El backend es un **monolito con arquitectura hexagonal aplicada de forma parcial**. En maquinaria, autenticación y órdenes se reconoce la separación entre controlador, caso de uso, dominio y adaptador de persistencia. La programación es una excepción relevante: `ProgramacionOperadorController` coordina repositorios Spring Data, validación y escritura desde el adaptador REST. `HorarioOperador` sí concentra la regla de solapamiento. Algunas transacciones de órdenes también se declaran en REST, aunque la operación abarca más de una escritura.
 
----
+El frontend es una **SPA**. `AuthContext` gestiona la sesión, `EmpresaContext` deriva la empresa de esa sesión y `apiClient.js` centraliza JSON, errores HTTP y el encabezado Bearer. El estado del negocio se carga desde REST en páginas y hooks. No se identificó una capa global de caché para esos datos. Las restricciones de React Router ordenan la experiencia del usuario. La autorización efectiva está en el servidor.
 
-## 3. Tecnologías y versiones
+Fuentes: [App.jsx](maq360-frontend/src/App.jsx), [cliente HTTP](maq360-frontend/src/services/apiClient.js), [paquete Java](maq360-backend/src/main/java/com/maq360).
 
-### Backend (`maq360-backend`)
-- **Lenguaje:** Java 21 (Temurin 21.0.12)
-- **Framework:** Spring Boot `3.5.16`
-- **Módulos Spring:** `spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`, `spring-boot-starter-security`, `spring-boot-starter-test`, `spring-security-test`
-- **JWT:** `io.jsonwebtoken:jjwt-api`, `jjwt-impl`, `jjwt-jackson` (`0.12.6`)
-- **Base de datos / Driver:** PostgreSQL `17.12` en **Supabase** (`org.postgresql:postgresql`)
-- **Gestor de construcción:** Maven Wrapper (`mvnw` / `mvnw.cmd`)
+## 4. Frontend, rutas y componentes
 
-### Frontend (`maq360-frontend`)
-- **Librería UI:** React `19.3.1` (`react`, `react-dom`)
-- **Empaquetador / Dev Server:** Vite `8.4.0`
-- **Enrutamiento:** `react-router-dom`
-- **Íconos:** `lucide-react`
-- **Generación de QR:** `qrcode.react` (`QRCodeCanvas`)
-- **Animaciones:** Motion `14.14.0` (`motion`), con `LazyMotion`/`domAnimation`, componentes ligeros desde `motion/react-m` y respeto por la preferencia de movimiento reducido del sistema.
-- **Estilos:** CSS modular + tokens globales (`#101B2D`, `#17283D`, `#18B6B0`, `#38D6CA`, `#F4F7FA`, `#94A3B8`, tipografía `Inter`) y animaciones suaves en `global.css` (`fadeInUp`).
+| Ruta | Pantalla y alcance |
+|---|---|
+| `/`, `/login`, `/registro` | `LandingPage`, `LoginPage` y `RegisterPage`. La raíz muestra la página pública o redirige a la sesión. El registro distingue empresa y solicitud de empleado. |
+| `/pasaporte/:qrId` | `PasaporteDigitalPage`, consulta pública del activo identificado por QR. |
+| `/inicio` | `WelcomePage` para el jefe y `EmployeeDashboardPage` para personal. |
+| `/super-admin` | `SuperAdminPage`, panel global reservado a `SUPER_ADMIN`. |
+| `/maquinas`, `/maquinas/:id` | Inventario y ficha de máquina para roles de planta. |
+| `/maquinas/nueva`, `/maquinas/:id/editar` | `MaquinaFormPage`, reservado al jefe. |
+| `/tareas` | `OperadoresPage` para el jefe. La ruta conserva `OrdenesTrabajoPage` como vista para otros roles de planta. |
+| `/programacion`, `/equipo` | Horarios de operarios y gestión de equipo, reservados al jefe. |
+| `/reportes-fallas` | Bandeja y seguimiento para el jefe. Registro y consulta para operarios y técnicos. |
+| `/mantenimientos`, `/mis-mantenimientos` | Gestión de misiones para el jefe y consulta/ejecución para el técnico. Comparten `OrdenesTrabajoPage` filtrada por mantenimiento. |
+| `/preventivos` | Alias para el jefe que redirige a `/mantenimientos`. El destino gestiona misiones. |
 
----
+`MainLayout` agrupa navegación, empresa y cierre de sesión. `AuthShowcase` se reutiliza en login y registro. `StatusBadge` representa estados de maquinaria. `useMaquinas` encapsula carga y cambio de estado. Los archivos `*Service.js` traducen acciones de UI a solicitudes HTTP.
 
-## 4. Arquitectura
+La dashboard local del jefe reúne inventario, disponibilidad, actividad semanal de mantenimientos, alertas y accesos a los módulos. El porcentaje de disponibilidad se deriva de máquinas con estado operativo registrado. El gráfico semanal cuenta órdenes creadas en el período. Son métricas de registros de la aplicación. No se identificó telemetría industrial, medición de horas de funcionamiento ni cálculo de OEE. El contador de alertas suma máquinas fuera de servicio y reportes abiertos, por lo que una misma máquina puede contribuir a ambos grupos.
 
-### Backend: Arquitectura Hexagonal (Ports & Adapters)
-- **`domain/`**: Java puro (Modelos, Enums, Excepciones, Puertos `port/in/` y `port/out/`). **Cero dependencias de Spring o JPA.**
-- **`application/`**: Servicios (`service/`) que implementan los casos de uso (`port/in/`). **Cero dependencias de Spring.**
-- **`infrastructure/`**:
-  - `adapter/in/rest/`: Controladores REST, DTOs Request/Response, Mappers y `GlobalExceptionHandler`.
-  - `adapter/out/persistence/`: Entidades `@Entity` JPA, repositorios `JpaRepository` y adaptadores que implementan `port/out/`.
-  - `security/`: `UsuarioPrincipal`, `JwtTokenProviderAdapter`, `JwtAuthenticationFilter`, `BCryptPasswordEncoderAdapter`.
-  - `config/`: `SecurityConfig`, `CorsConfig`, `AuthBeanConfig`, `MaquinaBeanConfig`, `OrdenTrabajoBeanConfig`, `MantenimientoPreventivoBeanConfig`, `AdminSeedConfig`.
+Fuentes: [AppRoutes.jsx](maq360-frontend/src/routes/AppRoutes.jsx), [MainLayout.jsx](maq360-frontend/src/layouts/MainLayout.jsx), [WelcomePage.jsx](maq360-frontend/src/pages/WelcomePage.jsx), [EmployeeDashboardPage.jsx](maq360-frontend/src/pages/EmployeeDashboardPage.jsx).
 
-### Frontend: Arquitectura Modular por Capas
-- `src/components/`: Componentes reutilizables (`StatusBadge`, `AuthShowcase`, etc.).
-- `src/pages/`: `LandingPage`, `WelcomePage` (dashboard de jefe), `EmployeeDashboardPage` (dashboard de operario/técnico), `OrdenesTrabajoPage`, `ReportesFallasPage`, `OperadoresPage`, `ProgramacionPage`, `PreventivosPage`, `MantenimientosTecnicoPage`, `LoginPage`, `RegisterPage` (con 2 paneles: Jefe/Empresa y Operario/Técnico), `SuperAdminPage`, `MaquinasPage`, `MaquinaFormPage`, `MaquinaDetallePage`, `PasaporteDigitalPage`.
-- `src/layouts/`: `MainLayout` (Sidebar según rol, Topbar con empresa activa y botón **Cerrar sesión**).
-- `src/services/`: `apiClient.js` (adjunta `Authorization: Bearer <token>`), `authService.js`, `maquinaService.js`, `ordenTrabajoService.js`, `mantenimientoPreventivoService.js`, `programacionOperadorService.js`, `usuarioService.js`, `adminEmpresaService.js`.
-- `src/hooks/`: `useMaquinas.js`.
-- `src/context/`: `AuthContext.jsx` (token JWT + usuario + empresa).
-- `src/routes/`: `AppRoutes.jsx` (transiciones entre páginas con Motion y rutas administrativas protegidas por rol).
-- `src/styles/`: `variables.css`, `global.css`.
+## 5. Backend y contrato REST
 
----
+Las rutas de esta tabla son relativas a `/api/v1`. Los controladores usan DTO de entrada y salida y un envoltorio de respuesta. `GlobalExceptionHandler` traduce errores de entrada y del dominio a respuestas HTTP.
 
-## 5. Entidades y roles actuales
+| Familia | Métodos y recursos | Regla principal |
+|---|---|---|
+| `/auth` | `POST /login`, `POST /registro-empresa`, `POST /registro-empleado`, `GET /me` | Las tres primeras operaciones son públicas. `me` requiere autenticación. |
+| `/maquinas` | `GET` y `POST` en la colección, `GET`, `PUT`, `DELETE /{id}`, `PATCH /{id}/estado`, `GET /qr/{qrId}` | Lectura por roles de planta, escritura por el jefe y consulta QR pública. |
+| `/usuarios` | `GET`, `POST`, `PATCH /{id}/estado` | El jefe administra su equipo. |
+| `/programacion-operadores` | `GET`, `PUT /{operadorId}`, `GET /mi-horario` | Lista y escritura para el jefe. Consulta personal por identidad autenticada. |
+| `/ordenes` | `GET`, `POST`, `POST /reportes`, `PATCH /{id}/asignacion`, `/estado`, `/revision`, `/cancelar` | El jefe crea, asigna, revisa y cancela. Operarios y técnicos reportan fallas y pueden actualizar las órdenes que les correspondan, según las reglas del servicio. |
+| `/preventivos` | `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/estado`, `DELETE /{id}`, `POST /{id}/orden`, `GET /mis-mantenimientos` | API de planes recurrentes conservada. La consulta personal está autenticada y usa la identidad del usuario. |
+| `/admin` | `GET /estadisticas`, `/auditoria`, `/empresas`, `/usuarios`, `PATCH /empresas/{id}/estado`, `PATCH /usuarios/{id}/estado` | Operación global de `SUPER_ADMIN`. |
 
-### Roles del sistema (`RolUsuario`)
-- `SUPER_ADMIN`: Administrador global de la plataforma MAQ360 ("nosotros"). Sin `empresaId`.
-- `ADMINISTRADOR`: Jefe/administrador de una empresa cliente. Gestiona su empresa, máquinas y equipo.
-- `TECNICO`: Empleado de mantenimiento (consulta activos, atiende órdenes asignadas, informa bloqueos y envía trabajos a revisión; no administra máquinas).
-- `OPERARIO`: Opera activos, consulta fichas, reporta fallas/condiciones inseguras y atiende órdenes de operación asignadas; no administra máquinas ni cambia su estado.
+### Reglas de negocio relevantes
 
-### Tablas en Supabase PostgreSQL
-- **`empresas`:** `id` (UUID), `nombre`, `nit` (único), `telefono`, `direccion`, `activa`, `created_at`, `updated_at`.
-- **`usuarios`:** `id` (UUID), `empresa_id` (UUID, nullable solo para `SUPER_ADMIN`), `nombre_completo`, `email` (único global), `password_hash` (BCrypt), `rol` (`CHECK (rol IN ('SUPER_ADMIN', 'ADMINISTRADOR', 'OPERARIO', 'TECNICO'))`), `activo`, `created_at`, `updated_at`.
-- **`maquinas`:** `id` (UUID), `empresa_id` (UUID), `codigo_interno`, `nombre`, `marca`, `modelo`, `numero_serie`, `anio_fabricacion`, `ubicacion`, `fecha_adquisicion`, `descripcion`, `estado_operativo` (`OPERATIVA`, `EN_MANTENIMIENTO`, `FUERA_DE_SERVICIO`), `criticidad` (`BAJA`, `MEDIA`, `ALTA`), `identificador_publico_qr` (UUID único), `created_at`, `updated_at`.
-- **`ordenes_trabajo`:** `id`, `empresa_id`, `maquina_id` (opcional salvo reporte de falla), `asignado_a_id` (nullable para fallas por asignar), `creado_por_id`, `tipo`, `titulo`, `descripcion`, `prioridad`, `estado`, `fecha_limite`, `informe`, `comentario_revision`, `created_at`, `updated_at`, `completed_at`. Hibernate `ddl-auto=update` crea/actualiza la tabla e índices.
-- **`mantenimientos_preventivos`:** `id`, `empresa_id`, `maquina_id`, `tecnico_id`, `creado_por_id`, `nombre`, `instrucciones`, `intervalo_dias`, `proxima_fecha`, `activo`, `orden_activa_id` (único y nullable), `ultimo_mantenimiento_at`, `created_at`, `updated_at`. Hibernate crea/actualiza la tabla e índices.
-- **`programacion_operadores`:** `id`, `empresa_id`, `operador_id` (único), `maquina_id` (nullable), `turno`, `hora_inicio`, `hora_fin`, `dias_semana`, `area`, `observaciones`, `updated_at`. Hibernate crea/actualiza la tabla.
-- **`ordenes_trabajo.materiales_usados`:** texto nullable (máximo 4000 caracteres) con los materiales/repuestos declarados por el responsable al enviar el trabajo a revisión. Se conserva con la orden para la ficha histórica de la máquina.
+- **Maquinaria.** El servicio aplica validaciones de pertenencia y unicidad de identificadores de inventario. El adaptador rechaza el borrado si existen órdenes, preventivos o programaciones vinculados. En la ficha se presenta el historial de trabajos aprobados con su informe y los materiales registrados.
+- **Horarios.** Se asocia operario, máquina opcional, turno, horas, días, área y observaciones. El servidor comprueba formato, horas distintas y solapamientos, incluyendo cruces de medianoche. El guardado con máquina usa una transacción y un bloqueo pesimista sobre el activo. La UI ofrece horarios predeterminados por turno.
+- **Mantenimiento por misión.** Requiere máquina, técnico activo de la empresa y fecha de inicio. El backend calcula el vencimiento avanzando **cinco días de lunes a viernes**, empezando el día siguiente. El cálculo no incorpora festivos. El paso a «En progreso» se rechaza antes de la fecha de inicio usando `America/Bogota`.
+- **Reporte de falla.** Lo registra un operario o técnico contra una máquina. Nace sin asignación y el jefe puede asignarlo a un técnico activo. El flujo permite registrar avance, bloqueo e informe. `OrdenTrabajo` valida las transiciones. El jefe resuelve la revisión y el historial de la máquina recoge el trabajo aprobado.
+- **Preventivos recurrentes.** Continúan como modelo y API. La generación enlaza una orden con el plan. Cancelar libera el enlace y aprobar puede avanzar la periodicidad. No se identificó un planificador automático en el código revisado. La sección visible de mantenimiento gira alrededor de misiones directas.
 
----
+Fuentes: [controladores REST y DTO](maq360-backend/src/main/java/com/maq360/infrastructure/adapter/in/rest), [servicios de aplicación](maq360-backend/src/main/java/com/maq360/application/service), [modelo OrdenTrabajo](maq360-backend/src/main/java/com/maq360/domain/model/OrdenTrabajo.java).
 
-## 6. Endpoints implementados
+## 6. Base de datos y relaciones
 
-- **Auth (`/api/v1/auth`):**
-  - `POST /registro-empresa` (público — crea Empresa + `ADMINISTRADOR`)
-  - `POST /registro-empleado` (público — solicitud de `OPERARIO`/`TECNICO` por NIT de empresa)
-  - `POST /login` (público — devuelve JWT)
-  - `GET /me` (autenticado)
-- **Maquinaria (`/api/v1/maquinas`):**
-  - `POST` (`ADMINISTRADOR`), `GET` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `GET /{id}` (`ADMINISTRADOR`, `OPERARIO`, `TECNICO`), `PUT /{id}` (`ADMINISTRADOR`), `PATCH /{id}/estado` (`ADMINISTRADOR`), `DELETE /{id}` (`ADMINISTRADOR`; se bloquea si tiene órdenes, planes preventivos u horarios asociados)
-  - `GET /qr/{qrId}` (público — devuelve `MaquinaPasaporteResponse` sin `id` ni `empresaId`)
-- **Órdenes (`/api/v1/ordenes`):** `GET` (jefe: todas las de su empresa; empleado: asignadas y reportes propios), `POST` (jefe crea y asigna), `POST /reportes` (operario o técnico reporta una falla), `PATCH /{id}/asignacion` (jefe asigna/reasigna una orden pendiente), `PATCH /{id}/estado` (responsable inicia, bloquea o envía a revisión con informe y materiales usados), `PATCH /{id}/revision` (jefe aprueba o devuelve con observación), `PATCH /{id}/cancelar` (jefe cancela). Estados: `PENDIENTE` → `EN_PROGRESO` → `EN_REVISION` → `COMPLETADA`; también `BLOQUEADA` con motivo y `CANCELADA` por el jefe.
-- **Programación de operadores (`/api/v1/programacion-operadores`):** `GET` (jefe consulta programación de su empresa), `PUT /{operadorId}` (jefe asigna/actualiza turno, horas, días, área, máquina y observaciones; bloquea turnos solapados en la misma máquina), `GET /mi-horario` (empleado autenticado consulta su horario). La UI predetermina MAÑANA 06:00–14:00, TARDE 14:00–22:00 y NOCHE 22:00–06:00.
-- **Mantenimiento preventivo (`/api/v1/preventivos`):** endpoints protegidos para `ADMINISTRADOR`: `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/estado`, `POST /{id}/orden`, `DELETE /{id}`. No se elimina un plan con una orden activa. Cada plan es de una máquina y técnico activo de la empresa. Al aprobar la orden se registra el servicio y se avanza la fecha según el intervalo.
-- **Usuarios (`/api/v1/usuarios`):** gestión de equipo por empresa (`ADMINISTRADOR`).
-- **Admin Plataforma (`/api/v1/admin/...`):** gestión de empresas, usuarios y estadísticas (`SUPER_ADMIN`).
+| Tabla | Relaciones lógicas observadas |
+|---|---|
+| `empresas` | Raíz de la organización. NIT único según el mapeo. |
+| `usuarios` | Pertenece a una empresa para roles de planta. La cuenta `SUPER_ADMIN` tiene alcance global. Correo único según el mapeo. |
+| `maquinas` | Pertenece a una empresa. Guarda identificación, características, ubicación, estado, criticidad y datos de pasaporte. El mapeo declara restricciones compuestas para identificadores del inventario. |
+| `ordenes_trabajo` | Pertenece a una empresa. Referencia al creador, a una máquina cuando corresponde y opcionalmente a un asignado. Conserva tipo, estado, fechas, informe y materiales. |
+| `programacion_operadores` | Pertenece a una empresa y referencia al operario y a una máquina opcional. Restricción de unicidad por empresa y operario. |
+| `mantenimientos_preventivos` | Referencia a empresa, máquina, técnico y orden activa opcional. La orden activa tiene restricción de unicidad en el mapeo. |
+| `auditoria_plataforma` | Registra eventos administrativos de plataforma. Su presencia no acredita cobertura de todas las acciones de planta. |
 
----
+Los mapeos usan referencias por identificador. Eso permite describir la relación lógica, pero no verificar claves foráneas, restricciones `CHECK`, políticas de seguridad por fila o índices instalados en una base real. No se encontraron migraciones versionadas en los archivos rastreados. La memoria técnica menciona un ajuste previo para `usuarios_rol_check`. Su presencia y nombre exacto en el entorno actual no se verificaron.
 
-## 7. Funcionalidades terminadas
-- ✅ **Etapa 1:** Estructura inicial, Spring Boot, React + Vite, tokens visuales.
-- ✅ **Etapa 2:** Conexión PostgreSQL en Supabase.
-- ✅ **Etapa 3:** Módulo Maquinaria Backend (Hexagonal + REST + Tests).
-- ✅ **Etapa 4:** Frontend SaaS oscuro, Layout, Rutas y CRUD de Maquinaria.
-- ✅ **Etapa 5:** Pasaporte Digital y Códigos QR (endpoint público + descarga PNG + vista móvil `/pasaporte/:qrId`).
-- ✅ **Etapa 6:** Autenticación JWT, Empresas, Usuarios, Roles (`SUPER_ADMIN`, `ADMINISTRADOR`, `OPERARIO`, `TECNICO`), Login con botón volver a landing, Registro en 2 paneles, botón Cerrar sesión y animaciones globales.
-- ✅ **Mejora visual frontend (2026-12-01, rama `IDE`):** Landing, login, registro y dashboards con Motion; nuevo panel visual industrial compartido para autenticación, transiciones de rutas, microinteracciones y preferencia de movimiento reducido. Se mantienen los comandos de inicio de esta guía.
-- ✅ **Flujo por roles y órdenes de trabajo (2026-12-01, rama `IDE`):** Dashboard distinto para jefes y empleados; jefe crea/asigna/reasigna/cancela órdenes y asigna reportes a técnicos; el operario reporta fallas sin cambiar el activo; el responsable registra avance, bloqueos e informe final; el jefe revisa, aprueba o devuelve el trabajo. Acceso multiempresa validado en el caso de uso. Crear/editar máquinas y cambiar su estado queda reservado a `ADMINISTRADOR` tanto en UI como en API.
-- ✅ **Etapa 7 — Mantenimiento Preventivo (2026-12-01, rama `IDE`):** Planes por máquina con intervalo y próxima fecha, asignación a técnico activo, alertas de vencidos y próximos 30 días, pausa/reactivación, creación de orden enlazada y avance automático de la periodicidad tras la aprobación del jefe.
-- ✅ **Programación de operadores (2026-12-02, rama `IDE`):** El jefe asigna máquina, turno, horario, días de semana, área y observaciones a cada operario; el operario ve su horario en el dashboard.
-- ✅ **Eliminaciones y validación de turnos (2026-12-04, rama `IDE`):** El jefe puede eliminar máquinas sin órdenes, preventivos ni programaciones asociadas y planes preventivos sin orden activa. La programación impide compartir máquina con horas/días solapados, incluso cruzando medianoche; valida en frontend y backend. Los turnos comunes rellenan horas predeterminadas.
-- ✅ **Reportes de fallas por rol (2026-12-02, rama `IDE`):** Operarios y técnicos reportan fallas; el jefe recibe los reportes, asigna técnicos, revisa avances y aprueba o devuelve el cierre. La programación de operarios se mantiene en una sección independiente.
-- ✅ **Etapa 8 — Historial de Intervenciones (2026-12-02, rama `IDE`):** En la ficha de cada máquina se muestran los trabajos aprobados con informe técnico, materiales usados, fecha de creación/aprobación y referencia de orden. El técnico registra materiales al enviar mantenimiento o falla atendida a revisión; el dato se conserva en `ordenes_trabajo.materiales_usados`.
+Fuentes: [entidades y repositorios JPA](maq360-backend/src/main/java/com/maq360/infrastructure/adapter/out/persistence), [modelos del dominio](maq360-backend/src/main/java/com/maq360/domain/model).
 
----
+## 7. Autenticación, autorización y roles
 
-## 8. Plan de desarrollo pendiente (en orden)
-- 📋 **Etapa 9 — Repuestos e Inventario:**
-  - Catálogo de repuestos por empresa, control de stock mínimo y consumo en intervenciones.
-- 📋 **Etapa 10 — Dashboard con Indicadores (KPIs):**
-  - Gráficos y métricas de estado de maquinaria, fallas, órdenes y mantenimientos.
-- 📋 **Etapa 11 — Cierre, Pruebas Finales y Despliegue:**
-  - Despliegue del frontend en **Vercel** y backend en la nube conectado a **Supabase**.
+1. `LoginPage` invoca `AuthContext`, que llama a `authService` y al cliente HTTP. Spring recibe la solicitud en `AuthController`. `AuthService` resuelve las credenciales con el adaptador BCrypt y emite el JWT mediante el puerto de tokens.
+2. El frontend guarda el JWT en `localStorage`. Al recargar, consulta `/auth/me` para reconstruir usuario y empresa. El cierre de sesión elimina el token del navegador.
+3. `JwtAuthenticationFilter` verifica el token y vuelve a consultar al usuario. Comprueba vigencia de la cuenta, coincidencia de rol y empresa y, para roles de planta, que la empresa esté activa. Construye el principal y la autoridad que usan las reglas de Spring Security.
+4. `@PreAuthorize` limita operaciones por rol y los casos de uso aplican pertenencia por empresa y asignación cuando corresponde. La empresa del principal autenticado es la referencia para acceder a datos de planta.
 
----
+| Rol | Permisos observados |
+|---|---|
+| `SUPER_ADMIN` | Consulta global de empresas, usuarios, estadísticas y auditoría. Gestiona estados a través de `/admin`. Tiene una ruta de interfaz independiente. |
+| `ADMINISTRADOR` | Jefe de una empresa. Gestiona máquinas, equipo, programación y órdenes de su planta. Asigna y revisa el trabajo técnico. |
+| `TECNICO` | Consulta maquinaria, reporta fallas y atiende trabajos asignados. Accede a «Mis mantenimientos». |
+| `OPERARIO` | Consulta maquinaria y horario propio, reporta fallas y puede actualizar órdenes de operación asignadas conforme al dominio. |
 
-## 9. Errores conocidos y notas operativas
-- El borrado de máquinas se rechaza si quedan órdenes (incluido historial), planes preventivos u horarios vinculados. Primero se deben eliminar los planes y quitar la máquina de los horarios; las órdenes se conservan como trazabilidad.
-- **Restricción `usuarios_rol_check` en Supabase:** Hibernate `ddl-auto=update` no actualiza `CHECK` constraints existentes en PostgreSQL. Si en el futuro se agrega un nuevo valor a un `Enum`, debe actualizarse el `CHECK` en Supabase SQL Editor.
-- **CORS:** `app.cors.allowed-origins` en `application.properties` incluye `http://localhost:5173,http://localhost:5174`.
+El registro de empresa crea al administrador. El registro de empleado solicita acceso a una empresa y queda pendiente de activación por el jefe. No se observaron flujos de recuperación de contraseña, MFA, refresh token ni revocación individual de sesiones. El código sí comprueba el estado de cuenta y empresa en cada solicitud autenticada.
+
+Fuentes: [AuthContext.jsx](maq360-frontend/src/context/AuthContext.jsx), [SecurityConfig.java](maq360-backend/src/main/java/com/maq360/infrastructure/config/SecurityConfig.java), [filtro y adaptadores de seguridad](maq360-backend/src/main/java/com/maq360/infrastructure/security).
+
+## 8. Sistema de diseño
+
+La identidad del workspace usa azul muy oscuro y negro azulado como base. Los tokens principales son fondo `#050810`, superficie `#0D1420`, rojo `#F04444`, rojo claro `#FF6868`, texto `#F5F7FA` y gris `#94A3B8`. Verde `#43C997` y ámbar `#F2B45F` aparecen como colores semánticos de éxito y advertencia. Inter, los iconos Lucide, los bordes translúcidos y los halos rojos componen el estilo industrial.
+
+`variables.css` define tokens y `global.css` aplica el fondo, los estilos base, el foco visible y reglas de movimiento reducido. Las páginas también declaran colores y gradientes propios. Login y registro comparten el panel industrial `AuthShowcase`. En escritorio, el formulario se ubica a la izquierda y el panel visual a la derecha. El CSS oculta el panel a partir del ancho máximo de 900 px. La ilustración metálica solicitada sigue pendiente de integración. En autenticación hay reglas superpuestas para los mismos selectores. Conviene consolidarlas antes de añadir otro tema. La verificación de contraste, foco, lectura por tecnologías de apoyo y comportamiento visual en varios tamaños queda pendiente.
+
+Fuentes: [variables.css](maq360-frontend/src/styles/variables.css), [global.css](maq360-frontend/src/styles/global.css), [AuthPages.css](maq360-frontend/src/pages/AuthPages.css).
+
+## 9. Estado funcional
+
+| Estado | Hallazgo |
+|---|---|
+| Implementado en código | Registro y acceso, perfiles por rol, administración de empresa y equipo, CRUD de máquinas, pasaporte QR, horarios de operarios, reporte de fallas, mantenimiento por misión, revisión de informes, materiales e historial por activo. |
+| Implementado en el workspace | Dashboard del jefe con indicadores, gráfica semanal y disponibilidad. `MAQ360_CONTEXT.md` todavía presenta los KPI como etapa pendiente. |
+| Capacidad backend sin interfaz dedicada | Planes preventivos recurrentes. La antigua ruta del frontend redirige al flujo de misiones. Hace falta decidir el destino de la API y de sus datos históricos. |
+| Alcance por precisar | El flujo de horarios está diseñado para operarios. El técnico ve sus mantenimientos, pero no se identificó un módulo equivalente para programar su jornada. |
+| Pendiente documentado | Catálogo de repuestos, existencias, mínimos de stock y consumo ligado a intervenciones. El texto de materiales de una orden no sustituye un inventario. |
+| Pendiente de acreditar | Despliegue de producción, protección de sesión en producción, respaldo y restauración, observabilidad, y pruebas de extremo a extremo. |
+
+## 10. Riesgos técnicos y deuda
+
+La prioridad refleja el impacto potencial. Esta auditoría no demuestra explotación ni incidentes en producción.
+
+| Prioridad | Evidencia y riesgo | Acción recomendada |
+|---|---|---|
+| **P0 antes de producción** | `application.properties` declara `ddl-auto=update`. Sin migraciones en Git, el esquema puede divergir entre entornos y las restricciones históricas quedar fuera del control de cambios. | Adoptar Flyway o Liquibase, fijar una línea base y validar el esquema por ambiente. |
+| **P0 antes de producción** | JWT accesible a JavaScript en `localStorage`. Una eventual ejecución de código en el origen podría leerlo. No se verificaron CSP efectiva, HTTPS, revocación individual ni limitación de intentos en infraestructura. | Revisar el diseño de sesión según el despliegue y definir expiración, cierre, protección contra abuso y manejo de claves. Evaluar cookies seguras junto con su protección CSRF si se cambia el transporte. |
+| **P0 antes de producción** | Multiempresa y QR público son fronteras de acceso distintas. Hay controles en código, pero no evidencia suficiente de pruebas negativas para todos los recursos. | Automatizar pruebas con dos empresas y todos los roles. Revisar el DTO público del pasaporte y su política de publicación. |
+| **P1** | Órdenes manipulan estados y, en algunos flujos, escriben sobre planes ligados. Hay transacciones en ciertos controladores y no se identificó control optimista con `@Version` en las entidades inspeccionadas. | Probar revisiones y reasignaciones simultáneas. Ubicar las garantías transaccionales en los casos de uso y definir cómo detectar escrituras concurrentes. |
+| **P1** | Los horarios validan solapamientos bajo bloqueo del activo, pero los días y horas se almacenan como texto. La garantía está asociada al flujo de aplicación. | Probar concurrencia con PostgreSQL y cruces de semana. Evaluar tipos nativos o un modelo de intervalos si aparecen más vías de escritura. |
+| **P1** | Varias consultas devuelven listas completas. La dashboard descarga colecciones para producir agregados en el navegador. | Medir volumen y latencia. Agregar paginación, filtros y agregados del servidor en las pantallas de mayor uso. |
+| **P1** | El filtro JWT captura excepciones de forma amplia. `show-sql` está activo en la configuración revisada. | Distinguir token inválido de fallo de infraestructura en los registros operativos. Separar perfiles y ajustar el nivel de registro para producción. |
+| **P2** | Convivencia de preventivos y misiones, ruta `/tareas` con significado variable y estilos de autenticación superpuestos. | Definir el vocabulario de producto, resolver la compatibilidad de rutas y consolidar CSS por componente. |
+
+Fuentes adicionales: [ProgramacionOperadorController.java](maq360-backend/src/main/java/com/maq360/infrastructure/adapter/in/rest/ProgramacionOperadorController.java), [OrdenTrabajoService.java](maq360-backend/src/main/java/com/maq360/application/service/OrdenTrabajoService.java), [configuración de Spring](maq360-backend/src/main/resources/application.properties).
+
+## 11. Pruebas automatizadas
+
+Se inventariaron **28 métodos anotados con `@Test` en seis clases**. Los servicios cubiertos por clases específicas son autenticación, maquinaria y usuarios. Hay pruebas web dedicadas a `AuthController` y `MaquinaController`, y una prueba de arranque con `@SpringBootTest`. El frontend declara scripts de compilación y lint. No se encontró un script de pruebas frontend ni un workflow de CI rastreado.
+
+No se determinó qué porcentaje pasa hoy, cuánta cobertura existe o si la prueba de arranque requiere servicios externos en un entorno limpio. El siguiente conjunto debería cubrir aislamiento entre empresas, cambios de rol y suspensión, ciclo completo de órdenes, turnos simultáneos y nocturnos, borrado con dependencias y el paso de login al dashboard para cada rol.
+
+Fuente: [pruebas del backend](maq360-backend/src/test/java/com/maq360).
+
+## 12. Configuración de desarrollo y producción
+
+| Entorno | Configuración observada |
+|---|---|
+| Desarrollo backend | Java 21, Maven Wrapper y PostgreSQL. En Windows se inicia con `.\mvnw.cmd spring-boot:run` desde `maq360-backend`. Puerto predeterminado `8080`. Spring permite importar un `.env` local como propiedades. |
+| Desarrollo frontend | Node compatible con Vite, instalación reproducible con `npm ci` y arranque con `npm run dev` desde `maq360-frontend`. La URL de API se configura mediante `VITE_API_URL` y tiene una alternativa local. CORS contempla los orígenes de desarrollo documentados. |
+| Empaquetado | Maven configura el plugin de Spring Boot para el JAR. `npm run build` prepara la SPA en `dist/`. Un host de la SPA necesita redirigir las rutas de navegación a `index.html` para que funcionen al recargar. |
+| Producción | La memoria propone Vercel para frontend y un backend en la nube conectado a Supabase. No se encontraron manifiestos rastreados que acrediten ese despliegue ni perfiles separados de producción. |
+
+Antes del primer despliegue verificable, conviene documentar los nombres de variables requeridas sin sus valores, los orígenes públicos permitidos, la estrategia de migración, el proceso de backup y restauración, y los controles de HTTPS y del proxy. `VITE_API_URL` es configuración pública del frontend. Las credenciales y las claves corresponden al entorno del backend.
+
+Fuentes: [vite.config.js](maq360-frontend/vite.config.js), [configuración de Spring](maq360-backend/src/main/resources/application.properties), [CorsConfig.java](maq360-backend/src/main/java/com/maq360/infrastructure/config/CorsConfig.java).
+
+## 13. Roadmap propuesto
+
+| Fase | Trabajo | Criterio de salida |
+|---|---|---|
+| **1. Base reproducible** | Alinear README y memoria con ramas, roles y flujos actuales. Documentar configuración por nombres. Incorporar migraciones y PostgreSQL aislado para pruebas. | Un entorno limpio puede iniciar con datos de prueba y reconstruir el esquema desde Git. |
+| **2. Seguridad y regresión** | CI con build, lint y pruebas. Matriz multiempresa y por rol. Revisión de JWT, rutas públicas, administración global y recuperación ante errores. | Las acciones permitidas y denegadas están cubiertas y CI bloquea regresiones. |
+| **3. Integridad de planta** | Probar concurrencia de turnos, borrado y revisión de órdenes. Resolver la convivencia de preventivos y misiones y decidir el alcance de horarios técnicos. | El equipo puede explicar y comprobar un ciclo completo desde programación hasta historial. |
+| **4. Despliegue piloto** | Configurar un ambiente de validación con HTTPS, CORS por origen, observabilidad, respaldos y restauración ensayada. Medir carga de dashboard y bandejas. | Un entorno accesible pasa las comprobaciones de acceso, recuperación y rendimiento acordadas. |
+| **5. Repuestos e indicadores** | Diseñar catálogo y movimientos de stock por empresa. Asociar consumos a intervenciones. Refinar métricas con definiciones operativas y agregación en el servidor. | Cada salida de inventario tiene trazabilidad y cada KPI tiene una fórmula, alcance y fuente acordados. |
+
+## 14. Límites de verificación
+
+**Información que requiere evidencia externa.** Estado y URL de producción, versión y esquema efectivo de PostgreSQL, políticas de acceso y respaldos del proveedor, orígenes CORS y cabeceras efectivas, configuración real de expiración y rotación de claves, cobertura y resultados de CI, comportamiento con carga, accesibilidad en navegador y criterios de producto para festivos, retención de auditoría y publicación por QR. Estas comprobaciones son necesarias antes de calificar el sistema como listo para producción.

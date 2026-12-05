@@ -5,10 +5,10 @@
 .platform-card h1,.platform-header h1{margin:.2rem 0;font-size:clamp(1.6rem,4vw,2.3rem)}
 .platform-card h2{margin-bottom:1rem}
 .platform-card p,.platform-header p{color:#94a3b8}
-.platform-eyebrow{color:#38d6ca;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.platform-eyebrow{color:#d63838;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .platform-card label{display:grid;gap:.4rem;font-size:.9rem}
 .platform-card input{background:#101b2d;border:1px solid #3b4c61;border-radius:8px;color:#f4f7fa;padding:.8rem}
-.platform-button{background:#18b6b0;border-radius:8px;color:#101b2d;font-weight:700;padding:.75rem 1rem}
+.platform-button{background:#b61818;border-radius:8px;color:#101b2d;font-weight:700;padding:.75rem 1rem}
 .platform-button:disabled{opacity:.65;cursor:wait}
 .platform-button--secondary{background:transparent;border:1px solid #53657c;color:#f4f7fa}
 .platform-button--small{padding:.45rem .7rem;font-size:.85rem}
@@ -19,7 +19,7 @@
 .platform-table th,.platform-table td{padding:.85rem;border-bottom:1px solid rgba(148,163,184,.18)}
 .platform-table th{color:#94a3b8;font-weight:600}
 .platform-auth-switch{text-align:center;font-size:.9rem}
-.platform-auth-switch a{color:#38d6ca;font-weight:600}
+.platform-auth-switch a{color:#d63838;font-weight:600}
 .platform-register__form{width:min(100%,760px);display:grid;gap:1rem}
 .platform-register__form .platform-eyebrow{display:flex;align-items:center;gap:.45rem}
 .platform-register__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
@@ -27,11 +27,11 @@
 .platform-register__form label span,.platform-register__form label small{color:#94a3b8;font-size:.8rem}
 .platform-card select{background:#101b2d;border:1px solid #3b4c61;border-radius:8px;color:#f4f7fa;padding:.8rem}
 .platform-back{display:inline-flex;align-items:center;gap:.45rem;color:#b7c3d2;font-size:.88rem}
-.platform-success{padding:.75rem .9rem;border:1px solid rgba(73,209,156,.25);border-radius:8px;background:rgba(73,209,156,.08);color:#7be0ae!important;font-size:.9rem}
+.platform-success{padding:.75rem .9rem;border:1px solid rgba(209,73,73,.25);border-radius:8px;background:rgba(209,73,73,.08);color:#7be0ae!important;font-size:.9rem}
 .register-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.5rem 0 .9rem}
 .register-tabs__tab{display:flex;align-items:center;gap:.7rem;padding:.8rem .9rem;text-align:left;border:1px solid rgba(148,163,184,.2);border-radius:9px;background:#101b2d;color:#aab8c8}
 .register-tabs__tab>span{display:grid;gap:.2rem}.register-tabs__tab b{font-size:.88rem;color:#dce5ed}.register-tabs__tab small{font-size:.72rem;color:#8799ab}
-.register-tabs__tab.is-active{border-color:rgba(56,214,202,.65);background:rgba(24,182,176,.1);color:#38d6ca}
+.register-tabs__tab.is-active{border-color:rgba(214,56,56,.65);background:rgba(182,24,24,.1);color:#d63838}
 .register-tabs__tab.is-active b{color:#f4f7fa}
 .register-panel-heading{margin:.2rem 0 1.2rem}.register-panel-heading h2{margin:0 0 .35rem!important}.register-panel-heading p{font-size:.88rem}
 .platform-register__form form{display:grid;gap:1rem}
@@ -50,7 +50,7 @@
 
 .platform-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(24, 182, 176, 0.25);
+  box-shadow: 0 6px 18px rgba(182,24,24,0.25);
 }
 
 .platform-stat {
@@ -59,35 +59,35 @@
 
 .platform-stat:hover {
   transform: translateY(-2px);
-  border-color: rgba(24, 182, 176, 0.35);
+  border-color: rgba(182,24,24,0.35);
 }
 
 /* Dashboard global alineada con la identidad MAQ360 */
-.platform-page{min-height:100vh;background:radial-gradient(ellipse at 88% 0%,rgba(24,182,176,.08),transparent 31%),#0b1721;color:#e8f2f1;padding:clamp(1rem,3vw,2rem);gap:.85rem}
-.platform-header{margin-bottom:.35rem;padding:1.1rem 1.25rem;border:1px solid rgba(111,157,164,.16);border-radius:11px;background:linear-gradient(120deg,rgba(18,43,53,.94),rgba(13,27,37,.96));box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.platform-page{min-height:100vh;background:radial-gradient(ellipse at 88% 0%,rgba(182,24,24,.08),transparent 31%),#0b1721;color:#f2e8e8;padding:clamp(1rem,3vw,2rem);gap:.85rem}
+.platform-header{margin-bottom:.35rem;padding:1.1rem 1.25rem;border:1px solid rgba(164,111,111,.16);border-radius:11px;background:linear-gradient(120deg,rgba(53,18,18,.94),rgba(13,27,37,.96));box-shadow:0 12px 30px rgba(0,0,0,.14)}
 .platform-header h1{font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.045em}
 .platform-header p{margin:.4rem 0 0;font-size:.78rem}
 .platform-header__actions{display:flex;gap:.55rem;align-items:center}
 .platform-header__actions .platform-button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-size:.72rem;padding:.62rem .78rem}
 .platform-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.platform-overview article{display:flex;align-items:center;gap:11px;min-height:82px;padding:13px;border:1px solid rgba(111,157,164,.15);border-radius:9px;background:linear-gradient(145deg,rgba(20,43,53,.9),rgba(13,28,38,.94))}
+.platform-overview article{display:flex;align-items:center;gap:11px;min-height:82px;padding:13px;border:1px solid rgba(164,111,111,.15);border-radius:9px;background:linear-gradient(145deg,rgba(53,20,20,.9),rgba(38,13,13,.94))}
 .platform-overview article>span{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px;background:rgba(211,162,89,.12);color:#e0b46f}
-.platform-overview article .platform-overview__mint{background:rgba(71,184,190,.12);color:#69c9ce}
+.platform-overview article .platform-overview__mint{background:rgba(190,71,71,.12);color:#ce6969}
 .platform-overview article .platform-overview__green{background:rgba(63,186,130,.12);color:#6bd1a0}
-.platform-overview article .platform-overview__blue{background:rgba(93,161,205,.12);color:#7ebbd5}
+.platform-overview article .platform-overview__blue{background:rgba(205,93,93,.12);color:#d57e7e}
 .platform-overview article div{display:grid;gap:2px;min-width:0}
-.platform-overview small{color:#78949a;font-size:.51rem;font-weight:700;letter-spacing:.1em}
-.platform-overview b{color:#eff8f6;font-size:1.22rem;line-height:1.1}
-.platform-overview em{color:#81999d;font-size:.56rem;font-style:normal}
-.platform-card{padding:1.1rem 1.2rem;border-color:rgba(111,157,164,.15);border-radius:10px;background:linear-gradient(145deg,rgba(17,36,47,.96),rgba(12,26,36,.98));box-shadow:0 12px 28px rgba(0,0,0,.13)}
-.platform-card h2{margin:0 0 .8rem;color:#e3efed;font-size:.96rem;letter-spacing:-.015em}
+.platform-overview small{color:#9a7878;font-size:.51rem;font-weight:700;letter-spacing:.1em}
+.platform-overview b{color:#f8efef;font-size:1.22rem;line-height:1.1}
+.platform-overview em{color:#9d8181;font-size:.56rem;font-style:normal}
+.platform-card{padding:1.1rem 1.2rem;border-color:rgba(164,111,111,.15);border-radius:10px;background:linear-gradient(145deg,rgba(47,17,17,.96),rgba(36,12,12,.98));box-shadow:0 12px 28px rgba(0,0,0,.13)}
+.platform-card h2{margin:0 0 .8rem;color:#efe3e3;font-size:.96rem;letter-spacing:-.015em}
 .platform-card p{font-size:.72rem}
-.platform-table th,.platform-table td{padding:.7rem .75rem;border-bottom-color:rgba(111,157,164,.11);font-size:.67rem}
-.platform-table th{color:#718d93;font-size:.53rem;letter-spacing:.09em;text-transform:uppercase}
-.platform-table td{color:#b4c7c6}
-.platform-table tbody tr:hover{background:rgba(47,91,99,.1)}
-.platform-button{background:linear-gradient(105deg,#25b8a9,#40d4c0);color:#06252a}
-.platform-button--secondary{border-color:rgba(119,163,169,.2);background:rgba(255,255,255,.025);color:#aec4c4}
+.platform-table th,.platform-table td{padding:.7rem .75rem;border-bottom-color:rgba(164,111,111,.11);font-size:.67rem}
+.platform-table th{color:#937171;font-size:.53rem;letter-spacing:.09em;text-transform:uppercase}
+.platform-table td{color:#c7b4b4}
+.platform-table tbody tr:hover{background:rgba(99,47,47,.1)}
+.platform-button{background:linear-gradient(105deg,#b82525,#d44040);color:#2a0606}
+.platform-button--secondary{border-color:rgba(169,119,119,.2);background:rgba(255,255,255,.025);color:#c4aeae}
 .platform-button--small{padding:.42rem .68rem;font-size:.62rem}
 .platform-error{padding:.65rem .8rem;border:1px solid rgba(214,122,114,.2);border-radius:6px;background:rgba(179,72,65,.08);font-size:.68rem}
 @media(max-width:760px){.platform-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-header{align-items:flex-start}.platform-header__actions{flex-wrap:wrap;justify-content:flex-end}}

@@ -39,9 +39,9 @@
 }
 
 .badge--criticidad-media {
-  background-color: rgba(24, 182, 176, 0.14);
+  background-color: rgba(182,24,24,0.14);
   color: var(--color-accent-light);
-  border: 1px solid rgba(24, 182, 176, 0.3);
+  border: 1px solid rgba(182,24,24,0.3);
 }
 
 .badge--criticidad-alta {

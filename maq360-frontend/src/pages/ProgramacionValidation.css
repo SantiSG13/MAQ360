@@ -1,8 +1,8 @@
-.schedule-days { min-width: 0; margin: 0; padding: 10px; border: 1px solid rgba(126,165,171,.17); border-radius: 5px; }
-.schedule-days legend { padding: 0 5px; color: #a8bec0; font-size: .62rem; font-weight: 600; }
+.schedule-days { min-width: 0; margin: 0; padding: 10px; border: 1px solid rgba(171,126,126,.17); border-radius: 5px; }
+.schedule-days legend { padding: 0 5px; color: #c0a8a8; font-size: .62rem; font-weight: 600; }
 .schedule-days > div { display: flex; flex-wrap: wrap; gap: 7px 12px; }
 .schedule-form-grid .schedule-days label { display: inline-flex; align-items: center; gap: 5px; font-size: .61rem; font-weight: 500; cursor: pointer; }
-.schedule-days input { width: 14px; height: 14px; accent-color: #38d6ca; }
+.schedule-days input { width: 14px; height: 14px; accent-color: #d63838; }
 .schedule-conflict { display: flex; align-items: flex-start; gap: 7px; margin: 12px 0 0; padding: 9px 10px; border: 1px solid rgba(235,125,116,.3); border-radius: 6px; background: rgba(177,65,60,.11); color: #f0a69e; font-size: .65rem; line-height: 1.5; }
 .schedule-conflict svg { flex: none; margin-top: 1px; }
 .schedule-modal footer button[type=submit]:disabled { opacity: .45; cursor: not-allowed; }
