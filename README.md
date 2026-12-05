@@ -47,6 +47,12 @@ Desde `maq360-backend`, ejecuta las pruebas unitarias y las comprobaciones de ai
 
 En macOS y Linux, usa `./mvnw` con los mismos argumentos. Las pruebas Spring arrancan con configuración exclusiva de pruebas y sin autoconfiguración JDBC/JPA. Una URL JDBC o un origen JNDI explícito para el datasource se rechaza al preparar el entorno. Para incluir las pruebas MVC, ejecuta el objetivo test sin el selector de clases. La prueba de contexto completo figura como omitida hasta disponer de infraestructura PostgreSQL aislada y autorizada.
 
+## Integración continua
+
+[CI MAQ360](.github/workflows/ci.yml) valida pushes a `IDE` y `main`, pull requests hacia esas ramas y ejecuciones manuales. Dos trabajos independientes ejecutan `npm ci`, lint y build del frontend, y la compilación limpia y las pruebas aisladas del backend.
+
+Consulta **Actions → CI MAQ360** para ver los logs o **Checks** en el pull request. La prueba de contexto completo permanece omitida hasta disponer de PostgreSQL aislado y autorizado. La CI no arranca la aplicación, ejecuta migraciones ni despliega.
+
 ## Administración de plataforma
 
 El aprovisionamiento de `SUPER_ADMIN` está desactivado por defecto. En una instalación autorizada se controla con `SUPER_ADMIN_PROVISIONING_ENABLED`, `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL` y `SUPER_ADMIN_PASSWORD`. La contraseña debe tener al menos 12 caracteres y se almacena con BCrypt. Tras el aprovisionamiento, vuelve a desactivar esa opción. La cuenta usa el mismo formulario de acceso que los usuarios de planta.

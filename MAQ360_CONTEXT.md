@@ -185,11 +185,13 @@ Fuentes adicionales: [ProgramacionOperadorController.java](maq360-backend/src/ma
 
 ## 11. Pruebas automatizadas
 
-La línea base MAQ-001 inventarió **28 métodos anotados con `@Test` en seis clases**. La suite actual contiene **30 pruebas en siete clases**, incluidas las dos comprobaciones de aislamiento añadidas en MAQ-002. Los servicios cubiertos por clases específicas son autenticación, maquinaria y usuarios. Hay pruebas web dedicadas a `AuthController` y `MaquinaController`, y una prueba de arranque con `@SpringBootTest`. El frontend declara scripts de compilación y lint. No se encontró un script de pruebas frontend ni un workflow de CI rastreado.
+La línea base MAQ-001 inventarió **28 métodos anotados con `@Test` en seis clases**. La suite actual contiene **30 pruebas en siete clases**, incluidas las dos comprobaciones de aislamiento añadidas en MAQ-002. Los servicios cubiertos por clases específicas son autenticación, maquinaria y usuarios. Hay pruebas web dedicadas a `AuthController` y `MaquinaController`, y una prueba de arranque con `@SpringBootTest`. El frontend declara scripts de compilación y lint. El frontend no declara un script de pruebas automatizadas.
 
 MAQ-002 añade dos comprobaciones de aislamiento. Un `EnvironmentPostProcessor` registrado solo en recursos de prueba fija la ubicación de configuración antes de que Spring Boot cargue Config Data. Sustituye las rutas e importaciones heredadas, bloquea URLs JDBC y orígenes JNDI explícitos de datasource, y excluye las autoconfiguraciones de datasource, Hibernate y repositorios JPA. La suite mantiene `@SpringBootTest` explícitamente deshabilitada hasta definir una vía de integración con PostgreSQL aislado y autorizado. Esta protección cubre los arranques de Spring Boot con el classpath de pruebas, no conexiones JDBC programadas directamente en una prueba futura.
 
 MAQ-003 recuperó las pruebas MVC con la cadena de seguridad real y casos de uso simulados. La suite reportó 29 aprobadas y una omitida. Los casos autenticados inyectan un principal de prueba, por lo que no acreditan la validación de JWT ni el aislamiento multiempresa de extremo a extremo. Consulta el [README](README.md#comprobaciones-disponibles) para ejecutar la selección segura. Siguen pendientes la cobertura de aislamiento entre empresas, cambios de rol y suspensión, ciclo de órdenes, turnos simultáneos y nocturnos, borrado con dependencias y acceso al dashboard por rol.
+
+MAQ-004 añade [CI en GitHub Actions](.github/workflows/ci.yml) con trabajos independientes para frontend y backend. Se activa en pushes y pull requests hacia `IDE` o `main`, y admite ejecución manual. Los resultados se consultan en **Actions** o **Checks** del PR. La CI conserva la omisión de la prueba de contexto completo y no incluye pruebas con bases reales, migraciones ni despliegues.
 
 Fuente: [pruebas del backend](maq360-backend/src/test/java/com/maq360).
 
