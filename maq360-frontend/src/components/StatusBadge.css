@@ -27,9 +27,9 @@
 }
 
 .badge--fuera-servicio {
-  background-color: rgba(239, 68, 68, 0.14);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger-light);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
 }
 
 .badge--criticidad-baja {
@@ -39,13 +39,13 @@
 }
 
 .badge--criticidad-media {
-  background-color: rgba(182,24,24,0.14);
-  color: var(--color-accent-light);
-  border: 1px solid rgba(182,24,24,0.3);
+  background-color: color-mix(in srgb, var(--color-warning) 14%, transparent);
+  color: var(--color-warning);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
 }
 
 .badge--criticidad-alta {
-  background-color: rgba(239, 68, 68, 0.14);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger-light);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
 }

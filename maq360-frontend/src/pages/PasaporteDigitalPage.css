@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 680px;
   background-color: var(--color-primary-medium);
-  border: 1px solid rgba(182,24,24,0.25);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-xl);
   box-shadow: var(--shadow-lg);
@@ -41,7 +41,7 @@
 }
 
 .passport-brand__accent {
-  color: var(--color-accent);
+  color: var(--color-accent-highlight);
 }
 
 .passport-tag {
@@ -49,11 +49,11 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-accent);
-  background-color: rgba(182,24,24,0.12);
+  color: var(--color-accent-highlight);
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
   padding: 0.25rem 0.7rem;
   border-radius: var(--border-radius-full);
-  border: 1px solid rgba(182,24,24,0.25);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .passport-title {

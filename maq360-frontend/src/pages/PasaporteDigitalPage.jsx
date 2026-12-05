@@ -57,7 +57,7 @@ function PasaporteDigitalPage() {
           <h1 className="passport-title" style={{ fontSize: '1.35rem' }}>
             Pasaporte no disponible
           </h1>
-          <p style={{ color: '#fca5a5', margin: '0.75rem 0 1.25rem', fontSize: '0.9rem' }}>
+          <p style={{ color: 'var(--color-danger-light)', margin: '0.75rem 0 1.25rem', fontSize: '0.9rem' }}>
             {error || 'No se encontró ninguna máquina asociada a este código QR.'}
           </p>
           <Link to="/" className="btn btn--secondary">

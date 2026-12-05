@@ -34,9 +34,9 @@ body {
   font-size: var(--font-size-base);
   color: var(--color-white);
   background:
-    radial-gradient(ellipse 38rem 28rem at 4% 13%, rgba(211, 37, 53, .17), transparent 72%),
-    radial-gradient(ellipse 31rem 25rem at 92% 6%, rgba(161, 30, 46, .15), transparent 72%),
-    radial-gradient(ellipse 42rem 28rem at 70% 102%, rgba(183, 37, 47, .10), transparent 70%),
+    radial-gradient(ellipse 38rem 28rem at 4% 13%, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 72%),
+    radial-gradient(ellipse 31rem 25rem at 92% 6%, color-mix(in srgb, var(--color-accent) 15%, transparent), transparent 72%),
+    radial-gradient(ellipse 42rem 28rem at 70% 102%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%),
     linear-gradient(145deg, #04070d 0%, #080b13 46%, #050810 100%);
   line-height: 1.6;
   min-height: 100vh;
@@ -46,13 +46,13 @@ body {
 
 /* ---- Links ---- */
 a {
-  color: var(--color-accent);
+  color: var(--color-accent-highlight);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--color-accent-light);
+  color: var(--color-white);
 }
 
 /* ---- Listas ---- */
@@ -75,18 +75,18 @@ button {
 }
 
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid rgba(255, 104, 104, .82);
+  outline: 2px solid var(--color-accent-highlight);
   outline-offset: 3px;
 }
 
 button:disabled { cursor: not-allowed; }
 
-::selection { color: #fff; background: rgba(240, 68, 68, .38); }
+::selection { color: #fff; background: color-mix(in srgb, var(--color-accent) 38%, transparent); }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: rgba(8, 15, 28, .68); }
 ::-webkit-scrollbar-thumb { border: 2px solid rgba(8, 15, 28, .68); border-radius: 999px; background: rgba(148, 163, 184, .28); }
-::-webkit-scrollbar-thumb:hover { background: rgba(240, 68, 68, .55); }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-accent) 55%, transparent); }
 
 /* ---- Inputs base ---- */
 input, textarea, select {
@@ -136,24 +136,24 @@ input, textarea, select {
 
 /* Acento de interfaz compartido para módulos con estilos propios */
 #root .layout input:focus, #root .layout select:focus, #root .layout textarea:focus {
-  border-color: rgba(240, 68, 68, .72);
-  box-shadow: 0 0 0 3px rgba(240, 68, 68, .1);
+  border-color: color-mix(in srgb, var(--color-accent) 72%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
-#root .layout .schedule-eyebrow, #root .layout .work-eyebrow, #root .layout .operators-eyebrow { color: #ff7474; }
+#root .layout .schedule-eyebrow, #root .layout .work-eyebrow, #root .layout .operators-eyebrow { color: var(--color-accent-highlight); }
 #root .layout .schedule-edit, #root .layout .operators-edit {
-  border-color: rgba(240, 68, 68, .25);
-  background: rgba(240, 68, 68, .075);
-  color: #ff9292;
+  border-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 7.5%, transparent);
+  color: var(--color-accent-highlight);
 }
-#root .layout .schedule-edit:hover, #root .layout .operators-edit:hover { background: rgba(240, 68, 68, .14); }
-#root .layout .schedule-turn--active { border-color: rgba(240, 68, 68, .42); background: rgba(240, 68, 68, .1); color: #ff9a9a; }
-#root .layout .schedule-modal footer button[type="submit"], #root .layout .work-submit {
-  border-color: rgba(255, 115, 115, .35);
-  background: linear-gradient(105deg, #d9363e, #f04444 60%, #ff6969);
+#root .layout .schedule-edit:hover, #root .layout .operators-edit:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+#root .layout .schedule-turn--active { border-color: color-mix(in srgb, var(--color-accent) 42%, transparent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent-highlight); }
+#root .layout .schedule-modal footer button[type="submit"], #root .layout .work-submit:not(.work-submit--report) {
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  background: var(--color-accent);
   color: #fff;
-  box-shadow: 0 8px 20px rgba(213, 50, 58, .18);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 #root .layout .schedule-modal footer button[type="submit"]:hover, #root .layout .work-submit:hover { filter: brightness(1.08); }
-#root .layout .work-create__heading>span { border-color: rgba(240, 68, 68, .2); background: rgba(240, 68, 68, .1); color: #ff7474; }
-#root .layout .operators-purpose-grid article>span { background: rgba(240, 68, 68, .09); color: #ff7373; }
-#root .layout .operators-purpose-grid article>span.operators-purpose-icon--schedule { background: rgba(240, 68, 68, .09); color: #ff7373; }
+#root .layout .work-create__heading>span { border-color: color-mix(in srgb, var(--color-accent) 20%, transparent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent-highlight); }
+#root .layout .operators-purpose-grid article>span { background: color-mix(in srgb, var(--color-accent) 9%, transparent); color: var(--color-accent-highlight); }
+#root .layout .operators-purpose-grid article>span.operators-purpose-icon--schedule { background: color-mix(in srgb, var(--color-accent) 9%, transparent); color: var(--color-accent-highlight); }

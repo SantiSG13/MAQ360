@@ -11,9 +11,9 @@
 }
 
 .form-alert {
-  background-color: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
+  background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  color: var(--color-danger-light);
   padding: 0.85rem 1rem;
   border-radius: var(--border-radius-md);
   margin-bottom: var(--spacing-lg);
@@ -43,7 +43,7 @@
 }
 
 .form-required {
-  color: var(--color-accent);
+  color: var(--color-accent-highlight);
   margin-left: 0.2rem;
 }
 
@@ -65,7 +65,7 @@
 }
 
 .form-input--error {
-  border-color: #f87171;
+  border-color: var(--color-danger-light);
 }
 
 .form-textarea {
@@ -75,7 +75,7 @@
 
 .form-error {
   font-size: var(--font-size-xs);
-  color: #f87171;
+  color: var(--color-danger-light);
 }
 
 .form-actions {

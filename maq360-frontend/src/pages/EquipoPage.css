@@ -1,6 +1,6 @@
 .team-page{max-width:1080px;margin:0 auto;padding:clamp(1.5rem,4vw,3rem);color:#f4f7fa}
 .team-page__header{display:flex;align-items:center;gap:16px;margin-bottom:26px}
-.team-page__icon{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:rgba(182,24,24,.13);color:#d63838}
+.team-page__icon{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb, var(--color-accent) 13%, transparent);color:var(--color-accent-highlight)}
 .team-page__header h1{font-size:clamp(1.7rem,4vw,2.2rem);margin:.2rem 0}
 .team-page__header p,.team-page__section-heading p{color:#94a3b8;font-size:.9rem}
 .team-page__card{width:100%}

@@ -202,7 +202,7 @@
 }
 
 .icon-btn:hover {
-  background-color: rgba(182,24,24,0.18);
+  background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
   color: var(--color-accent-light);
 }
 
@@ -217,8 +217,8 @@
 }
 
 .state-card--error {
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
+  border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
+  color: var(--color-danger-light);
 }
 
 .state-card__actions {
@@ -232,7 +232,7 @@
 
 .btn--primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(182,24,24,0.25);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .icon-btn {
@@ -244,8 +244,8 @@
 }
 
 button.icon-btn { border: 0; cursor: pointer; font: inherit; }
-.icon-btn--danger { background: rgba(239, 68, 68, 0.1); color: #fca5a5; }
-.icon-btn--danger:hover { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+.icon-btn--danger { background: color-mix(in srgb, var(--color-danger) 10%, transparent); color: var(--color-danger-light); }
+.icon-btn--danger:hover { background: color-mix(in srgb, var(--color-danger) 20%, transparent); color: var(--color-danger-light); }
 .icon-btn:disabled { opacity: .55; cursor: wait; }
 
 .machines-table tbody tr {
@@ -271,7 +271,7 @@ button.icon-btn { border: 0; cursor: pointer; font: inherit; }
   background: linear-gradient(145deg, #172b3c, #10212f 72%);
   border: 1px solid rgba(148, 163, 184, .22);
   border-radius: 18px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .5), 0 0 0 1px rgba(182,24,24,.06);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .5), 0 0 0 1px color-mix(in srgb, var(--color-accent) 6%, transparent);
   animation: machine-delete-pop-in 160ms ease-out;
 }
 
@@ -281,7 +281,7 @@ button.icon-btn { border: 0; cursor: pointer; font: inherit; }
   width: 48px;
   height: 48px;
   place-items: center;
-  color: #fda4af;
+  color: var(--color-danger-light);
   background: rgba(244, 63, 94, .13);
   border: 1px solid rgba(251, 113, 133, .2);
   border-radius: 14px;
@@ -326,15 +326,15 @@ button.icon-btn { border: 0; cursor: pointer; font: inherit; }
   gap: .5rem;
   padding: .65rem 1rem;
   color: #fff;
-  background: #dc4654;
-  border: 1px solid #ef6874;
+  background: var(--color-danger);
+  border: 1px solid var(--color-danger-light);
   border-radius: var(--border-radius-md);
   font-size: var(--font-size-sm);
   font-weight: 650;
   cursor: pointer;
   transition: background-color 140ms ease, transform 140ms ease;
 }
-.machine-delete-dialog__confirm:hover:not(:disabled) { background: #ed5360; transform: translateY(-1px); }
+.machine-delete-dialog__confirm:hover:not(:disabled) { background: var(--color-danger-light); transform: translateY(-1px); }
 .machine-delete-dialog__confirm:disabled, .machine-delete-dialog__close:disabled { opacity: .6; cursor: wait; }
 .machine-delete-dialog button:focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: 3px; }
 
