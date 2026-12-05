@@ -8,14 +8,19 @@
 import { AuthProvider } from './context/AuthContext';
 import { EmpresaProvider } from './context/EmpresaContext';
 import AppRoutes from './routes/AppRoutes';
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 
 function App() {
   return (
-    <AuthProvider>
-      <EmpresaProvider>
-        <AppRoutes />
-      </EmpresaProvider>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <AuthProvider>
+          <EmpresaProvider>
+            <AppRoutes />
+          </EmpresaProvider>
+        </AuthProvider>
+      </LazyMotion>
+    </MotionConfig>
   );
 }
 

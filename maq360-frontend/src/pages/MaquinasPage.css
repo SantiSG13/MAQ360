@@ -202,7 +202,7 @@
 }
 
 .icon-btn:hover {
-  background-color: rgba(24, 182, 176, 0.18);
+  background-color: rgba(182,24,24,0.18);
   color: var(--color-accent-light);
 }
 
@@ -223,4 +223,130 @@
 
 .state-card__actions {
   margin-top: var(--spacing-md);
+}
+
+/* ---- Animaciones suaves para botones, filas e íconos ---- */
+.btn--primary {
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(182,24,24,0.25);
+}
+
+.icon-btn {
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.icon-btn:hover {
+  transform: scale(1.08);
+}
+
+button.icon-btn { border: 0; cursor: pointer; font: inherit; }
+.icon-btn--danger { background: rgba(239, 68, 68, 0.1); color: #fca5a5; }
+.icon-btn--danger:hover { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+.icon-btn:disabled { opacity: .55; cursor: wait; }
+
+.machines-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.machine-delete-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(3, 10, 20, .76);
+  backdrop-filter: blur(5px);
+  animation: machine-delete-fade-in 140ms ease-out;
+}
+
+.machine-delete-dialog {
+  width: min(100%, 470px);
+  padding: 1.5rem;
+  color: var(--color-white);
+  background: linear-gradient(145deg, #172b3c, #10212f 72%);
+  border: 1px solid rgba(148, 163, 184, .22);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .5), 0 0 0 1px rgba(182,24,24,.06);
+  animation: machine-delete-pop-in 160ms ease-out;
+}
+
+.machine-delete-dialog__top { display: flex; align-items: center; justify-content: space-between; }
+.machine-delete-dialog__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  color: #fda4af;
+  background: rgba(244, 63, 94, .13);
+  border: 1px solid rgba(251, 113, 133, .2);
+  border-radius: 14px;
+}
+.machine-delete-dialog__close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--color-gray);
+  background: rgba(148, 163, 184, .08);
+  border: 1px solid rgba(148, 163, 184, .13);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.machine-delete-dialog__close:hover { color: var(--color-white); background: rgba(148, 163, 184, .16); }
+.machine-delete-dialog__eyebrow {
+  margin: 1.25rem 0 .45rem;
+  color: var(--color-accent-light);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+.machine-delete-dialog h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
+.machine-delete-dialog__description { margin: .7rem 0 0; color: #aab9c9; font-size: .92rem; line-height: 1.65; }
+.machine-delete-dialog__description strong { color: var(--color-white); }
+.machine-delete-dialog__notice {
+  margin-top: 1.1rem;
+  padding: .75rem .85rem;
+  color: #f7c879;
+  background: rgba(245, 158, 11, .08);
+  border: 1px solid rgba(245, 158, 11, .17);
+  border-radius: 10px;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.machine-delete-dialog__actions { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1.4rem; }
+.machine-delete-dialog__confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .65rem 1rem;
+  color: #fff;
+  background: #dc4654;
+  border: 1px solid #ef6874;
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+.machine-delete-dialog__confirm:hover:not(:disabled) { background: #ed5360; transform: translateY(-1px); }
+.machine-delete-dialog__confirm:disabled, .machine-delete-dialog__close:disabled { opacity: .6; cursor: wait; }
+.machine-delete-dialog button:focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: 3px; }
+
+@keyframes machine-delete-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes machine-delete-pop-in { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 520px) {
+  .machine-delete-dialog { padding: 1.2rem; }
+  .machine-delete-dialog__actions { flex-direction: column-reverse; }
+  .machine-delete-dialog__actions button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machine-delete-backdrop, .machine-delete-dialog { animation: none; }
 }

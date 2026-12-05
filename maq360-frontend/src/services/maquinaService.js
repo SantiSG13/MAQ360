@@ -35,6 +35,11 @@ export const maquinaService = {
     return response.data;
   },
 
+  async eliminar(id) {
+    const response = await apiRequest(`/maquinas/${id}`, { method: 'DELETE' });
+    return response.data;
+  },
+
   async obtenerPasaportePorQR(qrId) {
     const response = await apiRequest(`/maquinas/qr/${qrId}`, {
       method: 'GET',

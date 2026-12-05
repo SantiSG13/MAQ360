@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 680px;
   background-color: var(--color-primary-medium);
-  border: 1px solid rgba(24, 182, 176, 0.25);
+  border: 1px solid rgba(182,24,24,0.25);
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-xl);
   box-shadow: var(--shadow-lg);
@@ -50,10 +50,10 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-accent);
-  background-color: rgba(24, 182, 176, 0.12);
+  background-color: rgba(182,24,24,0.12);
   padding: 0.25rem 0.7rem;
   border-radius: var(--border-radius-full);
-  border: 1px solid rgba(24, 182, 176, 0.25);
+  border: 1px solid rgba(182,24,24,0.25);
 }
 
 .passport-title {

@@ -1,0 +1,14 @@
+package com.maq360.domain.port.out;
+
+import com.maq360.domain.model.OrdenTrabajo;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface OrdenTrabajoRepositoryPort {
+    OrdenTrabajo guardar(OrdenTrabajo orden);
+    Optional<OrdenTrabajo> buscarPorId(UUID id);
+    List<OrdenTrabajo> listarPorEmpresa(UUID empresaId);
+    List<OrdenTrabajo> listarPorAsignado(UUID empresaId, UUID usuarioId);
+    List<OrdenTrabajo> listarParaUsuario(UUID empresaId, UUID usuarioId);
+}

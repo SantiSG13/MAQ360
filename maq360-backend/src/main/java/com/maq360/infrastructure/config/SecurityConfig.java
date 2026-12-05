@@ -44,6 +44,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/registro-empresa",
+                                "/api/v1/auth/registro-empleado",
                                 "/api/v1/maquinas/qr/**",
                                 "/error"
                         ).permitAll()

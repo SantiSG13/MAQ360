@@ -20,6 +20,8 @@ public interface MaquinaRepositoryPort {
      */
     Maquina guardar(Maquina maquina);
 
+    void eliminar(UUID id);
+
     /**
      * Busca una máquina por su identificador interno único.
      */

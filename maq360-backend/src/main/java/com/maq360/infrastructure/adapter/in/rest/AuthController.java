@@ -3,6 +3,8 @@ package com.maq360.infrastructure.adapter.in.rest;
 import com.maq360.domain.port.in.AuthUseCase;
 import com.maq360.domain.port.in.AuthUseCase.LoginCommand;
 import com.maq360.domain.port.in.AuthUseCase.RegistrarEmpresaCommand;
+import com.maq360.domain.port.in.AuthUseCase.RegistroEmpleadoCommand;
+import com.maq360.infrastructure.adapter.in.rest.dto.request.RegistroEmpleadoRequest;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.LoginRequest;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.RegistrarEmpresaRequest;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiResponse;
@@ -48,6 +50,25 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.created("Empresa y administrador registrados exitosamente", AuthResponse.fromResult(result)));
+    }
+
+    /** Registra una solicitud de acceso de operario o técnico que debe aprobar su jefe. */
+    @PostMapping("/registro-empleado")
+    @Transactional
+    public ResponseEntity<ApiResponse<UsuarioResponse>> registrarEmpleado(
+            @Valid @RequestBody RegistroEmpleadoRequest request
+    ) {
+        var usuario = authUseCase.solicitarAccesoEmpleado(new RegistroEmpleadoCommand(
+                request.nitEmpresa(),
+                request.nombreCompleto(),
+                request.email(),
+                request.password(),
+                request.rol()
+        ));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(
+                "Solicitud enviada. El jefe de tu empresa debe activar tu cuenta.",
+                UsuarioResponse.fromDomain(usuario)
+        ));
     }
 
     /**

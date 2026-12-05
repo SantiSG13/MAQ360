@@ -7,6 +7,8 @@ import com.maq360.domain.model.RolUsuario;
 import com.maq360.domain.model.Usuario;
 import com.maq360.domain.port.in.AuthUseCase;
 import com.maq360.domain.port.in.AuthUseCase.AuthResult;
+import com.maq360.domain.port.out.EmpresaRepositoryPort;
+import com.maq360.domain.port.out.UsuarioRepositoryPort;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.LoginRequest;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.RegistrarEmpresaRequest;
 import com.maq360.infrastructure.config.SecurityConfig;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(AuthController.class)
 @Import(SecurityConfig.class)
+@MockitoBean(types = {UsuarioRepositoryPort.class, EmpresaRepositoryPort.class})
 class AuthControllerTest {
 
     @Autowired

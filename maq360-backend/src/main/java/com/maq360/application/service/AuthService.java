@@ -78,6 +78,32 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
+    public Usuario solicitarAccesoEmpleado(RegistroEmpleadoCommand command) {
+        Objects.requireNonNull(command, "Los datos de registro son obligatorios.");
+        validarPasswordSegura(command.password());
+        if (command.rol() != RolUsuario.OPERARIO && command.rol() != RolUsuario.TECNICO) {
+            throw new IllegalArgumentException("Selecciona el rol de operario o técnico.");
+        }
+
+        String nit = command.nitEmpresa() == null ? "" : command.nitEmpresa().trim();
+        Empresa empresa = empresaRepository.buscarPorNit(nit)
+                .filter(Empresa::isActiva)
+                .orElseThrow(() -> new IllegalArgumentException("No encontramos una empresa activa con ese NIT."));
+
+        Usuario solicitud = Usuario.crearSolicitudUsuarioEmpresa(
+                empresa.getId(),
+                command.nombreCompleto(),
+                command.email(),
+                passwordEncoder.encode(command.password()),
+                command.rol()
+        );
+        if (usuarioRepository.existePorEmail(solicitud.getEmail())) {
+            throw new EmailDuplicadoException(solicitud.getEmail());
+        }
+        return usuarioRepository.guardar(solicitud);
+    }
+
+    @Override
     public AuthResult iniciarSesion(LoginCommand command) {
         Objects.requireNonNull(command, "Las credenciales son obligatorias.");
         if (command.email() == null || command.email().isBlank()

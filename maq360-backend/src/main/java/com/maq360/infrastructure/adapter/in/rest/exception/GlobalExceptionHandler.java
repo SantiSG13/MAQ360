@@ -2,11 +2,13 @@ package com.maq360.infrastructure.adapter.in.rest.exception;
 
 import com.maq360.domain.exception.AccesoDenegadoException;
 import com.maq360.domain.exception.CodigoInternoDuplicadoException;
+import com.maq360.domain.exception.ConflictoProgramacionException;
 import com.maq360.domain.exception.CredencialesInvalidasException;
 import com.maq360.domain.exception.EmailDuplicadoException;
 import com.maq360.domain.exception.EmpresaNoEncontradaException;
 import com.maq360.domain.exception.MaquinaNoEncontradaException;
 import com.maq360.domain.exception.NitDuplicadoException;
+import com.maq360.domain.exception.OrdenTrabajoNoEncontradaException;
 import com.maq360.domain.exception.NumeroSerieDuplicadoException;
 import com.maq360.domain.exception.UsuarioNoEncontradoException;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiErrorResponse;
@@ -18,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -136,6 +139,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             MaquinaNoEncontradaException.class,
+            OrdenTrabajoNoEncontradaException.class,
             UsuarioNoEncontradoException.class,
             EmpresaNoEncontradaException.class
     })
@@ -184,7 +188,8 @@ public class GlobalExceptionHandler {
             CodigoInternoDuplicadoException.class,
             NumeroSerieDuplicadoException.class,
             EmailDuplicadoException.class,
-            NitDuplicadoException.class
+            NitDuplicadoException.class,
+            ConflictoProgramacionException.class
     })
     public ResponseEntity<ApiErrorResponse> handleConflict(
             RuntimeException ex,
@@ -194,6 +199,20 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT.value(),
                 HttpStatus.CONFLICT.getReasonPhrase(),
                 ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request
+    ) {
+        ApiErrorResponse response = ApiErrorResponse.of(
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                "No se puede eliminar la máquina porque tiene registros relacionados. Reasigna o elimina primero sus órdenes, mantenimientos y horarios.",
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

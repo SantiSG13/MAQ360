@@ -58,11 +58,34 @@
   line-height: 1.7;
 }
 
+.machine-history {
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-xl);
+  background: var(--color-primary-medium);
+  border: 1px solid rgba(182,24,24,0.2);
+  border-radius: var(--border-radius-lg);
+}
+.machine-history__heading { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
+.machine-history__heading > span { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; color: var(--color-accent-light); background: rgba(182,24,24,.12); border-radius: .7rem; }
+.machine-history__heading h2 { color: var(--color-white); font-size: var(--font-size-lg); margin: 0; }
+.machine-history__heading p { color: var(--color-gray); font-size: var(--font-size-sm); margin: .2rem 0 0; }
+.machine-history__empty { padding: 1.2rem; color: var(--color-gray); border: 1px dashed rgba(148,163,184,.2); border-radius: var(--border-radius-md); text-align: center; }
+.machine-history__list { display: grid; gap: .8rem; }
+.machine-history__item { display: grid; grid-template-columns: 12px 1fr; gap: .8rem; position: relative; }
+.machine-history__timeline { width: 8px; height: 8px; margin: .4rem 0 0 2px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px rgba(182,24,24,.12); }
+.machine-history__body { padding: 1rem; background: rgba(16,27,45,.55); border: 1px solid rgba(148,163,184,.12); border-radius: var(--border-radius-md); min-width: 0; }
+.machine-history__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.machine-history__top h3 { color: var(--color-white); font-size: var(--font-size-base); margin: 0; }
+.machine-history__top span { color: var(--color-accent-light); font-size: var(--font-size-xs); }
+.machine-history__body > p { color: var(--color-gray); font-size: var(--font-size-sm); line-height: 1.6; margin: .7rem 0 0; white-space: pre-wrap; }
+.machine-history__body .machine-history__materials { color: var(--color-white); }
+.machine-history__meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .8rem; color: var(--color-gray); font-size: var(--font-size-xs); }
+
 /* ---- Tarjeta de Código QR ---- */
 .qr-card {
   margin-top: var(--spacing-xl);
   background-color: var(--color-primary-medium);
-  border: 1px solid rgba(24, 182, 176, 0.25);
+  border: 1px solid rgba(182,24,24,0.25);
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-xl);
   display: flex;

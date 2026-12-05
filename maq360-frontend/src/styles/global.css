@@ -33,7 +33,11 @@ body {
   font-family: var(--font-family);
   font-size: var(--font-size-base);
   color: var(--color-white);
-  background-color: var(--color-primary-dark);
+  background:
+    radial-gradient(ellipse 38rem 28rem at 4% 13%, rgba(211, 37, 53, .17), transparent 72%),
+    radial-gradient(ellipse 31rem 25rem at 92% 6%, rgba(161, 30, 46, .15), transparent 72%),
+    radial-gradient(ellipse 42rem 28rem at 70% 102%, rgba(183, 37, 47, .10), transparent 70%),
+    linear-gradient(145deg, #04070d 0%, #080b13 46%, #050810 100%);
   line-height: 1.6;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -70,6 +74,20 @@ button {
   font-size: var(--font-size-base);
 }
 
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(255, 104, 104, .82);
+  outline-offset: 3px;
+}
+
+button:disabled { cursor: not-allowed; }
+
+::selection { color: #fff; background: rgba(240, 68, 68, .38); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(8, 15, 28, .68); }
+::-webkit-scrollbar-thumb { border: 2px solid rgba(8, 15, 28, .68); border-radius: 999px; background: rgba(148, 163, 184, .28); }
+::-webkit-scrollbar-thumb:hover { background: rgba(240, 68, 68, .55); }
+
 /* ---- Inputs base ---- */
 input, textarea, select {
   font-family: var(--font-family);
@@ -81,4 +99,61 @@ input, textarea, select {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: transparent;
 }
+
+.route-transition {
+  min-height: 100vh;
+}
+
+/* ---- Animaciones globales elegantes ---- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Acento de interfaz compartido para módulos con estilos propios */
+#root .layout input:focus, #root .layout select:focus, #root .layout textarea:focus {
+  border-color: rgba(240, 68, 68, .72);
+  box-shadow: 0 0 0 3px rgba(240, 68, 68, .1);
+}
+#root .layout .schedule-eyebrow, #root .layout .work-eyebrow, #root .layout .operators-eyebrow { color: #ff7474; }
+#root .layout .schedule-edit, #root .layout .operators-edit {
+  border-color: rgba(240, 68, 68, .25);
+  background: rgba(240, 68, 68, .075);
+  color: #ff9292;
+}
+#root .layout .schedule-edit:hover, #root .layout .operators-edit:hover { background: rgba(240, 68, 68, .14); }
+#root .layout .schedule-turn--active { border-color: rgba(240, 68, 68, .42); background: rgba(240, 68, 68, .1); color: #ff9a9a; }
+#root .layout .schedule-modal footer button[type="submit"], #root .layout .work-submit {
+  border-color: rgba(255, 115, 115, .35);
+  background: linear-gradient(105deg, #d9363e, #f04444 60%, #ff6969);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(213, 50, 58, .18);
+}
+#root .layout .schedule-modal footer button[type="submit"]:hover, #root .layout .work-submit:hover { filter: brightness(1.08); }
+#root .layout .work-create__heading>span { border-color: rgba(240, 68, 68, .2); background: rgba(240, 68, 68, .1); color: #ff7474; }
+#root .layout .operators-purpose-grid article>span { background: rgba(240, 68, 68, .09); color: #ff7373; }
+#root .layout .operators-purpose-grid article>span.operators-purpose-icon--schedule { background: rgba(240, 68, 68, .09); color: #ff7373; }

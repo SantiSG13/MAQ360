@@ -7,22 +7,37 @@
   - Permite cambiar rápidamente el estado operativo (PATCH).
 */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
+import { AlertTriangle, Eye, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useMaquinas } from '../hooks/useMaquinas';
+import { useAuth } from '../context/AuthContext';
+import { maquinaService } from '../services/maquinaService';
 import './MaquinasPage.css';
 
 function MaquinasPage() {
   const { empresaActual } = useEmpresa();
+  const { usuario } = useAuth();
+  const esJefe = usuario?.rol === 'ADMINISTRADOR';
   const { maquinas, loading, error, recargar, cambiarEstado } = useMaquinas();
 
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('TODOS');
   const [actualizandoId, setActualizandoId] = useState(null);
   const [errorAccion, setErrorAccion] = useState(null);
+  const [eliminandoId, setEliminandoId] = useState(null);
+  const [maquinaPorEliminar, setMaquinaPorEliminar] = useState(null);
+
+  useEffect(() => {
+    if (!maquinaPorEliminar || eliminandoId) return undefined;
+    const cerrarConEscape = (event) => {
+      if (event.key === 'Escape') setMaquinaPorEliminar(null);
+    };
+    window.addEventListener('keydown', cerrarConEscape);
+    return () => window.removeEventListener('keydown', cerrarConEscape);
+  }, [maquinaPorEliminar, eliminandoId]);
 
   const maquinasFiltradas = maquinas.filter((maquina) => {
     const texto = busqueda.toLowerCase().trim();
@@ -51,6 +66,22 @@ function MaquinasPage() {
     }
   };
 
+  const manejarEliminar = async () => {
+    if (!maquinaPorEliminar) return;
+    const maquina = maquinaPorEliminar;
+    setErrorAccion(null);
+    setEliminandoId(maquina.id);
+    try {
+      await maquinaService.eliminar(maquina.id);
+      await recargar();
+      setMaquinaPorEliminar(null);
+    } catch (err) {
+      setErrorAccion(err.message || 'No se pudo eliminar la máquina.');
+    } finally {
+      setEliminandoId(null);
+    }
+  };
+
   return (
     <section>
       <div className="page-header">
@@ -61,10 +92,10 @@ function MaquinasPage() {
           </p>
         </div>
 
-        <Link to="/maquinas/nueva" className="btn btn--primary">
+        {esJefe && <Link to="/maquinas/nueva" className="btn btn--primary">
           <Plus size={18} />
           <span>Nueva Máquina</span>
-        </Link>
+        </Link>}
       </div>
 
       {/* Filtros de búsqueda */}
@@ -128,8 +159,8 @@ function MaquinasPage() {
                 <th>Máquina</th>
                 <th>Ubicación</th>
                 <th>Criticidad</th>
-                <th>Estado Actual</th>
-                <th>Cambiar Estado</th>
+                {esJefe && <th>Estado Actual</th>}
+                {esJefe && <th>Cambiar Estado</th>}
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -149,10 +180,10 @@ function MaquinasPage() {
                   <td>
                     <StatusBadge value={maquina.criticidad} />
                   </td>
-                  <td>
+                  {esJefe && <td>
                     <StatusBadge value={maquina.estadoOperativo} />
-                  </td>
-                  <td>
+                  </td>}
+                  {esJefe && <td>
                     <select
                       className="status-select"
                       value={maquina.estadoOperativo}
@@ -164,29 +195,60 @@ function MaquinasPage() {
                       <option value="EN_MANTENIMIENTO">En mantenimiento</option>
                       <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
                     </select>
-                  </td>
+                  </td>}
                   <td>
                     <div className="table-actions">
-                      <Link
+                      {(esJefe || usuario?.rol === 'TECNICO' || usuario?.rol === 'OPERARIO') && <Link
                         to={`/maquinas/${maquina.id}`}
                         className="icon-btn"
                         title="Ver detalle"
+                        aria-label={`Ver detalles de ${maquina.nombre}`}
                       >
                         <Eye size={16} />
-                      </Link>
-                      <Link
+                      </Link>}
+                      {esJefe && <Link
                         to={`/maquinas/${maquina.id}/editar`}
                         className="icon-btn"
                         title="Editar máquina"
                       >
                         <Pencil size={16} />
-                      </Link>
+                      </Link>}
+                      {esJefe && <button type="button" className="icon-btn icon-btn--danger" title="Eliminar máquina"
+                        aria-label={`Eliminar máquina ${maquina.nombre}`} disabled={eliminandoId === maquina.id}
+                        onClick={() => setMaquinaPorEliminar(maquina)}>
+                        <Trash2 size={16} />
+                      </button>}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {maquinaPorEliminar && (
+        <div className="machine-delete-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !eliminandoId) setMaquinaPorEliminar(null);
+        }}>
+          <section className="machine-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-machine-title" aria-describedby="delete-machine-description">
+            <div className="machine-delete-dialog__top">
+              <div className="machine-delete-dialog__icon"><AlertTriangle size={23} /></div>
+              <button type="button" className="machine-delete-dialog__close" aria-label="Cerrar" disabled={Boolean(eliminandoId)} onClick={() => setMaquinaPorEliminar(null)}><X size={19} /></button>
+            </div>
+            <p className="machine-delete-dialog__eyebrow">ACCIÓN PERMANENTE</p>
+            <h2 id="delete-machine-title">¿Eliminar esta máquina?</h2>
+            <p id="delete-machine-description" className="machine-delete-dialog__description">
+              Vas a eliminar <strong>{maquinaPorEliminar.nombre}</strong> ({maquinaPorEliminar.codigoInterno}). Solo se puede borrar si no tiene órdenes, mantenimientos preventivos ni horarios asociados.
+            </p>
+            <div className="machine-delete-dialog__notice">El registro se quitará del inventario de tu empresa.</div>
+            <div className="machine-delete-dialog__actions">
+              <button type="button" className="btn btn--secondary" disabled={Boolean(eliminandoId)} onClick={() => setMaquinaPorEliminar(null)}>Cancelar</button>
+              <button type="button" className="machine-delete-dialog__confirm" disabled={Boolean(eliminandoId)} onClick={manejarEliminar}>
+                <Trash2 size={16} />{eliminandoId ? 'Eliminando…' : 'Eliminar máquina'}
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </section>
