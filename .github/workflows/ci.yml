@@ -2,9 +2,9 @@ name: CI MAQ360
 
 on:
   push:
-    branches: [IDE, main]
+    branches: [develop, main]
   pull_request:
-    branches: [IDE, main]
+    branches: [develop, main]
   workflow_dispatch:
 
 permissions:

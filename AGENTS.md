@@ -4,6 +4,8 @@ Estas instrucciones aplican a todo el repositorio. Consulta [README.md](README.m
 
 ## Flujo de trabajo
 
+- Trabaja en `develop` para el desarrollo activo. `main` conserva la línea base estable.
+
 - Antes de editar, revisa `git status --short`, los cambios locales y los archivos del módulo. Conserva el trabajo existente, incluidas eliminaciones ajenas a la tarea.
 - Cambia solo lo necesario y evita dependencias y abstracciones innecesarias. No instales paquetes nuevos, ejecutes migraciones, escribas en bases compartidas, publiques cambios ni hagas commit o push sin autorización para esa acción.
 - No leas ni muestres valores secretos para documentar el proyecto. Usa nombres de variables, ejemplos sin secretos y datos ficticios. Nunca incluyas contraseñas, tokens ni credenciales en Git, logs o respuestas.

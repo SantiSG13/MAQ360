@@ -49,7 +49,9 @@ En macOS y Linux, usa `./mvnw` con los mismos argumentos. Las pruebas Spring arr
 
 ## Integración continua
 
-[CI MAQ360](.github/workflows/ci.yml) valida pushes a `IDE` y `main`, pull requests hacia esas ramas y ejecuciones manuales. Dos trabajos independientes ejecutan `npm ci`, lint y build del frontend, y la compilación limpia y las pruebas aisladas del backend.
+La rama de desarrollo activo es `develop`. `main` conserva la línea base estable.
+
+[CI MAQ360](.github/workflows/ci.yml) valida pushes a `develop` y `main`, pull requests hacia esas ramas y ejecuciones manuales. Dos trabajos independientes ejecutan `npm ci`, lint y build del frontend, y la compilación limpia y las pruebas aisladas del backend.
 
 Consulta **Actions → CI MAQ360** para ver los logs o **Checks** en el pull request. La prueba de contexto completo permanece omitida hasta disponer de PostgreSQL aislado y autorizado. La CI no arranca la aplicación, ejecuta migraciones ni despliega.
 

@@ -2,7 +2,9 @@
 
 **Última revisión:** 4 de diciembre de 2026. Rama `IDE`, commit base `f8af091`, con cambios locales de frontend. La actualización se basa en inspección estática. Para arrancar, consulta [README.md](README.md). Para convenciones de ingeniería, consulta [AGENTS.md](AGENTS.md).
 
-El directorio de trabajo ya tenía cambios locales, principalmente en el frontend, y mostraba `GUIA_DEFENSA_CODIGO_MAQ360.md` como eliminado respecto al commit. El informe describe el código visible en el workspace. Una copia limpia de `f8af091` puede tener diferencias en las pantallas y estilos.
+**Ramas vigentes:** `develop` es la rama de desarrollo activo y `main` conserva la línea base estable. La primera línea base integrada es `f79d763`.
+
+La rama de desarrollo se llamaba `IDE` cuando se integró el PR #1. El renombrado a `develop` conservó el historial.
 
 **Cómo interpretar el informe.** «Verificado» significa que existe evidencia en el repositorio. «Riesgo» identifica una condición que merece revisión. «No determinado» significa que se requiere información del entorno o una comprobación posterior. No se incluyen valores de configuración sensibles.
 
@@ -191,7 +193,7 @@ MAQ-002 añade dos comprobaciones de aislamiento. Un `EnvironmentPostProcessor` 
 
 MAQ-003 recuperó las pruebas MVC con la cadena de seguridad real y casos de uso simulados. La suite reportó 29 aprobadas y una omitida. Los casos autenticados inyectan un principal de prueba, por lo que no acreditan la validación de JWT ni el aislamiento multiempresa de extremo a extremo. Consulta el [README](README.md#comprobaciones-disponibles) para ejecutar la selección segura. Siguen pendientes la cobertura de aislamiento entre empresas, cambios de rol y suspensión, ciclo de órdenes, turnos simultáneos y nocturnos, borrado con dependencias y acceso al dashboard por rol.
 
-MAQ-004 añade [CI en GitHub Actions](.github/workflows/ci.yml) con trabajos independientes para frontend y backend. Se activa en pushes y pull requests hacia `IDE` o `main`, y admite ejecución manual. Los resultados se consultan en **Actions** o **Checks** del PR. La CI conserva la omisión de la prueba de contexto completo y no incluye pruebas con bases reales, migraciones ni despliegues.
+MAQ-004 añade [CI en GitHub Actions](.github/workflows/ci.yml) con trabajos independientes para frontend y backend. Se activa en pushes y pull requests hacia `develop` o `main`, y admite ejecución manual. Los resultados se consultan en **Actions** o **Checks** del PR. La CI conserva la omisión de la prueba de contexto completo y no incluye pruebas con bases reales, migraciones ni despliegues.
 
 Fuente: [pruebas del backend](maq360-backend/src/test/java/com/maq360).
 
