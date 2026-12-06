@@ -8,10 +8,11 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Cpu, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import { maquinaService } from '../services/maquinaService';
+import BrandLogo from '../components/BrandLogo';
 import './PasaporteDigitalPage.css';
 
 function PasaporteDigitalPage() {
@@ -74,12 +75,7 @@ function PasaporteDigitalPage() {
     <main className="passport-shell">
       <article className="passport-card">
         <header className="passport-header">
-          <div className="passport-brand">
-            <Cpu size={20} style={{ color: 'var(--color-accent)' }} />
-            <span>
-              MAQ<span className="passport-brand__accent">360</span>
-            </span>
-          </div>
+          <BrandLogo className="passport-brand" />
           <span className="passport-tag">Pasaporte Digital</span>
         </header>
 

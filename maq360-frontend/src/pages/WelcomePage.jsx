@@ -8,6 +8,7 @@ import { useMaquinas } from '../hooks/useMaquinas';
 import { ordenTrabajoService } from '../services/ordenTrabajoService';
 import { usuarioService } from '../services/usuarioService';
 import { programacionOperadorService } from '../services/programacionOperadorService';
+import BrandLogo from '../components/BrandLogo';
 import './WelcomePage.css';
 
 const estadoLabel = { OPERATIVA: 'Operativa', EN_MANTENIMIENTO: 'En mantenimiento', FUERA_DE_SERVICIO: 'Fuera de servicio' };
@@ -119,7 +120,7 @@ function WelcomePage() {
     </div>
 
     <nav className="ops-shortcuts" aria-label="Accesos rápidos"><Link to="/tareas"><ClipboardList size={16}/><span>Operadores</span><ArrowRight size={14}/></Link><Link to="/programacion"><CalendarClock size={16}/><span>Horarios de operadores <b>{cargandoResumen ? '—' : `${operadoresProgramados} asignados`}</b></span><ArrowRight size={14}/></Link><Link to="/equipo"><UsersRound size={16}/><span>Equipo <b>{cargandoResumen && !equipo.length ? 'Cargando' : `${solicitudesPendientes} pendientes`}</b></span><ArrowRight size={14}/></Link><Link to="/reportes-fallas"><AlertTriangle size={16}/><span>Reportes recibidos <b>{cargandoResumen ? '—' : `${reportesPendientes} por atender`}</b></span><ArrowRight size={14}/></Link></nav>
-    <footer className="ops-footer"><span><i/> MAQ360 <b>CONTROL INDUSTRIAL</b></span><span>PLANTA · {empresaActual?.nombre || 'EMPRESA'}</span></footer>
+    <footer className="ops-footer"><span><BrandLogo variant="wordmark" className="ops-footer__brand" /><b>CONTROL INDUSTRIAL</b></span><span>PLANTA · {empresaActual?.nombre || 'EMPRESA'}</span></footer>
   </section>;
 }
 

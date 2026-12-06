@@ -5,6 +5,7 @@ import * as motion from 'motion/react-m';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, ScanLine } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthShowcase from '../components/AuthShowcase';
+import BrandLogo from '../components/BrandLogo';
 import './AuthPages.css';
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.12 } } };
@@ -40,6 +41,7 @@ export default function LoginPage() {
       <AuthShowcase mode="login" />
       <motion.section className="auth-panel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
         <div className="auth-panel__inner">
+          <BrandLogo className="auth-panel__brand" />
           <div className="auth-panel__top">
             <Link className="auth-panel__back" to="/"><ArrowLeft size={15} /> Volver al sitio</Link>
             <span className="auth-panel__context"><i /> ACCESO DE USUARIO</span>

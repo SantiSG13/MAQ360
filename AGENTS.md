@@ -33,7 +33,7 @@ Estas instrucciones aplican a todo el repositorio. Consulta [README.md](README.m
 
 ## Identidad visual
 
-- Reutiliza los tokens de `src/styles/variables.css` y estilos compartidos. La base es oscura, con halos y acentos morados, tipografía Inter e iconos Lucide. Reserva los colores semánticos para estados y acompáñalos con texto.
+- Reutiliza los tokens de `src/styles/variables.css` y estilos compartidos. La base es oscura, con halos y acentos morados, tipografía Inter e iconos Lucide. Usa los SVG oficiales de `public/brand` mediante `BrandLogo` para representar la marca. Reserva los colores semánticos para estados y acompáñalos con texto.
 - Contempla estados de carga, error, éxito y vacío en las interfaces, según corresponda.
 - Mantén contraste, etiquetas de campos, foco visible, navegación por teclado, adaptación móvil y preferencia de movimiento reducido. Revisa el panel correspondiente al rol cuando cambies navegación o dashboards.
 

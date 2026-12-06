@@ -1,6 +1,7 @@
 import { useReducedMotion } from 'motion/react';
 import * as motion from 'motion/react-m';
-import { Activity, ArrowUpRight, Cpu, ScanLine, ShieldCheck, Waves } from 'lucide-react';
+import { Activity, ArrowUpRight, ScanLine, ShieldCheck, Waves } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import './AuthShowcase.css';
 
 const lines = [
@@ -25,8 +26,7 @@ export default function AuthShowcase({ mode = 'login' }) {
 
       <header className="auth-showcase__header">
         <a className="auth-showcase__brand" href="/" aria-label="MAQ360 inicio">
-          <span className="auth-showcase__brand-mark"><Cpu size={20} /></span>
-          <span>MAQ<span>360</span></span>
+          <BrandLogo decorative />
         </a>
         <span className="auth-showcase__index">PLATAFORMA / 01</span>
       </header>
@@ -50,7 +50,7 @@ export default function AuthShowcase({ mode = 'login' }) {
           transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="auth-console__top">
-            <div className="auth-console__title"><Activity size={15} /><span>MAQ360 <i>/</i> LIVE MONITOR</span></div>
+            <div className="auth-console__title"><Activity size={15} /><BrandLogo variant="wordmark" className="auth-console__brand" /><span><i>/</i> LIVE MONITOR</span></div>
             <span className="auth-console__online"><i /> SISTEMA ACTIVO</span>
           </div>
           <div className="auth-console__body">

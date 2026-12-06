@@ -157,6 +157,8 @@ El inventario privado pertenece al jefe de planta. Técnicos y operarios consult
 
 ## 8. Sistema de diseño
 
+El símbolo y el logotipo tipográfico oficiales se conservan como SVG transparentes en `maq360-frontend/public/brand`. `BrandLogo` reutiliza los archivos en las vistas y el navegador utiliza el símbolo como favicon.
+
 La identidad del workspace usa azul muy oscuro y negro azulado como base. Los tokens principales son fondo `#050810`, superficie `#0D1420`, morado base `#4C2882`, acento `#7C4DCC`, morado secundario `#9B72E8`, lavanda `#B89AF5`, texto `#F5F7FA` y gris `#94A3B8`. Verde `#43C997`, ámbar `#F2B45F` y rojo `#F04444` identifican éxito, advertencia y peligro. Inter, los iconos Lucide, los bordes translúcidos y los halos morados componen el estilo industrial.
 
 `variables.css` define tokens y `global.css` aplica el fondo, los estilos base, el foco visible y reglas de movimiento reducido. Las páginas también declaran colores y gradientes propios. Login y registro comparten el panel industrial `AuthShowcase`. En escritorio, el formulario se ubica a la izquierda y el panel visual a la derecha. El CSS oculta el panel a partir del ancho máximo de 900 px. La ilustración metálica solicitada sigue pendiente de integración. En autenticación hay reglas superpuestas para los mismos selectores. Conviene consolidarlas antes de añadir otro tema. La verificación de contraste, foco, lectura por tecnologías de apoyo y comportamiento visual en varios tamaños queda pendiente.

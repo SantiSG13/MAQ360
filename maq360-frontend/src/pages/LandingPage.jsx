@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { ArrowDown, ArrowRight, Check, Cpu, QrCode, ShieldCheck, Wrench } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo';
 import './LandingPage.css';
 
 const features = [
@@ -15,7 +16,7 @@ export default function LandingPage() {
   return (
     <main className="landing">
       <motion.header className="landing-nav" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }}>
-        <Link className="landing-brand" to="/" aria-label="MAQ360 inicio"><span className="landing-brand__mark"><Cpu size={21} /></span>MAQ<span>360</span></Link>
+        <Link className="landing-brand" to="/" aria-label="MAQ360 inicio"><BrandLogo decorative /></Link>
         <nav className="landing-nav__links" aria-label="Navegación principal">
           <a href="#funciones">Funciones</a>
           <a href="#como-funciona">Cómo funciona</a>
@@ -41,7 +42,7 @@ export default function LandingPage() {
         <motion.div className="landing-visual" aria-label="Vista ilustrativa del panel de maquinaria MAQ360" initial={{ opacity: 0, scale: 0.96, x: 16 }} animate={{ opacity: 1, scale: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}>
           <div className="landing-orbit landing-orbit--one" /><div className="landing-orbit landing-orbit--two" />
           <div className="landing-panel">
-            <div className="landing-panel__top"><div className="landing-panel__brand"><Cpu size={16} /> MAQ360</div><span className="landing-panel__period">RESUMEN GENERAL <span>•</span></span></div>
+            <div className="landing-panel__top"><div className="landing-panel__brand"><BrandLogo /></div><span className="landing-panel__period">RESUMEN GENERAL <span>•</span></span></div>
             <div className="landing-panel__heading"><div><small>ACTIVOS INDUSTRIALES</small><strong>Tu operación, en un vistazo</strong></div><span className="landing-live"><i /> EN LÍNEA</span></div>
             <div className="landing-metrics">
               <div><span>Maquinaria</span><strong>124</strong><small>Activos registrados</small></div>
@@ -62,7 +63,7 @@ export default function LandingPage() {
       </section>
 
       <motion.section className="landing-bottom" id="como-funciona" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.5 }}><div><span className="landing-kicker">Empieza hoy</span><h2>Conoce mejor cada máquina.</h2><p>Crea la cuenta de tu empresa y reúne los datos de tus equipos en MAQ360.</p></div><Link className="landing-primary" to="/registro">Crear cuenta <ArrowRight size={18} /></Link></motion.section>
-      <footer className="landing-footer"><Link className="landing-brand" to="/"><span className="landing-brand__mark"><Cpu size={18} /></span>MAQ<span>360</span></Link><span>Gestión y seguimiento de maquinaria industrial.</span><small>© 2026 MAQ360</small></footer>
+      <footer className="landing-footer"><Link className="landing-brand" to="/"><BrandLogo /></Link><span>Gestión y seguimiento de maquinaria industrial.</span><small>© 2026 MAQ360</small></footer>
     </main>
   );
 }

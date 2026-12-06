@@ -1,0 +1,19 @@
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-gap, .55rem);
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.brand-logo__symbol {
+  width: var(--brand-symbol-width, 1.9rem);
+  height: auto;
+  flex: none;
+}
+
+.brand-logo__wordmark {
+  width: var(--brand-wordmark-width, 6rem);
+  height: auto;
+  min-width: 0;
+}

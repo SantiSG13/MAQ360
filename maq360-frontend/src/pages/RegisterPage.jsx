@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Building2, Check, Cpu, HardHat } from 'lucide-re
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
 import AuthShowcase from '../components/AuthShowcase';
+import BrandLogo from '../components/BrandLogo';
 import './AuthPages.css';
 
 const emptyCompanyForm = { nombreEmpresa: '', nit: '', telefono: '', direccion: '', nombreAdministrador: '', email: '', password: '' };
@@ -52,6 +53,7 @@ export default function RegisterPage() {
       <AuthShowcase mode="register" />
       <motion.section className="auth-panel auth-panel--register" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
         <div className="auth-panel__inner">
+          <BrandLogo className="auth-panel__brand" />
           <div className="auth-panel__top">
             <Link className="auth-panel__back" to="/"><ArrowLeft size={15} /> Volver al sitio</Link>
             <span className="auth-panel__context"><i /> NUEVO ACCESO</span>

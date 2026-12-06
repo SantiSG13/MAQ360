@@ -92,3 +92,5 @@
 .platform-error{padding:.65rem .8rem;border:1px solid color-mix(in srgb, var(--color-danger) 20%, transparent);border-radius:6px;background:color-mix(in srgb, var(--color-danger) 8%, transparent);font-size:.68rem}
 @media(max-width:760px){.platform-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-header{align-items:flex-start}.platform-header__actions{flex-wrap:wrap;justify-content:flex-end}}
 @media(max-width:520px){.platform-page{padding:12px}.platform-header{flex-direction:column;gap:12px;padding:15px}.platform-header__actions{width:100%;justify-content:flex-start}.platform-overview{gap:7px}.platform-overview article{min-height:72px;padding:9px;gap:8px}.platform-overview article>span{width:31px;height:31px}.platform-overview b{font-size:1.05rem}.platform-card{padding:14px}.platform-table th,.platform-table td{padding:.58rem .42rem;font-size:.6rem}}
+
+.platform-brand { display: flex; margin-bottom: var(--spacing-sm); }

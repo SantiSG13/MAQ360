@@ -4,6 +4,7 @@ import { Activity, Building2, RefreshCw, ShieldCheck, UsersRound } from 'lucide-
 import { useAuth } from '../context/AuthContext';
 import { adminEmpresaService } from '../services/adminEmpresaService';
 import { apiRequest } from '../services/apiClient';
+import BrandLogo from '../components/BrandLogo';
 import './PlatformAdmin.css';
 
 export default function SuperAdminPage() {
@@ -60,7 +61,7 @@ export default function SuperAdminPage() {
   return (
     <motion.main className="platform-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
       <motion.header className="platform-header" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42 }}>
-        <div><span className="platform-eyebrow">MAQ360 · Operación de plataforma</span><h1>Administración global</h1><p>Sesión: {usuario?.nombreCompleto}</p></div>
+        <div><BrandLogo className="platform-brand" /><span className="platform-eyebrow">Operación de plataforma</span><h1>Administración global</h1><p>Sesión: {usuario?.nombreCompleto}</p></div>
         <div className="platform-header__actions"><button className="platform-button platform-button--secondary" onClick={cargar}><RefreshCw size={15}/> Actualizar</button><button className="platform-button platform-button--secondary" onClick={cerrarSesion}>Cerrar sesión</button></div>
       </motion.header>
       <motion.section className="platform-overview" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, delay: 0.05 }} aria-label="Indicadores globales">

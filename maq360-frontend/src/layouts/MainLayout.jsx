@@ -11,9 +11,10 @@
 
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Building2, CalendarClock, ChevronLeft, ClipboardList, Cog, Cpu, Factory, Home, LogOut, Menu, UsersRound, Wrench, X } from 'lucide-react';
+import { AlertTriangle, Building2, CalendarClock, ChevronLeft, ClipboardList, Cog, Factory, Home, LogOut, Menu, UsersRound, Wrench, X } from 'lucide-react';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
+import BrandLogo from '../components/BrandLogo';
 import './MainLayout.css';
 
 function MainLayout() {
@@ -44,14 +45,7 @@ function MainLayout() {
       <aside className={`sidebar ${menuAbierto ? 'sidebar--open' : ''} ${sidebarColapsado ? 'sidebar--collapsed' : ''}`}>
         <div>
           <div className="sidebar__header">
-            <div className="sidebar__brand">
-              <span className="sidebar__brand-icon">
-                <Cpu size={24} />
-              </span>
-              <span>
-                MAQ<span className="sidebar__brand-accent">360</span>
-              </span>
-            </div>
+            <BrandLogo className="sidebar__brand" />
 
             <button type="button" className="sidebar__collapse-btn" onClick={() => setSidebarColapsado((actual) => !actual)} aria-label={sidebarColapsado ? 'Expandir menú lateral' : 'Contraer menú lateral'} title={sidebarColapsado ? 'Expandir menú' : 'Contraer menú'}>
               <ChevronLeft size={17} />
@@ -156,7 +150,7 @@ function MainLayout() {
 
         <div className="sidebar__footer">
           <div className="sidebar__profile"><span className="sidebar__avatar">{iniciales}</span><div className="sidebar__profile-copy"><b>{usuario?.nombreCompleto || 'Usuario'}</b><small>{usuario?.rol === 'ADMINISTRADOR' ? 'Jefe de planta' : usuario?.rol === 'TECNICO' ? 'Técnico' : 'Operador'}</small></div><span className="sidebar__online" title="Sesión activa" /></div>
-          <div className="sidebar__footer-brand"><Factory size={13}/><span>MAQ360 · INDUSTRIAL</span></div>
+          <div className="sidebar__footer-brand"><BrandLogo variant="wordmark" /></div>
         </div>
       </aside>
 
