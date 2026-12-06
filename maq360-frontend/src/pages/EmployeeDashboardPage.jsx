@@ -4,7 +4,7 @@ import * as motion from 'motion/react-m';
 import { AlertTriangle, ArrowRight, CalendarDays, ClipboardCheck, Clock3, Cog, Factory, MapPin, ShieldAlert, Wrench } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useEmpresa } from '../context/EmpresaContext';
-import { useMaquinas } from '../hooks/useMaquinas';
+import { maquinaService } from '../services/maquinaService';
 import { ordenTrabajoService } from '../services/ordenTrabajoService';
 import { programacionOperadorService } from '../services/programacionOperadorService';
 import './EmployeeDashboardPage.css';
@@ -14,7 +14,7 @@ const labels = { PENDIENTE: 'Pendiente', EN_PROGRESO: 'En progreso', BLOQUEADA: 
 export default function EmployeeDashboardPage() {
   const { usuario } = useAuth();
   const { empresaActual } = useEmpresa();
-  const { maquinas, loading: maquinasLoading } = useMaquinas();
+  const [maquinas, setMaquinas] = useState([]);
   const [ordenes, setOrdenes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -42,6 +42,13 @@ export default function EmployeeDashboardPage() {
     return () => { activo = false; };
   }, [esOperario]);
 
+  useEffect(() => {
+    let vigente = true;
+    maquinaService.consultarRelacionadas([horario?.maquinaId, ...ordenes.map((orden) => orden.maquinaId)])
+      .then((datos) => { if (vigente) setMaquinas(datos); });
+    return () => { vigente = false; };
+  }, [horario, ordenes]);
+
   const pendientes = ordenes.filter((o) => ['PENDIENTE', 'EN_PROGRESO', 'BLOQUEADA', 'EN_REVISION'].includes(o.estado));
   const mantenimientos = ordenes.filter((orden) => orden.tipo === 'MANTENIMIENTO');
   const mantenimientosCargando = loading;
@@ -62,7 +69,7 @@ export default function EmployeeDashboardPage() {
 
     {esOperario && <section className="employee-schedule" aria-label="Mi horario de trabajo">
       <div className="employee-schedule__heading"><span><CalendarDays size={17}/></span><div><span className="employee-eyebrow">MI PROGRAMACIÓN</span><h2>Horario y máquina asignada</h2></div></div>
-      {horarioCargando ? <p className="employee-schedule__empty">Consultando tu programación…</p> : horario ? <div className="employee-schedule__details"><article><small>TURNO</small><b>{horario.turno}</b></article><article><small>HORARIO</small><b><Clock3 size={14}/>{horario.horaInicio} – {horario.horaFin}</b></article><article><small>DÍAS LABORABLES</small><b>{horario.diasSemana}</b></article><article><small>MÁQUINA ASIGNADA</small><b><Factory size={14}/>{maquinaAsignada ? `${maquinaAsignada.codigoInterno} · ${maquinaAsignada.nombre}` : 'Sin máquina fija'}</b><em>{maquinaAsignada?.ubicacion || horario.area || ''}</em></article></div> : <div className="employee-schedule__empty"><CalendarDays size={17}/><span>Tu horario todavía no ha sido programado. Consulta con tu jefe.</span></div>}
+      {horarioCargando ? <p className="employee-schedule__empty">Consultando tu programación…</p> : horario ? <div className="employee-schedule__details"><article><small>TURNO</small><b>{horario.turno}</b></article><article><small>HORARIO</small><b><Clock3 size={14}/>{horario.horaInicio} – {horario.horaFin}</b></article><article><small>DÍAS LABORABLES</small><b>{horario.diasSemana}</b></article><article><small>MÁQUINA ASIGNADA</small><b><Factory size={14}/>{horario.maquinaId ? <Link to={`/maquinas/${horario.maquinaId}`}>{maquinaAsignada ? `${maquinaAsignada.codigoInterno} · ${maquinaAsignada.nombre}` : 'Ver ficha de la máquina'}</Link> : 'Sin máquina fija'}</b><em>{maquinaAsignada?.ubicacion || horario.area || ''}</em></article></div> : <div className="employee-schedule__empty"><CalendarDays size={17}/><span>Tu horario todavía no ha sido programado. Consulta con tu jefe.</span></div>}
       {horario?.observaciones && <p className="employee-schedule__note"><MapPin size={13}/>{horario.observaciones}</p>}
     </section>}
 
@@ -84,9 +91,8 @@ export default function EmployeeDashboardPage() {
       </section> : <section className="employee-work-panel"><header><div><span className="employee-eyebrow">TU JORNADA</span><h2>Trabajo prioritario</h2><p>Las tareas se ordenan por prioridad y fecha límite.</p></div><Link to="/tareas">Ver todas <ArrowRight size={14} /></Link></header>
         {loading ? <div className="employee-empty">Cargando tus tareas…</div> : !pendientes.length ? <div className="employee-empty"><ClipboardCheck size={22} /><b>No tienes tareas pendientes</b><span>Las nuevas asignaciones aparecerán en este panel.</span></div> : <div className="employee-task-list">{pendientes.slice(0, 5).map((orden, i) => <motion.article key={orden.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * .06 }}><span className={`employee-task-dot employee-task-dot--${orden.prioridad.toLowerCase()}`} /><div className="employee-task-info"><div><span className={`employee-task-status employee-task-status--${orden.estado.toLowerCase()}`}>{labels[orden.estado]}</span><span className="employee-task-type">{orden.tipo.replaceAll('_', ' ')}</span></div><h3>{orden.titulo}</h3><p>{porMaquina[orden.maquinaId]?.codigoInterno || 'Trabajo general'} · {orden.fechaLimite || 'Sin fecha límite'}</p></div><Link to="/tareas" aria-label={`Abrir tarea ${orden.titulo}`}><ArrowRight size={16} /></Link></motion.article>)}</div>}
       </section>}
-      <aside className="employee-quick-panel"><span className="employee-eyebrow">ACCESO RÁPIDO</span><h2>{esOperario ? '¿Detectaste algo?' : esTecnico ? 'Revisa tus misiones' : '¿Necesitas coordinación?'}</h2><p>{esOperario ? 'Reporta una falla o condición insegura. Tu jefe la recibirá para asignar seguimiento técnico.' : esTecnico ? 'Consulta las revisiones que tienes asignadas y envía el informe para que el jefe las apruebe.' : 'Si una intervención está detenida, documenta el bloqueo para que tu jefe pueda ayudarte.'}</p>{esOperario ? <Link className="employee-quick-action" to="/reportes-fallas"><ShieldAlert size={16} /> Reportar novedad <ArrowRight size={15} /></Link> : esTecnico ? <><Link className="employee-quick-action" to="/mis-mantenimientos"><Wrench size={16} /> Mis mantenimientos <ArrowRight size={15} /></Link><Link className="employee-quick-action" to="/reportes-fallas"><ShieldAlert size={16} /> Reportar falla <ArrowRight size={15} /></Link></> : <Link className="employee-quick-action" to="/tareas"><Wrench size={16} /> Abrir mis tareas <ArrowRight size={15} /></Link>}<div className="employee-safety-note"><ShieldAlert size={15} /><span>La seguridad es lo primero. Ante riesgo inmediato, detén la labor y sigue el protocolo de tu planta.</span></div></aside>
+      <aside className="employee-quick-panel"><span className="employee-eyebrow">ACCESO RÁPIDO</span><h2>{esOperario ? '¿Detectaste algo?' : esTecnico ? 'Revisa tus misiones' : '¿Necesitas coordinación?'}</h2><p>{esOperario ? 'Reporta una falla o condición insegura. Tu jefe la recibirá para asignar seguimiento técnico.' : esTecnico ? 'Consulta las revisiones que tienes asignadas y envía el informe para que el jefe las apruebe.' : 'Si una intervención está detenida, documenta el bloqueo para que tu jefe pueda ayudarte.'}</p>{esOperario ? <Link className="employee-quick-action" to="/reportes-fallas"><ShieldAlert size={16} /> Reportar novedad <ArrowRight size={15} /></Link> : esTecnico ? <><Link className="employee-quick-action" to="/mis-mantenimientos"><Wrench size={16} /> Mis mantenimientos <ArrowRight size={15} /></Link></> : <Link className="employee-quick-action" to="/tareas"><Wrench size={16} /> Abrir mis tareas <ArrowRight size={15} /></Link>}<div className="employee-safety-note"><ShieldAlert size={15} /><span>La seguridad es lo primero. Ante riesgo inmediato, detén la labor y sigue el protocolo de tu planta.</span></div></aside>
     </div>
 
-    <section className="employee-assets"><header><div><span className="employee-eyebrow">REFERENCIA DE PLANTA</span><h2>Máquinas de tu empresa</h2></div><Link to="/maquinas">Consultar inventario <ArrowRight size={14} /></Link></header><div className="employee-assets__body">{maquinasLoading ? 'Sincronizando inventario…' : `${maquinas.length} activos disponibles para consulta. Puedes abrir la ficha y el pasaporte QR; las acciones administrativas están reservadas al jefe.`}</div></section>
   </section>;
 }

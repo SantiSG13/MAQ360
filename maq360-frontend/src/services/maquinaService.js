@@ -6,6 +6,12 @@ export const maquinaService = {
     return response.data;
   },
 
+  async consultarRelacionadas(ids) {
+    const unicos = [...new Set(ids.filter(Boolean))];
+    const resultados = await Promise.allSettled(unicos.map((id) => maquinaService.obtenerPorId(id)));
+    return resultados.flatMap((resultado) => resultado.status === 'fulfilled' ? [resultado.value] : []);
+  },
+
   async obtenerPorId(id) {
     const response = await apiRequest(`/maquinas/${id}`, { method: 'GET' });
     return response.data;

@@ -39,6 +39,9 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
     }
 
     @Override public OrdenTrabajo crear(CrearOrdenCommand c) {
+        if (c.tipo() == TipoOrdenTrabajo.REPORTE_FALLA) {
+            throw new AccesoDenegadoException("Los reportes de fallas se crean desde el perfil de operario.");
+        }
         validarMaquina(c.maquinaId(), c.empresaId(), c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO);
         validarEmpleado(c.empleadoId(), c.empresaId(), c.tipo());
         var prioridad = c.prioridad() == null ? PrioridadOrdenTrabajo.MEDIA : c.prioridad();

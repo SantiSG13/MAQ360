@@ -17,6 +17,9 @@ public interface SpringDataOrdenTrabajoRepository extends JpaRepository<OrdenTra
     List<OrdenTrabajoEntity> findByEmpresaIdOrderByCreatedAtDesc(UUID empresaId);
     List<OrdenTrabajoEntity> findByEmpresaIdAndAsignadoAIdOrderByCreatedAtDesc(UUID empresaId, UUID asignadoAId);
     boolean existsByEmpresaIdAndMaquinaId(UUID empresaId, UUID maquinaId);
+    boolean existsByEmpresaIdAndMaquinaIdAndAsignadoAId(UUID empresaId, UUID maquinaId, UUID usuarioId);
+    boolean existsByEmpresaIdAndMaquinaIdAndCreadoPorId(UUID empresaId, UUID maquinaId, UUID usuarioId);
+
     @Query("select o from OrdenTrabajoEntity o where o.empresaId = :empresaId and (o.asignadoAId = :usuarioId or o.creadoPorId = :usuarioId) order by o.createdAt desc")
     List<OrdenTrabajoEntity> findForUser(@Param("empresaId") UUID empresaId, @Param("usuarioId") UUID usuarioId);
 }

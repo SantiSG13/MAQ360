@@ -7,6 +7,16 @@ import com.maq360.domain.model.Criticidad;
 import com.maq360.domain.model.EstadoOperativo;
 import com.maq360.domain.model.Maquina;
 import com.maq360.domain.model.RolUsuario;
+import com.maq360.domain.model.Usuario;
+import com.maq360.domain.model.OrdenTrabajo;
+import com.maq360.domain.model.TipoOrdenTrabajo;
+import com.maq360.domain.model.PrioridadOrdenTrabajo;
+import com.maq360.domain.port.in.GestionarOrdenesTrabajoUseCase;
+import com.maq360.infrastructure.adapter.out.persistence.ProgramacionOperadorEntity;
+import com.maq360.infrastructure.adapter.out.persistence.SpringDataOrdenTrabajoRepository;
+import com.maq360.infrastructure.adapter.out.persistence.SpringDataProgramacionOperadorRepository;
+import com.maq360.infrastructure.security.AccesoMaquinaria;
+import java.util.Optional;
 import com.maq360.domain.port.in.ActualizarMaquinaUseCase;
 import com.maq360.domain.port.in.CambiarEstadoMaquinaUseCase;
 import com.maq360.domain.port.in.ConsultarMaquinaUseCase;
@@ -48,9 +58,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Pruebas de capa web para MaquinaController con Spring Security y control de roles.
  */
-@WebMvcTest(MaquinaController.class)
-@Import({MaquinaRestMapper.class, SecurityConfig.class})
-@MockitoBean(types = {UsuarioRepositoryPort.class, EmpresaRepositoryPort.class, EliminarMaquinaUseCase.class})
+@WebMvcTest({MaquinaController.class, OrdenTrabajoController.class})
+@Import({MaquinaRestMapper.class, SecurityConfig.class, AccesoMaquinaria.class})
+@MockitoBean(types = {EmpresaRepositoryPort.class, EliminarMaquinaUseCase.class})
 class MaquinaControllerTest {
 
     @Autowired
@@ -73,6 +83,11 @@ class MaquinaControllerTest {
 
     @MockitoBean
     private CambiarEstadoMaquinaUseCase cambiarEstadoMaquinaUseCase;
+
+    @MockitoBean private SpringDataOrdenTrabajoRepository ordenes;
+    @MockitoBean private SpringDataProgramacionOperadorRepository programaciones;
+    @MockitoBean private GestionarOrdenesTrabajoUseCase gestionarOrdenes;
+    @MockitoBean private UsuarioRepositoryPort usuarios;
 
     private UUID empresaId;
     private Maquina maquinaEjemplo;
@@ -141,11 +156,11 @@ class MaquinaControllerTest {
     }
 
     @Test
-    void deberiaConsultarTodasLasMaquinasComoOperarioYRetornar200() throws Exception {
+    void deberiaConsultarInventarioComoJefe() throws Exception {
         when(consultarMaquinaUseCase.listarPorEmpresa(empresaId)).thenReturn(List.of(maquinaEjemplo));
 
         mockMvc.perform(get("/api/v1/maquinas")
-                        .with(authentication(authComo(RolUsuario.OPERARIO))))
+                        .with(authentication(authComo(RolUsuario.ADMINISTRADOR))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.data[0].codigoInterno").value("TOR-001"));
@@ -153,10 +168,13 @@ class MaquinaControllerTest {
 
     @Test
     void deberiaConsultarMaquinaPorIdYRetornar200() throws Exception {
+        var auth = authComo(RolUsuario.TECNICO);
+        var principal = (UsuarioPrincipal) auth.getPrincipal();
+        when(ordenes.existsByEmpresaIdAndMaquinaIdAndAsignadoAId(empresaId, maquinaEjemplo.getId(), principal.id())).thenReturn(true);
         when(consultarMaquinaUseCase.buscarPorId(maquinaEjemplo.getId(), empresaId)).thenReturn(maquinaEjemplo);
 
         mockMvc.perform(get("/api/v1/maquinas/{id}", maquinaEjemplo.getId())
-                        .with(authentication(authComo(RolUsuario.TECNICO))))
+                        .with(authentication(auth)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(200))
                 .andExpect(jsonPath("$.data.marca").value("Haas"));
@@ -277,5 +295,95 @@ class MaquinaControllerTest {
                 .andExpect(jsonPath("$.data.codigoInterno").value("TOR-001"))
                 .andExpect(jsonPath("$.data.id").doesNotExist())
                 .andExpect(jsonPath("$.data.empresaId").doesNotExist());
+    }
+    @Test
+    void inventarioRechazadoParaTecnicoYOperario() throws Exception {
+        for (var rol : List.of(RolUsuario.TECNICO, RolUsuario.OPERARIO)) {
+            mockMvc.perform(get("/api/v1/maquinas").with(authentication(authComo(rol))))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(consultarMaquinaUseCase);
+    }
+
+    @Test
+    void empleadosNoConsultanMaquinasSinRelacion() throws Exception {
+        for (var rol : List.of(RolUsuario.TECNICO, RolUsuario.OPERARIO)) {
+            mockMvc.perform(get("/api/v1/maquinas/{id}", maquinaEjemplo.getId()).with(authentication(authComo(rol))))
+                    .andExpect(status().isNotFound());
+        }
+        verifyNoInteractions(consultarMaquinaUseCase);
+    }
+
+    @Test
+    void operarioConsultaAsignacionActualYMaquinaDeReporteHistorico() throws Exception {
+        var auth = authComo(RolUsuario.OPERARIO);
+        var id = ((UsuarioPrincipal) auth.getPrincipal()).id();
+        var maquina = maquinaEjemplo.getId();
+        when(consultarMaquinaUseCase.buscarPorId(maquina, empresaId)).thenReturn(maquinaEjemplo);
+        when(programaciones.findByEmpresaIdAndOperadorId(empresaId, id)).thenReturn(Optional.of(horario(id)), Optional.empty());
+        when(ordenes.existsByEmpresaIdAndMaquinaIdAndCreadoPorId(empresaId, maquina, id)).thenReturn(true);
+
+        for (int consulta = 0; consulta < 2; consulta++) {
+            mockMvc.perform(get("/api/v1/maquinas/{id}", maquina).with(authentication(auth)))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void vinculoHistoricoNoOtorgaAccesoFueraDeLaEmpresa() throws Exception {
+        var auth = authComo(RolUsuario.TECNICO);
+        var id = ((UsuarioPrincipal) auth.getPrincipal()).id();
+        var maquina = maquinaEjemplo.getId();
+        when(ordenes.existsByEmpresaIdAndMaquinaIdAndAsignadoAId(empresaId, maquina, id)).thenReturn(true);
+        when(consultarMaquinaUseCase.buscarPorId(maquina, empresaId)).thenThrow(new MaquinaNoEncontradaException(maquina));
+
+        mockMvc.perform(get("/api/v1/maquinas/{id}", maquina).with(authentication(auth)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void soloOperarioConAsignacionActualPuedeCrearReporte() throws Exception {
+        var auth = authComo(RolUsuario.OPERARIO);
+        var id = ((UsuarioPrincipal) auth.getPrincipal()).id();
+        var maquina = maquinaEjemplo.getId();
+        var payload = """
+                {"maquinaId":"%s","titulo":"Vibración","descripcion":"Aumentó durante el turno"}
+                """.formatted(maquina);
+
+        for (var quien : List.of(auth, authComo(RolUsuario.TECNICO), authComo(RolUsuario.ADMINISTRADOR))) {
+            mockMvc.perform(post("/api/v1/ordenes/reportes").with(authentication(quien))
+                            .contentType(MediaType.APPLICATION_JSON).content(payload))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(gestionarOrdenes);
+
+        when(programaciones.findByEmpresaIdAndOperadorId(empresaId, id)).thenReturn(Optional.of(horario(id)));
+        var orden = OrdenTrabajo.crear(empresaId, maquina, null, id, TipoOrdenTrabajo.REPORTE_FALLA,
+                "Vibración", "Aumentó durante el turno", PrioridadOrdenTrabajo.ALTA, null, null);
+        when(gestionarOrdenes.reportarFalla(new GestionarOrdenesTrabajoUseCase.ReportarFallaCommand(
+                empresaId, id, maquina, "Vibración", "Aumentó durante el turno", null))).thenReturn(orden);
+
+        mockMvc.perform(post("/api/v1/ordenes/reportes").with(authentication(auth))
+                        .contentType(MediaType.APPLICATION_JSON).content(payload))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.creadoPorId").value(id.toString()));
+    }
+
+    @Test
+    void jwtDeOperarioInactivoNoPermiteConsulta() throws Exception {
+        var usuario = Usuario.crearUsuarioEmpresa(empresaId, "Operario de prueba", "operario@example.test", "hash-de-prueba", RolUsuario.OPERARIO);
+        usuario.desactivar();
+        when(jwtTokenProviderAdapter.extraerPrincipal("token-de-prueba"))
+                .thenReturn(new UsuarioPrincipal(usuario.getId(), empresaId, usuario.getEmail(), RolUsuario.OPERARIO));
+        when(usuarios.buscarPorId(usuario.getId())).thenReturn(Optional.of(usuario));
+
+        mockMvc.perform(get("/api/v1/maquinas/{id}", maquinaEjemplo.getId())
+                        .header("Authorization", "Bearer token-de-prueba"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(programaciones, ordenes, consultarMaquinaUseCase);
+    }
+
+    private ProgramacionOperadorEntity horario(UUID operador) {
+        return new ProgramacionOperadorEntity(UUID.randomUUID(), empresaId, operador, maquinaEjemplo.getId(),
+                "MAÑANA", "06:00", "14:00", "Lunes a viernes", null, null, java.time.LocalDateTime.now());
     }
 }

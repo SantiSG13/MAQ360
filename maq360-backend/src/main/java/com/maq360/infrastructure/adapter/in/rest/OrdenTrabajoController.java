@@ -8,6 +8,7 @@ import com.maq360.domain.port.in.GestionarOrdenesTrabajoUseCase.ReportarFallaCom
 import com.maq360.infrastructure.adapter.in.rest.dto.request.*;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.OrdenTrabajoResponse;
+import com.maq360.infrastructure.security.AccesoMaquinaria;
 import com.maq360.infrastructure.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,7 +24,12 @@ import java.util.UUID;
 @RequestMapping("/api/v1/ordenes")
 public class OrdenTrabajoController {
     private final GestionarOrdenesTrabajoUseCase useCase;
-    public OrdenTrabajoController(GestionarOrdenesTrabajoUseCase useCase) { this.useCase = useCase; }
+    private final AccesoMaquinaria accesoMaquinaria;
+
+    public OrdenTrabajoController(GestionarOrdenesTrabajoUseCase useCase, AccesoMaquinaria accesoMaquinaria) {
+        this.useCase = useCase;
+        this.accesoMaquinaria = accesoMaquinaria;
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'OPERARIO', 'TECNICO')")
@@ -43,9 +49,10 @@ public class OrdenTrabajoController {
     }
 
     @PostMapping("/reportes")
-    @PreAuthorize("hasAnyRole('OPERARIO', 'TECNICO')")
+    @PreAuthorize("hasRole('OPERARIO')")
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> reportar(@AuthenticationPrincipal UsuarioPrincipal p,
                                                                        @Valid @RequestBody ReportarFallaRequest r) {
+        accesoMaquinaria.verificarReporte(p, r.maquinaId());
         var orden = useCase.reportarFalla(new ReportarFallaCommand(p.empresaId(), p.id(), r.maquinaId(),
                 r.titulo(), r.descripcion(), r.prioridad()));
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Falla reportada al jefe", OrdenTrabajoResponse.fromDomain(orden)));

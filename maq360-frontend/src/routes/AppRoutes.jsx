@@ -69,13 +69,15 @@ function RutasAnimadas() {
         <Route element={<RutaAutenticada roles={['ADMINISTRADOR', 'TECNICO', 'OPERARIO']} />}>
           <Route element={<MainLayout />}>
           <Route path="/inicio" element={<DashboardEmpresa />} />
-          <Route path="/maquinas" element={<MaquinasPage />} />
           <Route element={<RutaAutenticada rol="ADMINISTRADOR" />}>
+            <Route path="/maquinas" element={<MaquinasPage />} />
             <Route path="/programacion" element={<ProgramacionPage />} />
           </Route>
           <Route path="/maquinas/:id" element={<MaquinaDetallePage />} />
           <Route path="/tareas" element={<VistaTareas />} />
-          <Route path="/reportes-fallas" element={<ReportesFallasPage />} />
+          <Route element={<RutaAutenticada roles={['ADMINISTRADOR', 'OPERARIO']} />}>
+            <Route path="/reportes-fallas" element={<ReportesFallasPage />} />
+          </Route>
           <Route element={<RutaAutenticada rol="ADMINISTRADOR" />}>
             <Route path="/mantenimientos" element={<OrdenesTrabajoPage soloMantenimiento />} />
             <Route path="/preventivos" element={<Navigate to="/mantenimientos" replace />} />
@@ -106,6 +108,7 @@ function DashboardEmpresa() {
 
 function VistaTareas() {
   const { usuario } = useAuth();
+  if (usuario?.rol === 'TECNICO') return <Navigate to="/mis-mantenimientos" replace />;
   return usuario?.rol === 'ADMINISTRADOR' ? <OperadoresPage /> : <OrdenesTrabajoPage />;
 }
 

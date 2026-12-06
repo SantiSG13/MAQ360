@@ -10,10 +10,12 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Cpu, ShieldCheck } from 'lucide-react';
 import StatusBadge from '../components/StatusBadge';
+import { useAuth } from '../context/AuthContext';
 import { maquinaService } from '../services/maquinaService';
 import './PasaporteDigitalPage.css';
 
 function PasaporteDigitalPage() {
+  const { usuario } = useAuth();
   const { qrId } = useParams();
   const [pasaporte, setPasaporte] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -128,7 +130,7 @@ function PasaporteDigitalPage() {
             <ShieldCheck size={15} style={{ color: 'var(--color-accent)' }} />
             Ficha verificada por MAQ360
           </span>
-          <Link to="/maquinas">Ir al panel administrativo</Link>
+          <Link to={usuario?.rol === 'ADMINISTRADOR' ? '/maquinas' : '/'}>{usuario ? 'Ir a mi panel' : 'Ir al inicio'}</Link>
         </footer>
       </article>
     </main>

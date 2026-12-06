@@ -73,9 +73,9 @@ function MaquinaDetallePage() {
         <div className="state-card state-card--error">
           <p>{error || 'Máquina no encontrada.'}</p>
           <div className="state-card__actions">
-            <Link to="/maquinas" className="btn btn--secondary">
+            <Link to={esJefe ? "/maquinas" : usuario?.rol === "TECNICO" ? "/mis-mantenimientos" : "/inicio"} className="btn btn--secondary">
               <ArrowLeft size={16} />
-              <span>Volver al listado</span>
+              <span>Volver</span>
             </Link>
           </div>
         </div>
@@ -97,7 +97,7 @@ function MaquinaDetallePage() {
         </div>
 
         <div className="table-actions">
-          <Link to="/maquinas" className="btn btn--secondary">
+          <Link to={esJefe ? "/maquinas" : usuario?.rol === "TECNICO" ? "/mis-mantenimientos" : "/inicio"} className="btn btn--secondary">
             <ArrowLeft size={16} />
             <span>Volver</span>
           </Link>

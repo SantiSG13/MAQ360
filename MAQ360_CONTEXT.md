@@ -77,11 +77,11 @@ Fuentes: [App.jsx](maq360-frontend/src/App.jsx), [cliente HTTP](maq360-frontend/
 | `/pasaporte/:qrId` | `PasaporteDigitalPage`, consulta pública del activo identificado por QR. |
 | `/inicio` | `WelcomePage` para el jefe y `EmployeeDashboardPage` para personal. |
 | `/super-admin` | `SuperAdminPage`, panel global reservado a `SUPER_ADMIN`. |
-| `/maquinas`, `/maquinas/:id` | Inventario y ficha de máquina para roles de planta. |
+| `/maquinas`, `/maquinas/:id` | Inventario del jefe y ficha privada con acceso por relación con la máquina. |
 | `/maquinas/nueva`, `/maquinas/:id/editar` | `MaquinaFormPage`, reservado al jefe. |
 | `/tareas` | `OperadoresPage` para el jefe. La ruta conserva `OrdenesTrabajoPage` como vista para otros roles de planta. |
 | `/programacion`, `/equipo` | Horarios de operarios y gestión de equipo, reservados al jefe. |
-| `/reportes-fallas` | Bandeja y seguimiento para el jefe. Registro y consulta para operarios y técnicos. |
+| `/reportes-fallas` | Bandeja y seguimiento para el jefe. Registro y consulta de reportes propios para el operario. |
 | `/mantenimientos`, `/mis-mantenimientos` | Gestión de misiones para el jefe y consulta/ejecución para el técnico. Comparten `OrdenesTrabajoPage` filtrada por mantenimiento. |
 | `/preventivos` | Alias para el jefe que redirige a `/mantenimientos`. El destino gestiona misiones. |
 
@@ -98,10 +98,10 @@ Las rutas de esta tabla son relativas a `/api/v1`. Los controladores usan DTO de
 | Familia | Métodos y recursos | Regla principal |
 |---|---|---|
 | `/auth` | `POST /login`, `POST /registro-empresa`, `POST /registro-empleado`, `GET /me` | Las tres primeras operaciones son públicas. `me` requiere autenticación. |
-| `/maquinas` | `GET` y `POST` en la colección, `GET`, `PUT`, `DELETE /{id}`, `PATCH /{id}/estado`, `GET /qr/{qrId}` | Lectura por roles de planta, escritura por el jefe y consulta QR pública. |
+| `/maquinas` | `GET` y `POST` en la colección, `GET`, `PUT`, `DELETE /{id}`, `PATCH /{id}/estado`, `GET /qr/{qrId}` | Inventario y escritura del jefe. Ficha privada contextual para empleados y consulta QR pública. |
 | `/usuarios` | `GET`, `POST`, `PATCH /{id}/estado` | El jefe administra su equipo. |
 | `/programacion-operadores` | `GET`, `PUT /{operadorId}`, `GET /mi-horario` | Lista y escritura para el jefe. Consulta personal por identidad autenticada. |
-| `/ordenes` | `GET`, `POST`, `POST /reportes`, `PATCH /{id}/asignacion`, `/estado`, `/revision`, `/cancelar` | El jefe crea, asigna, revisa y cancela. Operarios y técnicos reportan fallas y pueden actualizar las órdenes que les correspondan, según las reglas del servicio. |
+| `/ordenes` | `GET`, `POST`, `POST /reportes`, `PATCH /{id}/asignacion`, `/estado`, `/revision`, `/cancelar` | El jefe crea, asigna, revisa y cancela. Solo los operarios reportan fallas sobre su máquina asignada. Cada empleado puede actualizar las órdenes asignadas según las reglas del servicio. |
 | `/preventivos` | `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/estado`, `DELETE /{id}`, `POST /{id}/orden`, `GET /mis-mantenimientos` | API de planes recurrentes conservada. La consulta personal está autenticada y usa la identidad del usuario. |
 | `/admin` | `GET /estadisticas`, `/auditoria`, `/empresas`, `/usuarios`, `PATCH /empresas/{id}/estado`, `PATCH /usuarios/{id}/estado` | Operación global de `SUPER_ADMIN`. |
 
@@ -144,12 +144,16 @@ Fuentes: [entidades y repositorios JPA](maq360-backend/src/main/java/com/maq360/
 |---|---|
 | `SUPER_ADMIN` | Consulta global de empresas, usuarios, estadísticas y auditoría. Gestiona estados a través de `/admin`. Tiene una ruta de interfaz independiente. |
 | `ADMINISTRADOR` | Jefe de una empresa. Gestiona máquinas, equipo, programación y órdenes de su planta. Asigna y revisa el trabajo técnico. |
-| `TECNICO` | Consulta maquinaria, reporta fallas y atiende trabajos asignados. Accede a «Mis mantenimientos». |
-| `OPERARIO` | Consulta maquinaria y horario propio, reporta fallas y puede actualizar órdenes de operación asignadas conforme al dominio. |
+| `TECNICO` | Consulta fichas de sus órdenes y atiende trabajos asignados desde «Mis mantenimientos». |
+| `OPERARIO` | Consulta su horario, su máquina y las fichas vinculadas a sus órdenes. Reporta fallas sobre su asignación actual y actualiza órdenes de operación asignadas conforme al dominio. |
 
 El registro de empresa crea al administrador. El registro de empleado solicita acceso a una empresa y queda pendiente de activación por el jefe. No se observaron flujos de recuperación de contraseña, MFA, refresh token ni revocación individual de sesiones. El código sí comprueba el estado de cuenta y empresa en cada solicitud autenticada.
 
 Fuentes: [AuthContext.jsx](maq360-frontend/src/context/AuthContext.jsx), [SecurityConfig.java](maq360-backend/src/main/java/com/maq360/infrastructure/config/SecurityConfig.java), [filtro y adaptadores de seguridad](maq360-backend/src/main/java/com/maq360/infrastructure/security).
+
+### Acceso a maquinaria y reportes
+
+El inventario privado pertenece al jefe de planta. Técnicos y operarios consultan la ficha por ID cuando la máquina de su empresa figura en una orden asignada o creada por su cuenta. El operario también puede consultar la máquina de su programación actual y solo puede crear reportes sobre esa asignación. Los reportes previos siguen en la consulta de órdenes autorizadas. El pasaporte público conserva su ruta y DTO.
 
 ## 8. Sistema de diseño
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CalendarClock, Check, ClipboardList, RefreshCw, ShieldAlert, Wrench } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { maquinaService } from '../services/maquinaService';
@@ -40,7 +41,6 @@ export default function OrdenesTrabajoPage({ soloMantenimiento = false }) {
   const [equipo, setEquipo] = useState([]);
   const [maquinas, setMaquinas] = useState([]);
   const [form, setForm] = useState(newTask);
-  const [reporte, setReporte] = useState({ maquinaId: '', titulo: '', descripcion: '', prioridad: 'ALTA' });
   const [notas, setNotas] = useState({});
   const [materiales, setMateriales] = useState({});
   const [asignaciones, setAsignaciones] = useState({});
@@ -53,8 +53,9 @@ export default function OrdenesTrabajoPage({ soloMantenimiento = false }) {
   const cargar = useCallback(async () => {
     setError('');
     try {
-      const results = await Promise.all([ordenTrabajoService.listar(), maquinaService.listar(), esJefe ? usuarioService.listarEquipo() : Promise.resolve([])]);
-      setOrdenes(results[0]); setMaquinas(results[1]); setEquipo(results[2]);
+      const [lista, inventario, personas] = await Promise.all([ordenTrabajoService.listar(), esJefe ? maquinaService.listar() : Promise.resolve([]), esJefe ? usuarioService.listarEquipo() : Promise.resolve([])]);
+      setOrdenes(lista); setEquipo(personas);
+      setMaquinas(esJefe ? inventario : await maquinaService.consultarRelacionadas(lista.map((orden) => orden.maquinaId)));
     } catch (e) { setError(e.message || 'No se pudieron cargar las tareas.'); }
     finally { setCargando(false); }
   }, [esJefe]);
@@ -69,7 +70,7 @@ export default function OrdenesTrabajoPage({ soloMantenimiento = false }) {
   }), [empleadosActivos, form.tipo]);
   const maquinasPorId = useMemo(() => Object.fromEntries(maquinas.map((maquina) => [maquina.id, maquina])), [maquinas]);
   const ordenesFiltradas = ordenes.filter((orden) =>
-    (!soloMantenimiento || orden.tipo === 'MANTENIMIENTO') && (filtro === 'TODOS' || orden.estado === filtro));
+    (!soloMantenimiento || orden.tipo === 'MANTENIMIENTO' || (!esJefe && orden.asignadoAId === usuario?.id)) && (filtro === 'TODOS' || orden.estado === filtro));
 
   const ejecutar = async (accion, exito) => {
     setGuardando(true); setError(''); setAviso('');
@@ -84,11 +85,6 @@ export default function OrdenesTrabajoPage({ soloMantenimiento = false }) {
       maquinaId: form.maquinaId || null,
       fechaLimite: soloMantenimiento ? null : form.fechaLimite || null };
     if (await ejecutar(() => ordenTrabajoService.crear(datos), soloMantenimiento ? 'Mantenimiento asignado al técnico con plazo de cinco días hábiles.' : 'La orden quedó asignada.')) setForm(newTask);
-  };
-
-  const reportarFalla = async (event) => {
-    event.preventDefault();
-    if (await ejecutar(() => ordenTrabajoService.reportar({ ...reporte, maquinaId: reporte.maquinaId || null }), 'El jefe ya puede revisar el reporte y asignarlo a un técnico.')) setReporte({ maquinaId: '', titulo: '', descripcion: '', prioridad: 'ALTA' });
   };
 
   const cambiarEstado = (orden, estado) => ejecutar(
@@ -123,16 +119,6 @@ export default function OrdenesTrabajoPage({ soloMantenimiento = false }) {
       {!empleadosPermitidos.length && <p className="work-hint">No hay empleados activos disponibles para este tipo. Revisa el módulo Equipo.</p>}
     </form>}
 
-    {esOperario && <form id="reportar" className="work-report" onSubmit={reportarFalla}>
-      <div className="work-create__heading"><span className="work-report__icon"><ShieldAlert size={18} /></span><div><h2>Reportar falla o condición insegura</h2><p>El reporte queda visible para tu jefe; no modifica el estado de la máquina.</p></div></div>
-      <div className="work-form-grid">
-        <label>Máquina afectada<select required value={reporte.maquinaId} onChange={(e) => setReporte({ ...reporte, maquinaId: e.target.value })}><option value="">Selecciona una máquina</option>{maquinas.map((maquina) => <option key={maquina.id} value={maquina.id}>{maquina.codigoInterno} · {maquina.nombre}</option>)}</select></label>
-        <label>Prioridad<select value={reporte.prioridad} onChange={(e) => setReporte({ ...reporte, prioridad: e.target.value })}><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="URGENTE">Urgente</option></select></label>
-        <label className="work-form-grid__wide">¿Qué observaste?<input required maxLength="150" value={reporte.titulo} onChange={(e) => setReporte({ ...reporte, titulo: e.target.value })} placeholder="Ej. Ruido inusual al arrancar" /></label>
-        <label className="work-form-grid__wide">Detalles<textarea required maxLength="4000" rows="3" value={reporte.descripcion} onChange={(e) => setReporte({ ...reporte, descripcion: e.target.value })} placeholder="Describe cuándo ocurre, señales observadas y medidas tomadas para mantener la seguridad." /></label>
-        <button className="work-submit work-submit--report" type="submit" disabled={guardando}><ShieldAlert size={15} /> Enviar reporte</button>
-      </div>
-    </form>}
 
     <div className="work-list-heading"><div><span className="work-eyebrow">SEGUIMIENTO</span><h2>{soloMantenimiento ? (esJefe ? 'Mantenimientos programados' : 'Tus revisiones asignadas') : esJefe ? 'Actividad de la empresa' : 'Trabajo asignado'}</h2></div><select aria-label="Filtrar por estado" value={filtro} onChange={(e) => setFiltro(e.target.value)}><option value="TODOS">Todos los estados</option>{Object.entries(estadoLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
     {cargando ? <div className="work-empty">Cargando {soloMantenimiento ? 'mantenimientos' : 'órdenes'}…</div> : !ordenesFiltradas.length ? <div className="work-empty"><ClipboardList size={24} /><b>{soloMantenimiento ? 'No hay mantenimientos en esta vista' : 'No hay órdenes en esta vista'}</b><span>{esJefe ? 'Los mantenimientos programados y sus informes aparecerán aquí.' : 'Cuando el jefe te asigne una revisión, la encontrarás aquí.'}</span></div> : <div className="work-list">{ordenesFiltradas.map((orden) => {
@@ -145,7 +131,7 @@ export default function OrdenesTrabajoPage({ soloMantenimiento = false }) {
         <div className="work-card__stripe" />
         <div className="work-card__top"><span className={`work-chip work-chip--${orden.tipo.toLowerCase()}`}>{orden.tipo === 'REPORTE_FALLA' ? <ShieldAlert size={13} /> : <Wrench size={13} />}{tipoLabel[orden.tipo]}</span><span className={`work-status work-status--${orden.estado.toLowerCase()}`}>{estadoLabel[orden.estado]}</span></div>
         <h3>{orden.titulo}</h3><p className="work-card__description">{orden.descripcion}</p>
-        <div className="work-card__meta"><span><b>Prioridad</b><i className={`work-priority work-priority--${orden.prioridad.toLowerCase()}`} />{prioridadLabel[orden.prioridad]}</span><span><b>Máquina</b>{maquina ? `${maquina.codigoInterno} · ${maquina.nombre}` : 'General'}</span>{soloMantenimiento && <span><b>Fecha de inicio</b><span className="work-date"><CalendarClock size={13} />{orden.fechaInicio || '—'}</span></span>}<span><b>Fecha límite</b><span className="work-date"><CalendarClock size={13} />{orden.fechaLimite || 'Sin fecha'}</span></span>{esJefe && <span><b>Responsable</b>{asignado?.nombreCompleto || 'Sin asignar'}</span>}</div>
+        <div className="work-card__meta"><span><b>Prioridad</b><i className={`work-priority work-priority--${orden.prioridad.toLowerCase()}`} />{prioridadLabel[orden.prioridad]}</span><span><b>Máquina</b>{orden.maquinaId ? <Link to={`/maquinas/${orden.maquinaId}`}>{maquina ? `${maquina.codigoInterno} · ${maquina.nombre}` : 'Ver ficha de la máquina'}</Link> : 'General'}</span>{soloMantenimiento && <span><b>Fecha de inicio</b><span className="work-date"><CalendarClock size={13} />{orden.fechaInicio || '—'}</span></span>}<span><b>Fecha límite</b><span className="work-date"><CalendarClock size={13} />{orden.fechaLimite || 'Sin fecha'}</span></span>{esJefe && <span><b>Responsable</b>{asignado?.nombreCompleto || 'Sin asignar'}</span>}</div>
         {orden.informe && <p className="work-card__report"><b>Último informe:</b> {orden.informe}</p>}
         {noIniciaAun && <p className="work-card__report">Esta revisión se puede iniciar desde {orden.fechaInicio}.</p>}
         {orden.materialesUsados && <p className="work-card__report"><b>Materiales registrados:</b> {orden.materialesUsados}</p>}

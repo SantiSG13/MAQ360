@@ -13,6 +13,7 @@ import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.MaquinaPasaporteResponse;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.MaquinaResponse;
 import com.maq360.infrastructure.adapter.in.rest.mapper.MaquinaRestMapper;
+import com.maq360.infrastructure.security.AccesoMaquinaria;
 import com.maq360.infrastructure.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,7 @@ public class MaquinaController {
     private final CambiarEstadoMaquinaUseCase cambiarEstadoMaquinaUseCase;
     private final EliminarMaquinaUseCase eliminarMaquinaUseCase;
     private final MaquinaRestMapper mapper;
+    private final AccesoMaquinaria accesoMaquinaria;
 
     public MaquinaController(
             RegistrarMaquinaUseCase registrarMaquinaUseCase,
@@ -46,7 +48,8 @@ public class MaquinaController {
             ActualizarMaquinaUseCase actualizarMaquinaUseCase,
             CambiarEstadoMaquinaUseCase cambiarEstadoMaquinaUseCase,
             EliminarMaquinaUseCase eliminarMaquinaUseCase,
-            MaquinaRestMapper mapper
+            MaquinaRestMapper mapper,
+            AccesoMaquinaria accesoMaquinaria
     ) {
         this.registrarMaquinaUseCase = registrarMaquinaUseCase;
         this.consultarMaquinaUseCase = consultarMaquinaUseCase;
@@ -54,6 +57,7 @@ public class MaquinaController {
         this.cambiarEstadoMaquinaUseCase = cambiarEstadoMaquinaUseCase;
         this.eliminarMaquinaUseCase = eliminarMaquinaUseCase;
         this.mapper = mapper;
+        this.accesoMaquinaria = accesoMaquinaria;
     }
 
     /**
@@ -78,7 +82,7 @@ public class MaquinaController {
      * Lista todas las máquinas de la empresa del usuario autenticado.
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'OPERARIO', 'TECNICO')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<ApiResponse<List<MaquinaResponse>>> listarPorEmpresa(
             @AuthenticationPrincipal UsuarioPrincipal principal
     ) {
@@ -113,6 +117,7 @@ public class MaquinaController {
             @AuthenticationPrincipal UsuarioPrincipal principal,
             @PathVariable("id") UUID id
     ) {
+        accesoMaquinaria.verificarConsulta(principal, id);
         Maquina maquina = consultarMaquinaUseCase.buscarPorId(id, principal.empresaId());
         return ResponseEntity.ok(ApiResponse.ok("Máquina encontrada", mapper.toResponse(maquina)));
     }

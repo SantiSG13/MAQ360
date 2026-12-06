@@ -83,7 +83,7 @@ function MainLayout() {
               <span>Inicio</span>
             </NavLink>
 
-            <NavLink
+            {usuario?.rol !== 'TECNICO' && <NavLink
               to={usuario?.rol === 'ADMINISTRADOR' ? '/tareas' : '/reportes-fallas'}
               onClick={cerrarMenu}
               className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
@@ -91,7 +91,7 @@ function MainLayout() {
             >
               {usuario?.rol === 'ADMINISTRADOR' ? <ClipboardList size={18} /> : <AlertTriangle size={18} />}
               <span>{usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Reporte de fallas'}</span>
-            </NavLink>
+            </NavLink>}
 
             {usuario?.rol === 'ADMINISTRADOR' && <NavLink
               to="/programacion"
@@ -107,7 +107,7 @@ function MainLayout() {
               <AlertTriangle size={18} /><span>Reportes recibidos</span>
             </NavLink>}
 
-            <NavLink
+            {usuario?.rol === 'ADMINISTRADOR' && <NavLink
               to="/maquinas"
               onClick={cerrarMenu}
               className={({ isActive }) =>
@@ -117,7 +117,7 @@ function MainLayout() {
             >
               <Cog size={18} />
               <span>Maquinaria</span>
-            </NavLink>
+            </NavLink>}
 
             {usuario?.rol === 'TECNICO' && <NavLink
               to="/mis-mantenimientos"
