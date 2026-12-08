@@ -31,8 +31,10 @@ public class DisponibilidadTurno implements ValidarReactivacionOperarioPort {
     public void validarReserva(UUID empresaId, UUID operarioId, UUID maquinaId, String dias,
                                LocalTime inicio, LocalTime fin, String mensajeConflicto) {
         if (maquinaId == null) return;
-        if (maquinas.findByIdForUpdate(maquinaId, empresaId).isEmpty()) {
-            throw new IllegalArgumentException("La máquina no pertenece a esta empresa o ya no existe.");
+        var maquina = maquinas.findByIdForUpdate(maquinaId, empresaId)
+                .orElseThrow(() -> new IllegalArgumentException("La máquina no pertenece a esta empresa o ya no existe."));
+        if (maquina.getEstadoOperativo() != com.maq360.domain.model.EstadoOperativo.OPERATIVA) {
+            throw new ConflictoProgramacionException("La máquina no está operativa para nuevas asignaciones.");
         }
         boolean ocupada = programaciones.buscarReservasDeActivos(empresaId, maquinaId).stream()
                 .filter(reserva -> !reserva.getOperadorId().equals(operarioId))

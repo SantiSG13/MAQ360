@@ -10,6 +10,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SpringDataOrdenTrabajoRepository extends JpaRepository<OrdenTrabajoEntity, UUID> {
+    @Query("""
+            select count(o) > 0 from OrdenTrabajoEntity o
+            where o.empresaId = :empresa and o.maquinaId = :maquina
+              and o.estado not in :cerrados
+              and (o.tipo = :mantenimiento or (o.tipo = :falla and o.asignadoAId is not null))
+            """)
+    boolean tieneIntervencionActiva(@Param("empresa") UUID empresa, @Param("maquina") UUID maquina,
+            @Param("cerrados") java.util.Collection<com.maq360.domain.model.EstadoOrdenTrabajo> cerrados,
+            @Param("mantenimiento") com.maq360.domain.model.TipoOrdenTrabajo mantenimiento,
+            @Param("falla") com.maq360.domain.model.TipoOrdenTrabajo falla);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from OrdenTrabajoEntity o where o.id = :id and o.empresaId = :empresaId")
     Optional<OrdenTrabajoEntity> buscarParaActualizar(@Param("id") UUID id, @Param("empresaId") UUID empresaId);

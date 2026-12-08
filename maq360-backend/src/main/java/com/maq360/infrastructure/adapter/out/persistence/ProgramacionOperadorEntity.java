@@ -45,6 +45,7 @@ public class ProgramacionOperadorEntity {
     public UUID getId() { return id; }
     public UUID getEmpresaId() { return empresaId; }
     public UUID getOperadorId() { return operadorId; }
+    public void liberarMaquina() { this.maquinaId = null; }
     public UUID getMaquinaId() { return maquinaId; }
     public String getTurno() { return turno; }
     public String getHoraInicio() { return horaInicio; }

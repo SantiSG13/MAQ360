@@ -18,5 +18,20 @@ public interface SpringDataProgramacionOperadorRepository extends JpaRepository<
             """)
     List<ProgramacionOperadorEntity> buscarReservasDeActivos(
             @Param("empresaId") UUID empresaId, @Param("maquinaId") UUID maquinaId);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from ProgramacionOperadorEntity p where p.empresaId = :empresa and p.maquinaId = :maquina order by p.id")
+    List<ProgramacionOperadorEntity> bloquearAsignaciones(@Param("empresa") UUID empresa, @Param("maquina") UUID maquina);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query(value = """
+            insert into reporte_liberaciones
+              (reporte_id, programacion_id, empresa_id, operador_id, maquina_id, turno, hora_inicio, hora_fin, dias_semana, liberado_at)
+            select :reporte, id, empresa_id, operador_id, maquina_id, turno, hora_inicio, hora_fin, dias_semana, :ahora
+            from programacion_operadores
+            where empresa_id = :empresa and maquina_id = :maquina
+            """, nativeQuery = true)
+    void registrarLiberaciones(@Param("reporte") UUID reporte, @Param("empresa") UUID empresa,
+                              @Param("maquina") UUID maquina, @Param("ahora") java.time.LocalDateTime ahora);
+
     boolean existsByEmpresaIdAndMaquinaId(UUID empresaId, UUID maquinaId);
 }

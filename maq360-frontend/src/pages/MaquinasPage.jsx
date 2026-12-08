@@ -119,7 +119,8 @@ function MaquinasPage() {
         >
           <option value="TODOS">Todos los estados</option>
           <option value="OPERATIVA">Operativa</option>
-          <option value="EN_MANTENIMIENTO">En mantenimiento</option>
+          <option value="EN_ESPERA_MANTENIMIENTO">En espera de mantenimiento</option>
+            <option value="EN_MANTENIMIENTO">En mantenimiento</option>
           <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
         </select>
       </div>
@@ -191,6 +192,7 @@ function MaquinasPage() {
                       onChange={(e) => manejarCambioEstado(maquina.id, e.target.value)}
                       aria-label={`Cambiar estado de ${maquina.nombre}`}
                     >
+                      <option value="EN_ESPERA_MANTENIMIENTO" disabled>En espera de mantenimiento</option>
                       <option value="OPERATIVA">Operativa</option>
                       <option value="EN_MANTENIMIENTO">En mantenimiento</option>
                       <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>

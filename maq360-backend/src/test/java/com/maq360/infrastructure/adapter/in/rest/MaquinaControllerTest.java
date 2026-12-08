@@ -8,10 +8,6 @@ import com.maq360.domain.model.EstadoOperativo;
 import com.maq360.domain.model.Maquina;
 import com.maq360.domain.model.RolUsuario;
 import com.maq360.domain.model.Usuario;
-import com.maq360.domain.model.OrdenTrabajo;
-import com.maq360.domain.model.TipoOrdenTrabajo;
-import com.maq360.domain.model.PrioridadOrdenTrabajo;
-import com.maq360.domain.port.in.GestionarOrdenesTrabajoUseCase;
 import com.maq360.infrastructure.adapter.out.persistence.ProgramacionOperadorEntity;
 import com.maq360.infrastructure.adapter.out.persistence.SpringDataOrdenTrabajoRepository;
 import com.maq360.infrastructure.adapter.out.persistence.SpringDataProgramacionOperadorRepository;
@@ -58,7 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Pruebas de capa web para MaquinaController con Spring Security y control de roles.
  */
-@WebMvcTest({MaquinaController.class, OrdenTrabajoController.class})
+@WebMvcTest({MaquinaController.class, ReporteOperarioController.class})
 @Import({MaquinaRestMapper.class, SecurityConfig.class, AccesoMaquinaria.class})
 @MockitoBean(types = {EmpresaRepositoryPort.class, EliminarMaquinaUseCase.class})
 class MaquinaControllerTest {
@@ -84,9 +80,10 @@ class MaquinaControllerTest {
     @MockitoBean
     private CambiarEstadoMaquinaUseCase cambiarEstadoMaquinaUseCase;
 
+    @MockitoBean private com.maq360.infrastructure.adapter.out.persistence.SpringDataReporteOperarioRepository reportes;
     @MockitoBean private SpringDataOrdenTrabajoRepository ordenes;
     @MockitoBean private SpringDataProgramacionOperadorRepository programaciones;
-    @MockitoBean private GestionarOrdenesTrabajoUseCase gestionarOrdenes;
+    @MockitoBean private com.maq360.application.service.GestionReportesService gestionarReportes;
     @MockitoBean private UsuarioRepositoryPort usuarios;
 
     private UUID empresaId;
@@ -342,30 +339,16 @@ class MaquinaControllerTest {
     }
 
     @Test
-    void soloOperarioConAsignacionActualPuedeCrearReporte() throws Exception {
-        var auth = authComo(RolUsuario.OPERARIO);
-        var id = ((UsuarioPrincipal) auth.getPrincipal()).id();
-        var maquina = maquinaEjemplo.getId();
+    void tecnicoYJefeNoPuedenCrearNovedades() throws Exception {
         var payload = """
-                {"maquinaId":"%s","titulo":"Vibración","descripcion":"Aumentó durante el turno"}
-                """.formatted(maquina);
-
-        for (var quien : List.of(auth, authComo(RolUsuario.TECNICO), authComo(RolUsuario.ADMINISTRADOR))) {
-            mockMvc.perform(post("/api/v1/ordenes/reportes").with(authentication(quien))
+                {"tipo":"INFORMATIVO","asunto":"Novedad","descripcion":"Novedad de planta","urgencia":"MEDIA"}
+                """;
+        for (var rol : List.of(RolUsuario.TECNICO, RolUsuario.ADMINISTRADOR)) {
+            mockMvc.perform(post("/api/v1/reportes-operarios").with(authentication(authComo(rol)))
                             .contentType(MediaType.APPLICATION_JSON).content(payload))
                     .andExpect(status().isForbidden());
         }
-        verifyNoInteractions(gestionarOrdenes);
-
-        when(programaciones.findByEmpresaIdAndOperadorId(empresaId, id)).thenReturn(Optional.of(horario(id)));
-        var orden = OrdenTrabajo.crear(empresaId, maquina, null, id, TipoOrdenTrabajo.REPORTE_FALLA,
-                "Vibración", "Aumentó durante el turno", PrioridadOrdenTrabajo.ALTA, null, null);
-        when(gestionarOrdenes.reportarFalla(new GestionarOrdenesTrabajoUseCase.ReportarFallaCommand(
-                empresaId, id, maquina, "Vibración", "Aumentó durante el turno", null))).thenReturn(orden);
-
-        mockMvc.perform(post("/api/v1/ordenes/reportes").with(authentication(auth))
-                        .contentType(MediaType.APPLICATION_JSON).content(payload))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.creadoPorId").value(id.toString()));
+        verifyNoInteractions(gestionarReportes);
     }
 
     @Test

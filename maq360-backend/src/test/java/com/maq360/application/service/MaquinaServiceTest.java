@@ -36,12 +36,15 @@ class MaquinaServiceTest {
     @Mock
     private MaquinaRepositoryPort maquinaRepository;
 
+    @Mock
+    private com.maq360.domain.port.out.OrdenTrabajoRepositoryPort ordenes;
+
     private MaquinaService maquinaService;
     private UUID empresaId;
 
     @BeforeEach
     void setUp() {
-        maquinaService = new MaquinaService(maquinaRepository);
+        maquinaService = new MaquinaService(maquinaRepository, ordenes);
         empresaId = UUID.randomUUID();
     }
 
@@ -126,7 +129,7 @@ class MaquinaServiceTest {
                 null, 2022, "Nave A", null, null, EstadoOperativo.OPERATIVA, Criticidad.MEDIA
         );
 
-        when(maquinaRepository.buscarPorId(maquina.getId())).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.buscarParaActualizar(maquina.getId(), empresaId)).thenReturn(Optional.of(maquina));
         when(maquinaRepository.guardar(any(Maquina.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Maquina actualizada = maquinaService.cambiarEstado(
@@ -144,7 +147,7 @@ class MaquinaServiceTest {
                 "SN-100", 2022, "Nave A", null, null, EstadoOperativo.OPERATIVA, Criticidad.MEDIA
         );
 
-        when(maquinaRepository.buscarPorId(maquina.getId())).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.buscarParaActualizar(maquina.getId(), empresaId)).thenReturn(Optional.of(maquina));
         when(maquinaRepository.guardar(any(Maquina.class))).thenAnswer(inv -> inv.getArgument(0));
 
         var command = new ActualizarMaquinaCommand(
@@ -160,5 +163,81 @@ class MaquinaServiceTest {
         assertEquals(Criticidad.ALTA, resultado.getCriticidad());
         verify(maquinaRepository, never()).existePorEmpresaIdYCodigoInterno(any(), any());
         verify(maquinaRepository, never()).existePorEmpresaIdYNumeroSerie(any(), any());
+    }
+    @Test
+    void edicionGeneralConservaElEstadoLeidoBajoBloqueo() {
+        for (var estado : java.util.List.of(EstadoOperativo.EN_ESPERA_MANTENIMIENTO,
+                EstadoOperativo.EN_MANTENIMIENTO, EstadoOperativo.FUERA_DE_SERVICIO)) {
+            var maquina = Maquina.crear(empresaId, "TOR-001", "Torno", "Haas", "ST-10",
+                    null, 2022, "Nave A", null, null, estado, Criticidad.MEDIA);
+            when(maquinaRepository.buscarParaActualizar(maquina.getId(), empresaId)).thenReturn(Optional.of(maquina));
+            when(maquinaRepository.guardar(maquina)).thenAnswer(inv -> inv.getArgument(0));
+            var command = new ActualizarMaquinaCommand(maquina.getId(), empresaId, "TOR-001", "Nombre actualizado",
+                    "Haas", "ST-10", null, 2022, "Nave B", null, "Descripción", Criticidad.ALTA);
+
+            assertEquals(estado, maquinaService.actualizar(command).getEstadoOperativo());
+            var secuencia = inOrder(maquinaRepository);
+            secuencia.verify(maquinaRepository).buscarParaActualizar(maquina.getId(), empresaId);
+            secuencia.verify(maquinaRepository).guardar(maquina);
+        }
+        verify(maquinaRepository, never()).buscarPorId(any());
+        verifyNoInteractions(ordenes);
+    }
+
+    @Test
+    void noReactivaMaquinaConIntervencionPendiente() {
+        var maquina = Maquina.crear(empresaId, "TOR-001", "Torno", "Haas", "ST-10",
+                null, 2022, "Nave A", null, null, EstadoOperativo.EN_ESPERA_MANTENIMIENTO, Criticidad.MEDIA);
+        when(maquinaRepository.buscarParaActualizar(maquina.getId(), empresaId)).thenReturn(Optional.of(maquina));
+        when(ordenes.tieneIntervencionActiva(empresaId, maquina.getId())).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                maquinaService.cambiarEstado(maquina.getId(), empresaId, EstadoOperativo.OPERATIVA));
+        assertEquals(EstadoOperativo.EN_ESPERA_MANTENIMIENTO, maquina.getEstadoOperativo());
+        verify(maquinaRepository, never()).guardar(any());
+        var secuencia = inOrder(maquinaRepository, ordenes);
+        secuencia.verify(maquinaRepository).buscarParaActualizar(maquina.getId(), empresaId);
+        secuencia.verify(ordenes).tieneIntervencionActiva(empresaId, maquina.getId());
+    }
+
+    @Test
+    void permiteReactivarTrasCerrarIntervenciones() {
+        var maquina = Maquina.crear(empresaId, "TOR-001", "Torno", "Haas", "ST-10",
+                null, 2022, "Nave A", null, null, EstadoOperativo.EN_MANTENIMIENTO, Criticidad.MEDIA);
+        when(maquinaRepository.buscarParaActualizar(maquina.getId(), empresaId)).thenReturn(Optional.of(maquina));
+        when(maquinaRepository.guardar(maquina)).thenAnswer(inv -> inv.getArgument(0));
+
+        assertEquals(EstadoOperativo.OPERATIVA,
+                maquinaService.cambiarEstado(maquina.getId(), empresaId, EstadoOperativo.OPERATIVA).getEstadoOperativo());
+        verify(ordenes).tieneIntervencionActiva(empresaId, maquina.getId());
+    }
+
+    @Test
+    void noEditaNiCambiaEstadoDeMaquinaDeOtraEmpresa() {
+        var id = UUID.randomUUID();
+        var comando = new ActualizarMaquinaCommand(id, empresaId, "TOR-001", "Nombre",
+                "Haas", "ST-10", null, 2022, "Nave B", null, null, Criticidad.MEDIA);
+        assertThrows(MaquinaNoEncontradaException.class, () -> maquinaService.actualizar(comando));
+        assertThrows(MaquinaNoEncontradaException.class,
+                () -> maquinaService.cambiarEstado(id, empresaId, EstadoOperativo.OPERATIVA));
+        verify(maquinaRepository, never()).guardar(any());
+        verifyNoInteractions(ordenes);
+    }
+
+    @Test
+    void dtoAntiguoNoIntroduceUnEstadoOperativoEnLaEdicion() throws Exception {
+        var json = """
+                {"codigoInterno":"TOR-001","nombre":"Nombre","marca":"Haas","modelo":"ST-10",
+                 "anioFabricacion":2022,"ubicacion":"Nave B","estadoOperativo":"OPERATIVA","criticidad":"MEDIA"}
+                """;
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper()
+                .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        var dto = mapper.readValue(json,
+                com.maq360.infrastructure.adapter.in.rest.dto.request.ActualizarMaquinaRequest.class);
+        var comando = new com.maq360.infrastructure.adapter.in.rest.mapper.MaquinaRestMapper()
+                .toActualizarCommand(UUID.randomUUID(), empresaId, dto);
+        assertEquals("Nombre", comando.nombre());
+        assertTrue(java.util.Arrays.stream(comando.getClass().getRecordComponents())
+                .noneMatch(campo -> campo.getName().equals("estadoOperativo")));
     }
 }

@@ -21,15 +21,18 @@ public class MaquinaJpaAdapter implements MaquinaRepositoryPort {
     private final SpringDataOrdenTrabajoRepository ordenes;
     private final SpringDataMantenimientoPreventivoRepository preventivos;
     private final SpringDataProgramacionOperadorRepository programaciones;
+    private final SpringDataReporteOperarioRepository reportes;
 
     public MaquinaJpaAdapter(SpringDataMaquinaRepository repository,
                              SpringDataOrdenTrabajoRepository ordenes,
                              SpringDataMantenimientoPreventivoRepository preventivos,
-                             SpringDataProgramacionOperadorRepository programaciones) {
+                             SpringDataProgramacionOperadorRepository programaciones,
+                             SpringDataReporteOperarioRepository reportes) {
         this.repository = repository;
         this.ordenes = ordenes;
         this.preventivos = preventivos;
         this.programaciones = programaciones;
+        this.reportes = reportes;
     }
 
     @Override
@@ -49,7 +52,14 @@ public class MaquinaJpaAdapter implements MaquinaRepositoryPort {
             throw new IllegalArgumentException("No se puede eliminar: primero elimina o reasigna los planes preventivos asociados.");
         if (programaciones.existsByEmpresaIdAndMaquinaId(empresaId, id))
             throw new IllegalArgumentException("No se puede eliminar: primero quita la máquina de los horarios de operadores.");
+        if (reportes.existsByEmpresaIdAndMaquinaId(empresaId, id))
+            throw new IllegalArgumentException("No se puede eliminar: la máquina tiene reportes asociados.");
         repository.delete(maquina);
+    }
+
+    @Override
+    public Optional<Maquina> buscarParaActualizar(UUID id, UUID empresaId) {
+        return repository.findByIdForUpdate(id, empresaId).map(this::toDomain);
     }
 
     @Override

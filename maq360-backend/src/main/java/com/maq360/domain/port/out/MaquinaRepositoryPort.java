@@ -22,6 +22,8 @@ public interface MaquinaRepositoryPort {
 
     void eliminar(UUID id);
 
+    Optional<Maquina> buscarParaActualizar(UUID id, UUID empresaId);
+
     /**
      * Busca una máquina por su identificador interno único.
      */

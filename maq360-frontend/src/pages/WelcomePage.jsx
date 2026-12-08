@@ -5,14 +5,15 @@ import { Activity, AlertTriangle, ArrowRight, ArrowUpRight, CalendarClock, Check
 import { useAuth } from '../context/AuthContext';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useMaquinas } from '../hooks/useMaquinas';
+import { reporteOperarioService } from '../services/reporteOperarioService';
 import { ordenTrabajoService } from '../services/ordenTrabajoService';
 import { usuarioService } from '../services/usuarioService';
 import { programacionOperadorService } from '../services/programacionOperadorService';
 import BrandLogo from '../components/BrandLogo';
 import './WelcomePage.css';
 
-const estadoLabel = { OPERATIVA: 'Operativa', EN_MANTENIMIENTO: 'En mantenimiento', FUERA_DE_SERVICIO: 'Fuera de servicio' };
-const estadoRank = { FUERA_DE_SERVICIO: 0, EN_MANTENIMIENTO: 1, OPERATIVA: 2 };
+const estadoLabel = { EN_ESPERA_MANTENIMIENTO: 'En espera de mantenimiento', OPERATIVA: 'Operativa', EN_MANTENIMIENTO: 'En mantenimiento', FUERA_DE_SERVICIO: 'Fuera de servicio' };
+const estadoRank = { FUERA_DE_SERVICIO: 0, EN_MANTENIMIENTO: 1, EN_ESPERA_MANTENIMIENTO: 2, OPERATIVA: 3 };
 const estadoOrden = { PENDIENTE: 'Pendiente', EN_PROGRESO: 'En progreso', BLOQUEADA: 'Bloqueada', EN_REVISION: 'Informe por revisar', COMPLETADA: 'Completada', CANCELADA: 'Cancelada' };
 const activa = (estado) => !['COMPLETADA', 'CANCELADA'].includes(estado);
 const entrada = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: .38, ease: [0.22, 1, 0.36, 1] } } };
@@ -29,12 +30,12 @@ function WelcomePage() {
   const [equipo, setEquipo] = useState([]);
   const [operadoresProgramados, setOperadoresProgramados] = useState(0);
   const [ordenesMantenimiento, setOrdenesMantenimiento] = useState([]);
-  const [reportesPendientes, setReportesPendientes] = useState(0);
+  const [reportesPendientes, setReportesPendientes] = useState(null);
   const [cargandoResumen, setCargandoResumen] = useState(true);
 
   useEffect(() => {
     let activo = true;
-    Promise.allSettled([usuarioService.listarEquipo(), programacionOperadorService.listar(), ordenTrabajoService.listar()]).then(([equipoResult, programacionResult, ordenesResult]) => {
+    Promise.allSettled([usuarioService.listarEquipo(), programacionOperadorService.listar(), ordenTrabajoService.listar(), reporteOperarioService.listar()]).then(([equipoResult, programacionResult, ordenesResult, reportesResult]) => {
       if (!activo) return;
       if (equipoResult.status === 'fulfilled') setEquipo(equipoResult.value);
       if (programacionResult.status === 'fulfilled' && equipoResult.status === 'fulfilled') {
@@ -43,7 +44,10 @@ function WelcomePage() {
       }
       if (ordenesResult.status === 'fulfilled') {
         setOrdenesMantenimiento(ordenesResult.value.filter((orden) => orden.tipo === 'MANTENIMIENTO'));
-        setReportesPendientes(ordenesResult.value.filter((orden) => orden.tipo === 'REPORTE_FALLA' && activa(orden.estado)).length);
+        if (reportesResult.status === 'fulfilled') {
+          const anteriores = ordenesResult.value.filter((orden) => orden.tipo === 'REPORTE_FALLA' && activa(orden.estado)).length;
+          setReportesPendientes(anteriores + reportesResult.value.filter((reporte) => reporte.estado === 'PENDIENTE').length);
+        }
       }
     }).finally(() => { if (activo) setCargandoResumen(false); });
     return () => { activo = false; };
@@ -52,6 +56,7 @@ function WelcomePage() {
   const total = maquinas.length;
   const operativas = maquinas.filter((maquina) => maquina.estadoOperativo === 'OPERATIVA').length;
   const mantenimiento = maquinas.filter((maquina) => maquina.estadoOperativo === 'EN_MANTENIMIENTO').length;
+  const enEspera = maquinas.filter((maquina) => maquina.estadoOperativo === 'EN_ESPERA_MANTENIMIENTO').length;
   const detenidas = maquinas.filter((maquina) => maquina.estadoOperativo === 'FUERA_DE_SERVICIO').length;
   const disponibilidad = total ? Math.round((operativas / total) * 100) : 0;
   const nombre = usuario?.nombreCompleto?.trim().split(/\s+/)[0] || 'equipo';
@@ -90,7 +95,7 @@ function WelcomePage() {
       <motion.article className="ops-kpi" variants={entrada}><span className="ops-kpi__icon"><Cog size={17}/></span><div><small>MÁQUINAS REGISTRADAS</small><strong>{loading ? '—' : total.toString().padStart(2, '0')}</strong><span>Activos en inventario</span></div><Link to="/maquinas" aria-label="Ver maquinaria"><ArrowUpRight size={16}/></Link></motion.article>
       <motion.article className="ops-kpi ops-kpi--green" variants={entrada}><span className="ops-kpi__icon"><CheckCircle2 size={17}/></span><div><small>OPERATIVAS</small><strong>{loading ? '—' : operativas.toString().padStart(2, '0')}</strong><span>Disponibles para producción</span></div><span className="ops-kpi__trend">{loading || !total ? '—' : `${Math.round(operativas / total * 100)}%`}</span></motion.article>
       <motion.article className="ops-kpi ops-kpi--amber" variants={entrada}><span className="ops-kpi__icon"><Wrench size={17}/></span><div><small>MANTENIMIENTOS ABIERTOS</small><strong>{cargandoResumen ? '—' : mantenimientosAbiertos.length.toString().padStart(2, '0')}</strong><span>Misiones por completar</span></div><Link to="/mantenimientos" aria-label="Ver mantenimientos"><ArrowUpRight size={16}/></Link></motion.article>
-      <motion.article className="ops-kpi ops-kpi--red" variants={entrada}><span className="ops-kpi__icon"><CircleAlert size={17}/></span><div><small>ALERTAS ACTIVAS</small><strong>{loading || cargandoResumen ? '—' : alertasActivas.toString().padStart(2, '0')}</strong><span>Fallas y activos detenidos</span></div><Link to="/reportes-fallas" aria-label="Ver alertas"><ArrowUpRight size={16}/></Link></motion.article>
+      <motion.article className="ops-kpi ops-kpi--red" variants={entrada}><span className="ops-kpi__icon"><CircleAlert size={17}/></span><div><small>ALERTAS ACTIVAS</small><strong>{loading || cargandoResumen || reportesPendientes === null ? '—' : alertasActivas.toString().padStart(2, '0')}</strong><span>Fallas y activos detenidos</span></div><Link to="/reportes-fallas" aria-label="Ver alertas"><ArrowUpRight size={16}/></Link></motion.article>
     </motion.section>
 
     <div className="ops-analytics-grid">
@@ -103,7 +108,7 @@ function WelcomePage() {
       <motion.aside className="ops-panel ops-availability" initial="hidden" animate="show" variants={entrada}>
         <header className="ops-panel__header"><div><span className="ops-panel__eyebrow">DISPONIBILIDAD DE PLANTA</span><h2>Estado de la flota</h2></div><span className="ops-availability__badge"><Activity size={13}/> ACTUAL</span></header>
         <div className="ops-availability__main"><div className="ops-ring" style={{ '--ring-progress': `${loading ? 0 : disponibilidad}%` }}><div><strong>{loading ? '—' : `${disponibilidad}%`}</strong><small>operativa</small></div></div><div className="ops-availability__summary"><b>{loading ? '—' : `${operativas} de ${total}`}</b><span>máquinas disponibles</span><small>{total ? 'Disponibilidad según estado operativo registrado.' : 'Agrega máquinas para calcular la disponibilidad.'}</small></div></div>
-        <div className="ops-state-list"><div><span><i className="is-operational"/>Operativas</span><b>{loading ? '—' : operativas}</b></div><div><span><i className="is-maintenance"/>En mantenimiento</span><b>{loading ? '—' : mantenimiento}</b></div><div><span><i className="is-stopped"/>Fuera de servicio</span><b>{loading ? '—' : detenidas}</b></div></div>
+        <div className="ops-state-list"><div><span><i className="is-operational"/>Operativas</span><b>{loading ? '—' : operativas}</b></div><div><span><i className="is-waiting"/>En espera</span><b>{loading ? '—' : enEspera}</b></div><div><span><i className="is-maintenance"/>En mantenimiento</span><b>{loading ? '—' : mantenimiento}</b></div><div><span><i className="is-stopped"/>Fuera de servicio</span><b>{loading ? '—' : detenidas}</b></div></div>
       </motion.aside>
     </div>
 
@@ -119,7 +124,7 @@ function WelcomePage() {
       </motion.section>
     </div>
 
-    <nav className="ops-shortcuts" aria-label="Accesos rápidos"><Link to="/tareas"><ClipboardList size={16}/><span>Operadores</span><ArrowRight size={14}/></Link><Link to="/programacion"><CalendarClock size={16}/><span>Horarios de operadores <b>{cargandoResumen ? '—' : `${operadoresProgramados} asignados`}</b></span><ArrowRight size={14}/></Link><Link to="/equipo"><UsersRound size={16}/><span>Equipo <b>{cargandoResumen && !equipo.length ? 'Cargando' : `${solicitudesPendientes} pendientes`}</b></span><ArrowRight size={14}/></Link><Link to="/reportes-fallas"><AlertTriangle size={16}/><span>Reportes recibidos <b>{cargandoResumen ? '—' : `${reportesPendientes} por atender`}</b></span><ArrowRight size={14}/></Link></nav>
+    <nav className="ops-shortcuts" aria-label="Accesos rápidos"><Link to="/tareas"><ClipboardList size={16}/><span>Operadores</span><ArrowRight size={14}/></Link><Link to="/programacion"><CalendarClock size={16}/><span>Horarios de operadores <b>{cargandoResumen ? '—' : `${operadoresProgramados} asignados`}</b></span><ArrowRight size={14}/></Link><Link to="/equipo"><UsersRound size={16}/><span>Equipo <b>{cargandoResumen && !equipo.length ? 'Cargando' : `${solicitudesPendientes} pendientes`}</b></span><ArrowRight size={14}/></Link><Link to="/reportes-fallas"><AlertTriangle size={16}/><span>Reportes recibidos <b>{cargandoResumen || reportesPendientes === null ? '—' : `${reportesPendientes} por atender`}</b></span><ArrowRight size={14}/></Link></nav>
     <footer className="ops-footer"><span><BrandLogo variant="wordmark" className="ops-footer__brand" /><b>CONTROL INDUSTRIAL</b></span><span>PLANTA · {empresaActual?.nombre || 'EMPRESA'}</span></footer>
   </section>;
 }

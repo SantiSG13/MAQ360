@@ -4,11 +4,9 @@ import com.maq360.domain.model.EstadoOrdenTrabajo;
 import com.maq360.domain.model.OrdenTrabajo;
 import com.maq360.domain.port.in.GestionarOrdenesTrabajoUseCase;
 import com.maq360.domain.port.in.GestionarOrdenesTrabajoUseCase.CrearOrdenCommand;
-import com.maq360.domain.port.in.GestionarOrdenesTrabajoUseCase.ReportarFallaCommand;
 import com.maq360.infrastructure.adapter.in.rest.dto.request.*;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.ApiResponse;
 import com.maq360.infrastructure.adapter.in.rest.dto.response.OrdenTrabajoResponse;
-import com.maq360.infrastructure.security.AccesoMaquinaria;
 import com.maq360.infrastructure.security.UsuarioPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,11 +22,9 @@ import java.util.UUID;
 @RequestMapping("/api/v1/ordenes")
 public class OrdenTrabajoController {
     private final GestionarOrdenesTrabajoUseCase useCase;
-    private final AccesoMaquinaria accesoMaquinaria;
 
-    public OrdenTrabajoController(GestionarOrdenesTrabajoUseCase useCase, AccesoMaquinaria accesoMaquinaria) {
+    public OrdenTrabajoController(GestionarOrdenesTrabajoUseCase useCase) {
         this.useCase = useCase;
-        this.accesoMaquinaria = accesoMaquinaria;
     }
 
     @GetMapping
@@ -46,16 +42,6 @@ public class OrdenTrabajoController {
         var orden = useCase.crear(new CrearOrdenCommand(p.empresaId(), p.id(), r.maquinaId(), r.empleadoId(),
                 r.tipo(), r.titulo(), r.descripcion(), r.prioridad(), r.fechaInicio(), r.fechaLimite()));
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Orden asignada", OrdenTrabajoResponse.fromDomain(orden)));
-    }
-
-    @PostMapping("/reportes")
-    @PreAuthorize("hasRole('OPERARIO')")
-    public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> reportar(@AuthenticationPrincipal UsuarioPrincipal p,
-                                                                       @Valid @RequestBody ReportarFallaRequest r) {
-        accesoMaquinaria.verificarReporte(p, r.maquinaId());
-        var orden = useCase.reportarFalla(new ReportarFallaCommand(p.empresaId(), p.id(), r.maquinaId(),
-                r.titulo(), r.descripcion(), r.prioridad()));
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Falla reportada al jefe", OrdenTrabajoResponse.fromDomain(orden)));
     }
 
     @PatchMapping("/{id}/asignacion")

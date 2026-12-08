@@ -9,6 +9,7 @@ import './StatusBadge.css';
 
 const ESTILOS_POR_VALOR = {
   OPERATIVA: { label: 'Operativa', className: 'badge--operativa' },
+  EN_ESPERA_MANTENIMIENTO: { label: 'En espera de mantenimiento', className: 'badge--espera' },
   EN_MANTENIMIENTO: { label: 'En mantenimiento', className: 'badge--mantenimiento' },
   FUERA_DE_SERVICIO: { label: 'Fuera de servicio', className: 'badge--fuera-servicio' },
   BAJA: { label: 'Baja', className: 'badge--criticidad-baja' },

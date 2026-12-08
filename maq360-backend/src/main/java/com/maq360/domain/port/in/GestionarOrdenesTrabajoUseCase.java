@@ -8,7 +8,6 @@ import java.util.UUID;
 public interface GestionarOrdenesTrabajoUseCase {
     List<OrdenTrabajo> listar(UUID empresaId, UUID usuarioId, RolUsuario rol);
     OrdenTrabajo crear(CrearOrdenCommand command);
-    OrdenTrabajo reportarFalla(ReportarFallaCommand command);
     OrdenTrabajo asignar(UUID empresaId, UUID ordenId, UUID empleadoId);
     OrdenTrabajo cambiarEstado(UUID empresaId, UUID ordenId, UUID actorId, EstadoOrdenTrabajo estado, String informe, String materialesUsados);
     OrdenTrabajo cancelar(UUID empresaId, UUID ordenId);
@@ -17,6 +16,4 @@ public interface GestionarOrdenesTrabajoUseCase {
     record CrearOrdenCommand(UUID empresaId, UUID creadorId, UUID maquinaId, UUID empleadoId,
                              TipoOrdenTrabajo tipo, String titulo, String descripcion,
                              PrioridadOrdenTrabajo prioridad, LocalDate fechaInicio, LocalDate fechaLimite) {}
-    record ReportarFallaCommand(UUID empresaId, UUID creadorId, UUID maquinaId,
-                                String titulo, String descripcion, PrioridadOrdenTrabajo prioridad) {}
 }

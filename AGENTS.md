@@ -26,8 +26,10 @@ Estas instrucciones aplican a todo el repositorio. Consulta [README.md](README.m
 
 ## Reglas de negocio que deben preservarse
 
+- Cada empresa tiene un único ADMINISTRADOR, su jefe de planta. Conserva las restricciones de creación y gestión. Los escenarios concurrentes representan solicitudes del mismo jefe, sus sesiones o interacciones entre roles autorizados.
+
 - Las misiones de mantenimiento se asignan a técnicos activos de la empresa y requieren máquina y fecha de inicio. El vencimiento cuenta cinco días de lunes a viernes a partir del día siguiente. Los festivos que caen de lunes a viernes se cuentan como cualquier otro día laborable. El inicio anticipado se rechaza según la fecha de Bogotá.
-- Solo los operarios crean reportes de fallas sobre su máquina asignada. El jefe asigna técnicos y revisa informes. El inventario es exclusivo del jefe. La ficha privada requiere una máquina de la misma empresa vinculada a la programación actual del operario o a una orden propia. Solo la persona asignada actualiza su orden y las transiciones se validan en el dominio.
+- Solo los operarios crean reportes. Los problemas de maquinaria requieren asignación vigente y las novedades informativas admiten omitir la máquina. La conversión a mantenimiento debe bloquear el reporte y liberar solo la máquina, conservando y registrando el horario. El jefe asigna técnicos y revisa informes. El inventario es exclusivo del jefe. La ficha privada requiere una máquina de la misma empresa vinculada a la programación actual del operario o a una orden propia. Solo la persona asignada actualiza su orden y las transiciones se validan en el dominio.
 - La programación de operarios y la agenda de mantenimiento son flujos distintos. Conserva la validación de solapamiento por máquina y días, los cruces de medianoche y la protección transaccional contra guardados concurrentes.
 - Conserva la trazabilidad de órdenes e informes. El borrado de máquinas con órdenes, preventivos u horarios vinculados se rechaza. La API de preventivos recurrentes sigue existiendo aunque la interfaz principal use misiones.
 

@@ -9,10 +9,6 @@ export const ordenTrabajoService = {
     const response = await apiRequest('/ordenes', { method: 'POST', body: datos });
     return response.data;
   },
-  async reportar(datos) {
-    const response = await apiRequest('/ordenes/reportes', { method: 'POST', body: datos });
-    return response.data;
-  },
   async asignar(id, empleadoId) {
     const response = await apiRequest(`/ordenes/${id}/asignacion`, { method: 'PATCH', body: { empleadoId } });
     return response.data;

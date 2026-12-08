@@ -45,7 +45,9 @@ class ProgramacionIntegridadTest {
         var conservado = turno(operario, "Lunes", "22:00", "06:00");
         var otro = turno(UUID.randomUUID(), "Martes", "05:00", "07:00");
         when(turnos.findByEmpresaIdAndOperadorId(empresa, operario)).thenReturn(Optional.of(conservado));
-        when(maquinas.findByIdForUpdate(maquina, empresa)).thenReturn(Optional.of(mock(MaquinaEntity.class)));
+        var operativa = mock(MaquinaEntity.class);
+        when(operativa.getEstadoOperativo()).thenReturn(com.maq360.domain.model.EstadoOperativo.OPERATIVA);
+        when(maquinas.findByIdForUpdate(maquina, empresa)).thenReturn(Optional.of(operativa));
         when(turnos.buscarReservasDeActivos(empresa, maquina)).thenReturn(List.of(), List.of(otro));
 
         assertDoesNotThrow(() -> disponibilidad.validar(empresa, operario));
@@ -53,6 +55,18 @@ class ProgramacionIntegridadTest {
         verify(turnos, never()).save(any());
     }
 
+    @Test
+    void maquinaEnEsperaNoAdmiteReservaYPermiteConservarTurnoSinMaquina() {
+        var espera = mock(MaquinaEntity.class);
+        when(espera.getEstadoOperativo()).thenReturn(com.maq360.domain.model.EstadoOperativo.EN_ESPERA_MANTENIMIENTO);
+        when(maquinas.findByIdForUpdate(maquina, empresa)).thenReturn(Optional.of(espera));
+        var inicio = java.time.LocalTime.of(22, 0);
+        var fin = java.time.LocalTime.of(6, 0);
+        assertThrows(ConflictoProgramacionException.class, () ->
+                disponibilidad.validarReserva(empresa, operario, maquina, "Lunes", inicio, fin, "Ocupada"));
+        assertDoesNotThrow(() -> disponibilidad.validarReserva(empresa, operario, null, "Lunes", inicio, fin, "Ocupada"));
+        verifyNoInteractions(turnos);
+    }
     private ProgramacionOperadorEntity turno(UUID usuario, String dia, String inicio, String fin) {
         return new ProgramacionOperadorEntity(UUID.randomUUID(), empresa, usuario, maquina,
                 "PERSONALIZADO", inicio, fin, dia, "", "", LocalDateTime.now());

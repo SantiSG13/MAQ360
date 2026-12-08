@@ -9,6 +9,7 @@ package com.maq360.domain.model;
  */
 public enum EstadoOperativo {
     OPERATIVA,
+    EN_ESPERA_MANTENIMIENTO,
     EN_MANTENIMIENTO,
     FUERA_DE_SERVICIO
 }

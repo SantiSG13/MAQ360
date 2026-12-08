@@ -42,8 +42,17 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
         if (c.tipo() == TipoOrdenTrabajo.REPORTE_FALLA) {
             throw new AccesoDenegadoException("Los reportes de fallas se crean desde el perfil de operario.");
         }
-        validarMaquina(c.maquinaId(), c.empresaId(), c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO);
+        boolean mantenimiento = c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO;
+        if (mantenimiento && c.maquinaId() == null) throw new IllegalArgumentException("Selecciona la máquina afectada.");
+        if (!mantenimiento) validarMaquina(c.maquinaId(), c.empresaId());
         validarEmpleado(c.empleadoId(), c.empresaId(), c.tipo());
+        if (mantenimiento) {
+            maquinas.buscarParaActualizar(c.maquinaId(), c.empresaId())
+                    .orElseThrow(() -> new MaquinaNoEncontradaException(c.maquinaId()));
+            if (ordenes.tieneIntervencionActiva(c.empresaId(), c.maquinaId())) {
+                throw new IllegalArgumentException("La máquina ya tiene una intervención pendiente o en curso.");
+            }
+        }
         var prioridad = c.prioridad() == null ? PrioridadOrdenTrabajo.MEDIA : c.prioridad();
         LocalDate fechaLimite = c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO
                 ? fechaEnCincoDiasHabiles(c.fechaInicio())
@@ -63,13 +72,6 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
             }
         }
         return fecha;
-    }
-
-    @Override public OrdenTrabajo reportarFalla(ReportarFallaCommand c) {
-        validarMaquina(c.maquinaId(), c.empresaId(), true);
-        var prioridad = c.prioridad() == null ? PrioridadOrdenTrabajo.ALTA : c.prioridad();
-        return ordenes.guardar(OrdenTrabajo.crear(c.empresaId(), c.maquinaId(), null, c.creadorId(),
-                TipoOrdenTrabajo.REPORTE_FALLA, c.titulo(), c.descripcion(), prioridad, null, null));
     }
 
     @Override public OrdenTrabajo asignar(UUID empresaId, UUID ordenId, UUID empleadoId) {
@@ -133,11 +135,8 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
                 .orElseThrow(() -> new OrdenTrabajoNoEncontradaException(id));
     }
 
-    private void validarMaquina(UUID maquinaId, UUID empresaId, boolean obligatoria) {
-        if (maquinaId == null) {
-            if (obligatoria) throw new IllegalArgumentException("Selecciona la máquina afectada.");
-            return;
-        }
+    private void validarMaquina(UUID maquinaId, UUID empresaId) {
+        if (maquinaId == null) return;
         maquinas.buscarPorId(maquinaId).filter(m -> m.getEmpresaId().equals(empresaId))
                 .orElseThrow(() -> new MaquinaNoEncontradaException(maquinaId));
     }

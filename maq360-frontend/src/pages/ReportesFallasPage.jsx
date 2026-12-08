@@ -1,96 +1,239 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, Check, ClipboardCheck, Factory, RefreshCw, ShieldAlert, Wrench } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, useReducedMotion } from 'motion/react';
+import * as motion from 'motion/react-m';
+import { Link } from 'react-router-dom';
+import { AlertCircle, ArrowUpRight, CheckCheck, ChevronDown, ClipboardList, Clock3, Factory, History, Info, ListFilter, MessageSquare, Plus, RefreshCw, Search, Send, Wrench } from 'lucide-react';
+import { ReportLoading, ReportReference } from '../components/ReportElements';
 import { useAuth } from '../context/AuthContext';
 import { maquinaService } from '../services/maquinaService';
-import { ordenTrabajoService } from '../services/ordenTrabajoService';
 import { programacionOperadorService } from '../services/programacionOperadorService';
+import { reporteOperarioService } from '../services/reporteOperarioService';
 import { usuarioService } from '../services/usuarioService';
+import ReportesHistoricos from './ReportesHistoricos';
 import './ReportesFallasPage.css';
 
-const labels = { PENDIENTE: 'Pendiente', EN_PROGRESO: 'En atención', BLOQUEADA: 'Bloqueado', EN_REVISION: 'Pendiente de revisión', COMPLETADA: 'Resuelto', CANCELADA: 'Cancelado' };
+const estados = { PENDIENTE: 'Pendiente de revisión', INFORMATIVO: 'Resuelto como informativo', CONVERTIDO: 'Convertido en mantenimiento' };
+const tipos = { MAQUINARIA: 'Problema de maquinaria', INFORMATIVO: 'Novedad informativa' };
 const prioridades = { BAJA: 'Baja', MEDIA: 'Media', ALTA: 'Alta', URGENTE: 'Urgente' };
-const reporteInicial = { titulo: '', descripcion: '', prioridad: 'ALTA' };
+const nuevo = { tipo: 'MAQUINARIA', maquinaId: '', asunto: '', descripcion: '', urgencia: 'MEDIA' };
+
+function Opciones({ valores }) {
+  return Object.entries(valores).map(([id, etiqueta]) => <option key={id} value={id}>{etiqueta}</option>);
+}
+const indexar = (items) => Object.fromEntries(items.map((item) => [item.id, item]));
+const nombreMaquina = (m) => m ? `${m.codigoInterno} · ${m.nombre}` : '';
+const fechaReporte = (valor) => new Date(valor).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const indicadores = [
+  { id: '', label: 'Recibidos', icon: ClipboardList },
+  { id: 'PENDIENTE', label: 'Por revisar', icon: Clock3 },
+  { id: 'INFORMATIVO', label: 'Resueltos como informativos', icon: CheckCheck },
+  { id: 'CONVERTIDO', label: 'Convertidos en mantenimiento', icon: Wrench },
+];
 
 export default function ReportesFallasPage() {
   const { usuario } = useAuth();
-  const esJefe = usuario?.rol === 'ADMINISTRADOR';
-  const [reportes, setReportes] = useState([]);
-  const [maquinas, setMaquinas] = useState([]);
-  const [maquinaAsignada, setMaquinaAsignada] = useState(null);
-  const [equipo, setEquipo] = useState([]);
-  const [reporte, setReporte] = useState(reporteInicial);
-  const [asignaciones, setAsignaciones] = useState({});
-  const [notas, setNotas] = useState({});
+  const jefe = usuario?.rol === 'ADMINISTRADOR';
+  const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
+  const [errorCarga, setErrorCarga] = useState('');
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const [form, setForm] = useState(nuevo);
+  const [accion, setAccion] = useState(null);
+  const [estado, setEstado] = useState('');
+  const [tipo, setTipo] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  const [historico, setHistorico] = useState(false);
+  const enviando = useRef(false);
+  const formulario = useRef(null);
+  const reducirMovimiento = useReducedMotion();
 
   const cargar = useCallback(async () => {
-    setError('');
-    setMaquinaAsignada(null);
+    setCargando(true);
+    setErrorCarga('');
     try {
-      const [ordenes, inventario, personas] = await Promise.all([
-        ordenTrabajoService.listar(), esJefe ? maquinaService.listar() : Promise.resolve([]), esJefe ? usuarioService.listarEquipo() : Promise.resolve([]),
+      const [reportes, horarios, equipo, inventario] = await Promise.all([
+        reporteOperarioService.listar(),
+        jefe ? programacionOperadorService.listar() : programacionOperadorService.obtenerMiHorario(),
+        jefe ? usuarioService.listarEquipo() : [],
+        jefe ? maquinaService.listar() : [],
       ]);
-      const historial = ordenes.filter((orden) => orden.tipo === 'REPORTE_FALLA');
-      setReportes(historial); setEquipo(personas);
-      if (esJefe) {
-        setMaquinas(inventario);
-      } else {
-        const horario = await programacionOperadorService.obtenerMiHorario();
-        const relacionadas = await maquinaService.consultarRelacionadas([horario?.maquinaId, ...historial.map((orden) => orden.maquinaId)]);
-        setMaquinas(relacionadas);
-        setMaquinaAsignada(relacionadas.find((maquina) => maquina.id === horario?.maquinaId) || null);
-      }
-    } catch (e) { setError(e.message || 'No se pudieron cargar los reportes.'); }
-    finally { setCargando(false); }
-  }, [esJefe]);
+      const maquinas = jefe ? inventario : await maquinaService.consultarRelacionadas(
+        [horarios?.maquinaId, ...reportes.map((r) => r.maquinaId)]
+      );
+      setDatos({ reportes, horarios, equipo, maquinas });
+    } catch (e) {
+      setErrorCarga(e.message || 'No se pudieron consultar los reportes.');
+    } finally {
+      setCargando(false);
+    }
+  }, [jefe]);
   useEffect(() => { cargar(); }, [cargar]);
 
-  const maquinasPorId = useMemo(() => Object.fromEntries(maquinas.map((m) => [m.id, m])), [maquinas]);
-  const tecnicos = equipo.filter((p) => p.activo && p.rol === 'TECNICO');
-  const pendientes = reportes.filter((r) => r.estado === 'PENDIENTE').length;
-  const sinAsignar = reportes.filter((r) => r.estado === 'PENDIENTE' && !r.asignadoAId).length;
+  const reportes = datos?.reportes ?? [];
+  const maquinas = indexar(datos?.maquinas ?? []);
+  const equipo = indexar(datos?.equipo ?? []);
+  const asignada = jefe ? null : maquinas[datos?.horarios?.maquinaId];
+  const afectados = jefe && accion?.form.maquinaId
+    ? datos.horarios.filter((h) => h.maquinaId === accion.form.maquinaId) : [];
+  const tecnicos = (datos?.equipo ?? []).filter((p) => p.activo && p.rol === 'TECNICO');
+  const termino = busqueda.trim().toLocaleLowerCase();
+  const visibles = reportes.filter((r) => (!estado || r.estado === estado) && (!tipo || r.tipo === tipo)
+    && (!termino || [r.asunto, equipo[r.autorId]?.nombreCompleto, nombreMaquina(maquinas[r.maquinaId])]
+      .some((valor) => valor?.toLocaleLowerCase().includes(termino))));
 
-  const ejecutar = async (accion, mensaje) => {
+  async function ejecutar(operacion, mensaje, cerrar) {
+    if (enviando.current) return;
+    enviando.current = true;
     setGuardando(true); setError(''); setAviso('');
-    try { await accion(); setAviso(mensaje); await cargar(); return true; }
-    catch (e) { setError(e.message || 'No se pudo completar la acción.'); return false; }
-    finally { setGuardando(false); }
-  };
-  const enviarReporte = async (event) => {
-    event.preventDefault();
-    if (await ejecutar(() => ordenTrabajoService.reportar({ ...reporte, maquinaId: maquinaAsignada?.id }), 'Reporte enviado al jefe para su seguimiento.')) setReporte(reporteInicial);
-  };
-  const asignar = (orden) => {
-    const tecnicoId = asignaciones[orden.id];
-    if (!tecnicoId) { setError('Selecciona un técnico para asignar el reporte.'); return; }
-    ejecutar(() => ordenTrabajoService.asignar(orden.id, tecnicoId), 'Reporte asignado al técnico.');
-  };
-  const revisar = (orden, aprobado) => ejecutar(() => ordenTrabajoService.revisar(orden.id, aprobado, notas[orden.id] || null), aprobado ? 'Reporte resuelto y cerrado.' : 'Reporte devuelto al técnico para continuar la atención.');
+    try {
+      await operacion();
+      cerrar();
+      setAviso(mensaje);
+      await cargar();
+    } catch (e) {
+      setError(e.message || 'No se pudo completar la operación.');
+    } finally {
+      enviando.current = false;
+      setGuardando(false);
+    }
+  }
 
-  return <section className="failure-page">
-    <header className="failure-header"><div><span className="failure-eyebrow"><ShieldAlert size={14}/> SEGURIDAD Y CONFIABILIDAD DE PLANTA</span><h1>{esJefe ? 'Reportes de fallas' : 'Reporte de fallas'}</h1><p>{esJefe ? 'Recibe alertas del equipo, asígnalas a un técnico y da seguimiento hasta resolverlas.' : 'Informa condiciones inseguras o fallas para que el jefe pueda asignar su atención.'}</p></div><button type="button" onClick={cargar} className="failure-refresh"><RefreshCw size={15}/> Actualizar</button></header>
-    {error && <p className="failure-message failure-message--error" role="alert"><AlertTriangle size={16}/>{error}</p>}
-    {aviso && <p className="failure-message failure-message--success" role="status"><Check size={16}/>{aviso}</p>}
+  function abrir(reporte, modo) {
+    setError('');
+    setAccion({ reporte, modo, form: {
+      maquinaId: reporte.maquinaId || '', tecnicoId: '', fechaInicio: '', titulo: reporte.asunto,
+      descripcion: reporte.descripcion, prioridad: reporte.urgencia, observacion: '', confirmar: false,
+    } });
+  }
 
-    {esJefe ? <>
-      <div className="failure-stats"><article><span>REPORTES RECIBIDOS</span><b>{reportes.length}</b><small>En esta empresa</small></article><article className="failure-stats__pending"><span>PENDIENTES</span><b>{pendientes}</b><small>Esperan atención o revisión</small></article><article className="failure-stats__unassigned"><span>SIN TÉCNICO</span><b>{sinAsignar}</b><small>Requieren asignación</small></article></div>
-      {cargando ? <div className="failure-empty">Cargando reportes…</div> : !reportes.length ? <div className="failure-empty"><ShieldAlert size={24}/><b>Aún no hay reportes</b><span>Los reportes enviados por operarios y técnicos llegarán aquí.</span></div> : <div className="failure-list">{reportes.map((orden) => {
-        const maquina = maquinasPorId[orden.maquinaId]; const reportante = equipo.find((p) => p.id === orden.creadoPorId); const tecnico = equipo.find((p) => p.id === orden.asignadoAId);
-        return <article className={`failure-card failure-card--${orden.prioridad.toLowerCase()}`} key={orden.id}><div className="failure-card__top"><span className="failure-type"><ShieldAlert size={13}/> REPORTE DE FALLA</span><span className={`failure-status failure-status--${orden.estado.toLowerCase()}`}>{labels[orden.estado] || orden.estado}</span></div><h2>{orden.titulo}</h2><p className="failure-description">{orden.descripcion}</p><div className="failure-card__details"><span><small>REPORTADO POR</small><b>{reportante?.nombreCompleto || 'Empleado de la empresa'} · {reportante?.rol === 'TECNICO' ? 'Técnico' : 'Operario'}</b></span><span><small>MÁQUINA</small><b>{maquina ? `${maquina.codigoInterno} · ${maquina.nombre}` : 'Máquina no disponible'}</b></span><span><small>PRIORIDAD</small><b className={`failure-priority failure-priority--${orden.prioridad.toLowerCase()}`}>{prioridades[orden.prioridad] || orden.prioridad}</b></span><span><small>FECHA DEL REPORTE</small><b>{new Date(orden.createdAt).toLocaleString('es-CO')}</b></span></div>
-          {tecnico && <p className="failure-assignee"><Wrench size={14}/> Técnico asignado: <b>{tecnico.nombreCompleto}</b></p>}
-          {orden.informe && <p className="failure-report-note"><b>Informe técnico:</b> {orden.informe}</p>}
-          {orden.comentarioRevision && <p className="failure-report-note"><b>Observación:</b> {orden.comentarioRevision}</p>}
-          {orden.estado === 'PENDIENTE' && <div className="failure-assign"><select aria-label="Seleccionar técnico" value={asignaciones[orden.id] || orden.asignadoAId || ''} onChange={(e) => setAsignaciones({ ...asignaciones, [orden.id]: e.target.value })}><option value="">Selecciona un técnico</option>{tecnicos.map((p) => <option key={p.id} value={p.id}>{p.nombreCompleto}</option>)}</select><button type="button" onClick={() => asignar(orden)} disabled={guardando || !tecnicos.length}>{orden.asignadoAId ? 'Reasignar' : 'Asignar'} <ArrowRight size={14}/></button></div>}
-          {orden.estado === 'EN_REVISION' && <div className="failure-review"><label>Observación de cierre<textarea rows="2" value={notas[orden.id] || ''} onChange={(e) => setNotas({ ...notas, [orden.id]: e.target.value })} placeholder="Obligatoria si devuelves el reporte al técnico."/></label><div><button type="button" onClick={() => revisar(orden, true)} disabled={guardando}><Check size={14}/> Marcar resuelto</button><button type="button" className="failure-review__return" onClick={() => revisar(orden, false)} disabled={guardando || !notas[orden.id]?.trim()}>Solicitar seguimiento</button></div></div>}
-        </article>;
-      })}</div>}
-    </> : <>
-      <form className="failure-form" onSubmit={enviarReporte}><div className="failure-form__heading"><span><ShieldAlert size={18}/></span><div><h2>Enviar un reporte</h2><p>El jefe recibirá el aviso y podrá asignarlo a un técnico.</p></div></div><div className="failure-form__grid"><label>Máquina afectada<input readOnly value={maquinaAsignada ? `${maquinaAsignada.codigoInterno} · ${maquinaAsignada.nombre}` : 'Sin máquina asignada'} /></label><label>Prioridad<select value={reporte.prioridad} onChange={(e) => setReporte({ ...reporte, prioridad: e.target.value })}><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="URGENTE">Urgente</option></select></label><label className="failure-form__wide">¿Qué falla o riesgo observaste?<input required maxLength="150" value={reporte.titulo} onChange={(e) => setReporte({ ...reporte, titulo: e.target.value })} placeholder="Ej. Vibración inusual en el motor"/></label><label className="failure-form__wide">Detalles<textarea required rows="4" maxLength="4000" value={reporte.descripcion} onChange={(e) => setReporte({ ...reporte, descripcion: e.target.value })} placeholder="Describe cuándo ocurre, qué señales observaste y las medidas tomadas para trabajar de forma segura."/></label><button type="submit" disabled={guardando || cargando || !maquinaAsignada}><ShieldAlert size={15}/>{guardando ? 'Enviando…' : 'Enviar reporte'}</button></div></form>
-      <div className="failure-list-heading"><div><span className="failure-eyebrow">SEGUIMIENTO PERSONAL</span><h2>Mis reportes</h2></div><span>{reportes.length} report{reportes.length === 1 ? 'e' : 'es'}</span></div>
-      {cargando ? <div className="failure-empty">Cargando tus reportes…</div> : !reportes.length ? <div className="failure-empty"><ClipboardCheck size={23}/><b>Aún no has enviado reportes</b><span>Los reportes que envíes aparecerán aquí con su estado de atención.</span></div> : <div className="failure-list">{reportes.map((orden) => { const maquina = maquinasPorId[orden.maquinaId]; return <article className={`failure-card failure-card--${orden.prioridad.toLowerCase()}`} key={orden.id}><div className="failure-card__top"><span className="failure-type"><ShieldAlert size={13}/> {prioridades[orden.prioridad] || orden.prioridad}</span><span className={`failure-status failure-status--${orden.estado.toLowerCase()}`}>{labels[orden.estado] || orden.estado}</span></div><h2>{orden.titulo}</h2><p className="failure-description">{orden.descripcion}</p><div className="failure-card__details"><span><small>MÁQUINA</small><b>{maquina ? `${maquina.codigoInterno} · ${maquina.nombre}` : 'Máquina no disponible'}</b></span><span><small>ENVIADO</small><b>{new Date(orden.createdAt).toLocaleString('es-CO')}</b></span></div>{orden.informe && <p className="failure-report-note"><b>Informe técnico:</b> {orden.informe}</p>}{orden.comentarioRevision && <p className="failure-report-note"><b>Respuesta del jefe:</b> {orden.comentarioRevision}</p>}</article>; })}</div>}
+  function editarAccion(campo, valor) {
+    setAccion((actual) => ({ ...actual, form: { ...actual.form, [campo]: valor, ...(campo !== 'confirmar' && { confirmar: false }) } }));
+  }
+
+  return <motion.section className="failure-page" initial={{ opacity: 0, y: reducirMovimiento ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}>
+    <header className="failure-header">
+      <div><span className="failure-eyebrow"><MessageSquare size={14} /> COMUNICACIÓN DE PLANTA</span><h1>{jefe ? 'Reportes recibidos' : 'Mis reportes'}</h1>
+        <p>{jefe ? 'Revisa, clasifica y gestiona las novedades de tu equipo.' : 'Envía novedades y consulta la respuesta de tu jefe.'}</p></div>
+      <div className="report-header-actions">
+        {!jefe && <button className="report-primary" type="button" disabled={cargando || Boolean(errorCarga)} onClick={() => { formulario.current?.scrollIntoView({ behavior: reducirMovimiento ? 'instant' : 'smooth', block: 'start' }); formulario.current?.querySelector('input[name="tipo-novedad"]:checked')?.focus({ preventScroll: true }); }}><Plus size={16} /> Nuevo reporte</button>}
+        <button type="button" className="failure-refresh" onClick={() => { if (accion) editarAccion('confirmar', false); cargar(); }} disabled={cargando || guardando}><RefreshCw size={15} className={cargando ? 'report-refreshing' : ''} /> Actualizar</button>
+      </div>
+    </header>
+    {errorCarga && <p role="alert" className="failure-message failure-message--error"><AlertCircle size={17} />{errorCarga}</p>}
+    {error && !accion && <p role="alert" className="failure-message failure-message--error"><AlertCircle size={17} />{error}</p>}
+    {aviso && <p role="status" className="failure-message failure-message--success"><CheckCheck size={17} />{aviso}</p>}
+    {cargando && <ReportLoading />}
+
+    {!cargando && !errorCarga && datos && <>
+      {jefe ? <div className="failure-stats reportes-stats">
+        {indicadores.map(({ id, label, icon: Icon }) => <article key={id} className={`report-stat report-stat--${id.toLowerCase() || 'total'}`}>
+          <span className="report-stat-icon"><Icon size={18} /></span><div><span>{label}</span><b>{id ? reportes.filter((r) => r.estado === id).length : reportes.length}</b></div>
+        </article>)}
+      </div> : <form className="failure-form report-new" ref={formulario} onSubmit={(e) => {
+        e.preventDefault();
+        const maquinaId = form.tipo === 'MAQUINARIA' ? asignada?.id : form.maquinaId || null;
+        ejecutar(() => reporteOperarioService.crear({ ...form, maquinaId }), 'Reporte enviado al jefe.', () => setForm(nuevo));
+      }}>
+        <div className="failure-form__heading"><span><Send size={19} /></span><div><h2>¿Qué necesitas comunicar?</h2><p>Elige el tipo de novedad y cuéntale a tu jefe lo que ocurre.</p></div></div>
+        <div className="failure-form__grid">
+          <fieldset className="failure-form__wide reportes-tipos"><legend>Tipo de novedad</legend>
+            {Object.entries(tipos).map(([id, etiqueta]) => <label key={id} className={form.tipo === id ? 'is-selected' : ''}>
+              <input type="radio" name="tipo-novedad" checked={form.tipo === id} onChange={() => setForm({ ...form, tipo: id, maquinaId: '' })} />
+              {id === 'MAQUINARIA' ? <Factory size={20} /> : <Info size={20} />}<span><b>{etiqueta}</b><small>{id === 'MAQUINARIA' ? 'Sobre tu máquina asignada' : 'Una comunicación para tu jefe'}</small></span>
+            </label>)}
+          </fieldset>
+          <label>Máquina relacionada
+            {form.tipo === 'MAQUINARIA' ? <input readOnly value={nombreMaquina(asignada) || 'Sin máquina asignada'} />
+              : <select value={form.maquinaId} onChange={(e) => setForm({ ...form, maquinaId: e.target.value })}>
+                <option value="">Sin máquina</option>{Object.values(maquinas).map((m) => <option key={m.id} value={m.id}>{nombreMaquina(m)}</option>)}
+              </select>}
+          </label>
+          <label>Urgencia percibida<select value={form.urgencia} onChange={(e) => setForm({ ...form, urgencia: e.target.value })}><Opciones valores={prioridades} /></select></label>
+          <label className="failure-form__wide">Asunto<input required maxLength={150} value={form.asunto} onChange={(e) => setForm({ ...form, asunto: e.target.value })} /></label>
+          <label className="failure-form__wide">Descripción<textarea required rows={4} maxLength={4000} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></label>
+          <button type="submit" disabled={guardando || (form.tipo === 'MAQUINARIA' && !asignada)}><Send size={15} /> {guardando ? 'Enviando…' : 'Enviar reporte'}</button>
+        </div>
+      </form>}
+
+      <div className="report-list-title"><h2>{jefe ? 'Bandeja de novedades' : 'Tu historial'}</h2><span>{visibles.length} de {reportes.length} reportes</span></div>
+      <div className={`reportes-filtros failure-form__grid ${jefe ? 'reportes-filtros--jefe' : ''}`}>
+        {jefe && <label><span><Search size={14} /> Buscar</span><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Asunto, operario o máquina" /></label>}
+        <label><span><ListFilter size={14} /> Estado</span><select value={estado} onChange={(e) => setEstado(e.target.value)}><option value="">Todos los estados</option><Opciones valores={estados} /></select></label>
+        <label><span><ClipboardList size={14} /> Tipo</span><select value={tipo} onChange={(e) => setTipo(e.target.value)}><option value="">Todos los tipos</option><Opciones valores={tipos} /></select></label>
+      </div>
+
+      <div className="failure-list">
+        {!visibles.length && <div className="failure-empty"><ClipboardList size={26} /><b>{reportes.length ? 'No hay coincidencias' : 'Todavía no hay novedades'}</b><span>{reportes.length ? 'Prueba con otro estado, tipo o término de búsqueda.' : 'Los reportes aparecerán aquí con su estado de revisión.'}</span></div>}
+        {visibles.map((r, indice) => <motion.article className={`failure-card report-card--${r.estado.toLowerCase()}`} key={r.id} initial={{ opacity: 0, y: reducirMovimiento ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .18, delay: reducirMovimiento ? 0 : Math.min(indice, 5) * .035 }}>
+          <div className="report-card-icon" aria-hidden="true">{r.tipo === 'MAQUINARIA' ? <Factory size={22} /> : <Info size={22} />}</div>
+          <div className="report-card-body">
+          <div className="failure-card__top"><span className="failure-type">{tipos[r.tipo]}</span>
+            <span className={`failure-status reportes-estado--${r.estado.toLowerCase()}`}><i />{estados[r.estado]}</span></div>
+          <h3>{r.asunto}</h3>
+          <p className="failure-description">{r.descripcion}</p>
+          <dl className="reportes-metadatos">
+            <div><dt>Referencia</dt><dd><ReportReference value={r.id} /></dd></div>
+            <div><dt>Fecha de envío</dt><dd><time dateTime={r.creadoAt}>{fechaReporte(r.creadoAt)}</time></dd></div>
+            {jefe && <div><dt>Operario</dt><dd>{equipo[r.autorId]?.nombreCompleto || 'Operario de la empresa'}</dd></div>}
+            <div><dt>Máquina</dt><dd>{nombreMaquina(maquinas[r.maquinaId]) || (r.maquinaId ? 'Máquina vinculada' : 'Sin máquina')}</dd></div>
+            <div><dt>Urgencia percibida</dt><dd className={`report-urgency report-urgency--${r.urgencia.toLowerCase()}`}>{prioridades[r.urgencia]}</dd></div>
+            {r.revisadoAt && <div><dt>Revisado</dt><dd><time dateTime={r.revisadoAt}>{fechaReporte(r.revisadoAt)}</time></dd></div>}
+          </dl>
+          {r.observacion && <div className="failure-report-note"><MessageSquare size={16} /><p><b>Respuesta del jefe</b>{r.observacion}</p></div>}
+          {r.mantenimientoId && <div className="report-maintenance"><Wrench size={15} /><span>Mantenimiento</span><ReportReference value={r.mantenimientoId} label="Referencia de mantenimiento" />{jefe && <Link to="/mantenimientos">Ver mantenimiento <ArrowUpRight size={14} /></Link>}</div>}
+          {jefe && r.estado === 'PENDIENTE' && <div className="reportes-acciones">
+            <button className="btn btn--primary" type="button" onClick={() => abrir(r, 'convertir')}>Generar mantenimiento</button>
+            <button className="btn btn--secondary" type="button" onClick={() => abrir(r, 'resolver')}>Resolver como informativo</button>
+          </div>}
+          <AnimatePresence initial={false}>{accion?.reporte.id === r.id && <motion.form key={accion.modo} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reducirMovimiento ? 0 : .2 }} className="failure-form reportes-resolucion" onSubmit={(e) => {
+            e.preventDefault();
+            const { confirmar, observacion, ...mantenimiento } = accion.form;
+            if (!confirmar) return;
+            const convertir = accion.modo === 'convertir';
+            ejecutar(() => convertir
+              ? reporteOperarioService.convertir(r.id, { ...mantenimiento, operariosConfirmados: afectados.map((h) => h.operadorId) })
+              : reporteOperarioService.resolver(r.id, observacion),
+            convertir ? 'Mantenimiento generado. Los horarios laborales se conservaron.' : 'Reporte resuelto como informativo.', () => setAccion(null));
+          }}>
+            <h3>{accion.modo === 'convertir' ? 'Programar mantenimiento' : 'Confirmar resolución informativa'}</h3>
+            <div className="failure-form__grid">
+              {accion.modo === 'convertir' ? <>
+                <label className="failure-form__wide">Título<input required maxLength={150} value={accion.form.titulo} onChange={(e) => editarAccion('titulo', e.target.value)} /></label>
+                <label className="failure-form__wide">Descripción del trabajo<textarea required maxLength={4000} value={accion.form.descripcion} onChange={(e) => editarAccion('descripcion', e.target.value)} /></label>
+                <label>Máquina<select required disabled={Boolean(r.maquinaId)} value={accion.form.maquinaId} onChange={(e) => editarAccion('maquinaId', e.target.value)}>
+                  <option value="">Selecciona una máquina</option>{Object.values(maquinas).map((m) => <option key={m.id} value={m.id}>{nombreMaquina(m)}</option>)}
+                </select></label>
+                <label>Técnico<select required value={accion.form.tecnicoId} onChange={(e) => editarAccion('tecnicoId', e.target.value)}>
+                  <option value="">Selecciona un técnico</option>{tecnicos.map((p) => <option key={p.id} value={p.id}>{p.nombreCompleto}</option>)}
+                </select></label>
+                <label>Fecha de inicio<input required type="date" value={accion.form.fechaInicio} onChange={(e) => editarAccion('fechaInicio', e.target.value)} /></label>
+                <label>Prioridad<select value={accion.form.prioridad} onChange={(e) => editarAccion('prioridad', e.target.value)}><Opciones valores={prioridades} /></select></label>
+                <div className="failure-form__wide failure-report-note">
+                  <b>{nombreMaquina(maquinas[accion.form.maquinaId]) || 'Máquina por seleccionar'}</b>
+                  <p>Técnico: {equipo[accion.form.tecnicoId]?.nombreCompleto || 'Por seleccionar'} · Inicio: {accion.form.fechaInicio || 'Por seleccionar'}</p>
+                  <p>{maquinas[accion.form.maquinaId]?.estadoOperativo === 'FUERA_DE_SERVICIO'
+                    ? 'La máquina seguirá fuera de servicio.' : 'La máquina quedará en espera de mantenimiento si está operativa.'}</p>
+                  <p>{afectados.length ? 'Se liberarán estas asignaciones y se conservarán sus horarios:' : 'Sin asignaciones de maquinaria que liberar.'}</p>
+                  {afectados.length > 0 && <ul>{afectados.map((h) => <li key={h.operadorId}>{equipo[h.operadorId]?.nombreCompleto || h.operadorId} · {h.horaInicio}–{h.horaFin}</li>)}</ul>}
+                </div>
+              </> : <label className="failure-form__wide">Respuesta opcional<textarea rows={3} maxLength={4000} value={accion.form.observacion} onChange={(e) => editarAccion('observacion', e.target.value)} /></label>}
+              <label className="failure-form__wide reportes-confirmar"><input type="checkbox" required checked={accion.form.confirmar} onChange={(e) => editarAccion('confirmar', e.target.checked)} /> Confirmo esta resolución</label>
+              {error && <p role="alert" className="failure-message--error failure-form__wide">{error}</p>}
+              <button type="submit" disabled={guardando || !accion.form.confirmar}>{guardando ? 'Procesando…' : 'Confirmar'}</button>
+              <button className="btn btn--secondary" type="button" disabled={guardando} onClick={() => setAccion(null)}>Cancelar</button>
+            </div>
+          </motion.form>}</AnimatePresence>
+          </div>
+        </motion.article>)}
+      </div>
     </>}
-  </section>;
+    <div className={`reportes-historico ${historico ? 'is-open' : ''}`}>
+      <button type="button" className="report-history-toggle" aria-expanded={historico} aria-controls="report-history-content" onClick={() => setHistorico((abierto) => !abierto)}>
+        <span className="report-history-icon"><History size={20} /></span><span><b>Reportes anteriores</b><small>Consulta las novedades registradas en el flujo anterior.</small></span><ChevronDown size={18} />
+      </button>
+      <AnimatePresence initial={false}>{historico && <motion.div id="report-history-content" key="historial" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reducirMovimiento ? 0 : .22 }} className="report-history-content"><ReportesHistoricos /></motion.div>}</AnimatePresence>
+    </div>
+  </motion.section>;
 }

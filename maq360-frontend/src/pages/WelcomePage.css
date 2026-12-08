@@ -12,3 +12,8 @@
 @media(prefers-reduced-motion:reduce){.ops-dashboard *{scroll-behavior:auto;animation:none!important;transition:none!important}}
 
 .ops-footer__brand { --brand-wordmark-width: 4.4rem; }
+
+.ops-state-list .is-waiting, .ops-machine__signal--en_espera_mantenimiento { background: var(--color-warning); }
+.ops-machine__status--en_espera_mantenimiento { color: var(--color-warning); }
+.ops-state-list .is-maintenance, .ops-machine__signal--en_mantenimiento { background: var(--color-accent-light); box-shadow: none; }
+.ops-machine__status--en_mantenimiento { color: var(--color-accent-highlight); background: var(--color-accent-surface); border-color: var(--color-accent-border); }

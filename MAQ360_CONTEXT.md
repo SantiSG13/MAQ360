@@ -143,7 +143,7 @@ Fuentes: [entidades y repositorios JPA](maq360-backend/src/main/java/com/maq360/
 | Rol | Permisos observados |
 |---|---|
 | `SUPER_ADMIN` | Consulta global de empresas, usuarios, estadísticas y auditoría. Gestiona estados a través de `/admin`. Tiene una ruta de interfaz independiente. |
-| `ADMINISTRADOR` | Jefe de una empresa. Gestiona máquinas, equipo, programación y órdenes de su planta. Asigna y revisa el trabajo técnico. |
+| `ADMINISTRADOR` | Único jefe de planta de su empresa. Gestiona máquinas, equipo, programación y órdenes de su planta. Asigna y revisa el trabajo técnico. |
 | `TECNICO` | Consulta fichas de sus órdenes y atiende trabajos asignados desde «Mis mantenimientos». |
 | `OPERARIO` | Consulta su horario, su máquina y las fichas vinculadas a sus órdenes. Reporta fallas sobre su asignación actual y actualiza órdenes de operación asignadas conforme al dominio. |
 
@@ -153,7 +153,18 @@ Fuentes: [AuthContext.jsx](maq360-frontend/src/context/AuthContext.jsx), [Securi
 
 ### Acceso a maquinaria y reportes
 
-El inventario privado pertenece al jefe de planta. Técnicos y operarios consultan la ficha por ID cuando la máquina de su empresa figura en una orden asignada o creada por su cuenta. El operario también puede consultar la máquina de su programación actual y solo puede crear reportes sobre esa asignación. Los reportes previos siguen en la consulta de órdenes autorizadas. El pasaporte público conserva su ruta y DTO.
+El inventario privado pertenece al jefe de planta. Técnicos y operarios consultan la ficha por ID cuando la máquina de su empresa figura en una orden asignada o creada por su cuenta. El operario también puede consultar la máquina de su programación actual o vinculada a un reporte propio. Los reportes nuevos se crean mediante la API descrita abajo. Los reportes previos siguen en la consulta de órdenes autorizadas. El pasaporte público conserva su ruta y DTO.
+
+Cada empresa tiene un único ADMINISTRADOR. Las solicitudes concurrentes pueden proceder del mismo jefe y de sus sesiones en varios dispositivos. Esta regla no requiere ampliar roles ni modificar el esquema de usuarios.
+
+### Novedades de operarios (MAQ-008.3)
+
+- `GET /api/v1/reportes-operarios` lista reportes propios para el operario y reportes de la empresa para el jefe. `POST` admite problemas de maquinaria y novedades informativas. La ruta anterior `POST /api/v1/ordenes/reportes` convierte la solicitud anterior en un nuevo reporte de maquinaria y devuelve el DTO del nuevo módulo.
+- `PATCH /api/v1/reportes-operarios/{id}/informativo` registra respuesta opcional, responsable y fecha. `POST /api/v1/reportes-operarios/{id}/mantenimiento` crea la misión con fecha y técnico, vincula la orden y registra las asignaciones liberadas. Ambas acciones son del jefe.
+- La edición general y los cambios operativos leen bajo bloqueo de escritura dentro de una transacción. El DTO de edición excluye el estado. La reactivación comprueba que no haya intervenciones abiertas.
+- La conversión conserva el texto original y usa una sola transacción. Bloquea reporte, técnico, máquina y programaciones en ese orden. Comprueba que los operarios afectados coincidan con la confirmación. Las horas, los días y el turno siguen en programación. Las asignaciones liberadas se registran con su máquina previa. El historial anterior sigue disponible en el flujo legado.
+- Una máquina operativa pasa a `EN_ESPERA_MANTENIMIENTO`. Una máquina fuera de servicio conserva su estado y las intervenciones abiertas bloquean otra conversión. Las nuevas reservas requieren estado operativo.
+- El SQL propuesto está en `maq360-backend/sql/MAQ-008.3.sql`. Hasta su ejecución autorizada, la funcionalidad queda pendiente de integración. Las pruebas unitarias no comprueban bloqueos concurrentes ni reversión en PostgreSQL.
 
 ## 8. Sistema de diseño
 

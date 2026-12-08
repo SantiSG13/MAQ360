@@ -81,10 +81,10 @@ function MainLayout() {
               to={usuario?.rol === 'ADMINISTRADOR' ? '/tareas' : '/reportes-fallas'}
               onClick={cerrarMenu}
               className={({ isActive }) => `sidebar__link ${isActive ? 'sidebar__link--active' : ''}`}
-              title={usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Reporte de fallas'}
+              title={usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Mis reportes'}
             >
               {usuario?.rol === 'ADMINISTRADOR' ? <ClipboardList size={18} /> : <AlertTriangle size={18} />}
-              <span>{usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Reporte de fallas'}</span>
+              <span>{usuario?.rol === 'ADMINISTRADOR' ? 'Operadores' : 'Mis reportes'}</span>
             </NavLink>}
 
             {usuario?.rol === 'ADMINISTRADOR' && <NavLink

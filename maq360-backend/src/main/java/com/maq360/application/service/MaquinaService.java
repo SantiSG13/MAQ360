@@ -11,6 +11,8 @@ import com.maq360.domain.port.in.EliminarMaquinaUseCase;
 import com.maq360.domain.port.in.ConsultarMaquinaUseCase;
 import com.maq360.domain.port.in.RegistrarMaquinaUseCase;
 import com.maq360.domain.port.out.MaquinaRepositoryPort;
+import com.maq360.domain.port.out.OrdenTrabajoRepositoryPort;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +24,7 @@ import java.util.UUID;
  * Implementa los puertos de entrada (UseCases) y coordina las reglas de negocio
  * comunicándose con el exterior únicamente a través del puerto de salida (MaquinaRepositoryPort).
  * 
- * Esta clase NO depende de Spring ni de JPA (es Java puro).
+ * Los límites transaccionales de escritura pertenecen a la capa de aplicación.
  */
 public class MaquinaService implements
         RegistrarMaquinaUseCase,
@@ -33,7 +35,10 @@ public class MaquinaService implements
 
     private final MaquinaRepositoryPort maquinaRepository;
 
-    public MaquinaService(MaquinaRepositoryPort maquinaRepository) {
+    private final OrdenTrabajoRepositoryPort ordenes;
+
+    public MaquinaService(MaquinaRepositoryPort maquinaRepository, OrdenTrabajoRepositoryPort ordenes) {
+        this.ordenes = Objects.requireNonNull(ordenes);
         this.maquinaRepository = Objects.requireNonNull(
                 maquinaRepository,
                 "El puerto de repositorio de máquinas es obligatorio."
@@ -107,11 +112,12 @@ public class MaquinaService implements
     }
 
     @Override
+    @Transactional
     public Maquina actualizar(ActualizarMaquinaCommand command) {
         Objects.requireNonNull(command, "Los datos para actualizar la máquina son obligatorios.");
 
         // 1. Verificamos que la máquina exista y pertenezca a la empresa
-        Maquina maquina = buscarPorId(command.maquinaId(), command.empresaId());
+        Maquina maquina = buscarParaActualizar(command.maquinaId(), command.empresaId());
 
         String codigoAnterior = maquina.getCodigoInterno();
         String serieAnterior = maquina.getNumeroSerie();
@@ -152,18 +158,29 @@ public class MaquinaService implements
     }
 
     @Override
+    @Transactional
     public Maquina cambiarEstado(UUID maquinaId, UUID empresaId, EstadoOperativo nuevoEstado) {
         Objects.requireNonNull(nuevoEstado, "El nuevo estado operativo es obligatorio.");
 
-        Maquina maquina = buscarPorId(maquinaId, empresaId);
+        Maquina maquina = buscarParaActualizar(maquinaId, empresaId);
+        if (nuevoEstado == EstadoOperativo.OPERATIVA && ordenes.tieneIntervencionActiva(empresaId, maquinaId)) {
+            throw new IllegalArgumentException("La máquina tiene un mantenimiento pendiente o activo. Finaliza su revisión antes de reactivarla.");
+        }
 
         switch (nuevoEstado) {
             case OPERATIVA -> maquina.reactivarOperacion();
+            case EN_ESPERA_MANTENIMIENTO -> throw new IllegalArgumentException("Usa la conversión de un reporte para programar una máquina en espera.");
             case EN_MANTENIMIENTO -> maquina.ponerEnMantenimiento();
             case FUERA_DE_SERVICIO -> maquina.marcarFueraDeServicio();
         }
 
         return maquinaRepository.guardar(maquina);
+    }
+
+    private Maquina buscarParaActualizar(UUID id, UUID empresaId) {
+        return maquinaRepository.buscarParaActualizar(id, empresaId)
+                .filter(maquina -> empresaId.equals(maquina.getEmpresaId()))
+                .orElseThrow(() -> new MaquinaNoEncontradaException(id));
     }
 
     @Override
