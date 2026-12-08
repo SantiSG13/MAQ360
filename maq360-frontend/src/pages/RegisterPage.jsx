@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { ArrowLeft, ArrowRight, Building2, Check, Cpu, HardHat } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
-import AuthShowcase from '../components/AuthShowcase';
 import BrandLogo from '../components/BrandLogo';
-import './AuthPages.css';
 
 const emptyCompanyForm = { nombreEmpresa: '', nit: '', telefono: '', direccion: '', nombreAdministrador: '', email: '', password: '' };
 const emptyEmployeeForm = { nitEmpresa: '', nombreCompleto: '', email: '', password: '', rol: 'OPERARIO' };
@@ -22,6 +20,10 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [exitoEmpleado, setExitoEmpleado] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const formMotion = reduceMotion
+    ? { initial: false, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0 } }
+    : panelMotion;
 
   if (usuario) return <Navigate to={usuario.rol === 'SUPER_ADMIN' ? '/super-admin' : '/inicio'} replace />;
 
@@ -49,9 +51,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="auth-layout auth-layout--register">
-      <AuthShowcase mode="register" />
-      <motion.section className="auth-panel auth-panel--register" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+    <section className="auth-panel auth-panel--register">
         <div className="auth-panel__inner">
           <BrandLogo className="auth-panel__brand" />
           <div className="auth-panel__top">
@@ -59,7 +59,7 @@ export default function RegisterPage() {
             <span className="auth-panel__context"><i /> NUEVO ACCESO</span>
           </div>
           <span className="auth-form__eyebrow">UN ESPACIO PARA CADA EQUIPO</span>
-          <h1 className="auth-form__title">Comienza por<br />tu lugar en planta.</h1>
+          <h1 tabIndex={-1} className="auth-form__title">Comienza por<br />tu lugar en planta.</h1>
           <p className="auth-form__intro">Selecciona tu tipo de cuenta. Cada perfil ingresa solo la información que necesita.</p>
 
           <div className="auth-tabs" role="tablist" aria-label="Tipo de registro">
@@ -76,7 +76,7 @@ export default function RegisterPage() {
           <div className="auth-form__panel">
             <AnimatePresence mode="wait" initial={false}>
               {modo === 'jefe' ? (
-                <motion.form key="jefe" onSubmit={enviarJefe} {...panelMotion} className="auth-form">
+                <motion.form key="jefe" onSubmit={enviarJefe} {...formMotion} className="auth-form">
                   <div className="auth-form__grid">
                     <label className="auth-field"><span>Nombre de la empresa</span><input name="nombreEmpresa" autoComplete="organization" maxLength="150" placeholder="Ej. Industrias Andinas" required value={formJefe.nombreEmpresa} onChange={cambiarJefe} /></label>
                     <label className="auth-field"><span>NIT</span><input name="nit" autoComplete="off" maxLength="50" placeholder="900123456-1" required value={formJefe.nit} onChange={cambiarJefe} /></label>
@@ -90,7 +90,7 @@ export default function RegisterPage() {
                   <motion.button className="auth-form__submit" type="submit" disabled={enviando} whileHover={{ y: -2 }} whileTap={{ scale: 0.985 }}>{enviando ? <><span className="auth-form__spinner" /> Creando espacio…</> : <><Cpu size={16} /> Crear espacio de empresa <ArrowRight size={16} /></>}</motion.button>
                 </motion.form>
               ) : (
-                <motion.form key="empleado" onSubmit={enviarEmpleado} {...panelMotion} className="auth-form">
+                <motion.form key="empleado" onSubmit={enviarEmpleado} {...formMotion} className="auth-form">
                   <div className="auth-form__grid">
                     <label className="auth-field auth-form__full"><span>NIT de tu empresa</span><input name="nitEmpresa" autoComplete="off" maxLength="50" placeholder="El NIT que registró tu jefe" required value={formEmpleado.nitEmpresa} onChange={cambiarEmpleado} /></label>
                     <label className="auth-field"><span>Nombre completo</span><input name="nombreCompleto" autoComplete="name" maxLength="120" placeholder="Nombre y apellido" required value={formEmpleado.nombreCompleto} onChange={cambiarEmpleado} /></label>
@@ -110,7 +110,6 @@ export default function RegisterPage() {
           <p className="auth-form__switch">¿Ya tienes cuenta? <Link to="/login">Inicia sesión <ArrowRight size={13} /></Link></p>
         </div>
         <footer className="auth-panel__footnote"><span>ACCESO SEGURO POR ROLES</span><span>MAQ360 · ALTA DE CUENTAS</span></footer>
-      </motion.section>
-    </main>
+    </section>
   );
 }

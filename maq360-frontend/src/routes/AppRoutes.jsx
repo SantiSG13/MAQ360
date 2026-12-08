@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import LoginPage from '../pages/LoginPage';
 import SuperAdminPage from '../pages/SuperAdminPage';
 import MainLayout from '../layouts/MainLayout';
+import AuthLayout from '../layouts/AuthLayout';
 import MaquinaDetallePage from '../pages/MaquinaDetallePage';
 import MaquinaFormPage from '../pages/MaquinaFormPage';
 import MaquinasPage from '../pages/MaquinasPage';
@@ -47,7 +48,7 @@ function RutasAnimadas() {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={location.pathname}
+        key={['/login', '/registro'].includes(location.pathname) ? 'auth' : location.pathname}
         className="route-transition"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -55,8 +56,10 @@ function RutasAnimadas() {
         transition={{ duration: 0.22, ease: 'easeOut' }}
       >
       <Routes location={location}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/registro" element={<RegisterPage />} />
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/registro" element={<RegisterPage />} />
+        </Route>
         <Route path="/" element={<InicioPublico />} />
         {/* Ruta pública independiente para escaneo QR en planta */}
         <Route path="/pasaporte/:qrId" element={<PasaporteDigitalPage />} />
