@@ -1,0 +1,21 @@
+/* Shared background only: keep page structure, permissions and interactions intact. */
+/* Paint on the persistent document, not on pages whose height/routes change. */
+body:has(.layout, .platform-page) {
+  background: var(--ambient-authenticated);
+  background-attachment: fixed;
+}
+.layout.layout, .layout .layout__main, .layout .layout__content,
+.platform-page.platform-page { background: transparent; }
+.auth-layout.auth-layout { background: var(--ambient-auth); background-attachment: fixed; }
+.auth-layout .auth-panel { background: color-mix(in srgb, var(--color-primary-dark) 88%, transparent); }
+.passport-shell.passport-shell {
+  background: var(--ambient-quiet);
+  background-attachment: fixed;
+}
+.platform-page .platform-card, .platform-page .platform-header { background: var(--color-primary-medium); border-color: var(--color-border); }
+/* SUPER_ADMIN has its own header outside MainLayout. */
+.platform-page .platform-header { position: sticky; top: 12px; z-index: 20; }
+.platform-page .platform-card input, .platform-page .platform-card select { background: var(--color-primary-dark); border-color: var(--color-border); }
+body :is(.user-menu, .machine-actions-menu), .layout :is(.schedule-modal, .machine-delete-dialog) { background: var(--ambient-overlay); }
+.layout :is(.schedule-modal-backdrop, .machine-delete-backdrop) { background: #030307BF; backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) { html:root { scroll-behavior: auto; } }

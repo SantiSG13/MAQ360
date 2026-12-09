@@ -33,10 +33,10 @@
 .maintenance-search { position:relative;display:block; }.maintenance-search>svg { position:absolute;left:13px;top:15px;color:var(--color-gray);pointer-events:none; }.maintenance-search input { padding-left:39px; }
 .work-page--maintenance .work-list-heading { align-items:center;margin-bottom:16px; }.work-page--maintenance .work-list-heading h2 { font-size:19px;color:var(--color-white);margin-top:7px; }
 .work-page--maintenance .work-list { grid-template-columns:minmax(0,1fr);gap:14px; }
-.work-page--maintenance .maintenance-card { padding:0;overflow:visible;border:1px solid var(--maintenance-border);border-radius:12px;background:var(--color-primary-medium);box-shadow:none;animation:fadeInUp .24s ease both; }
+.work-page--maintenance .maintenance-card { padding:0;overflow:hidden;border:1px solid var(--maintenance-border);border-radius:12px;background:var(--color-primary-medium);box-shadow:none;animation:fadeInUp .24s ease both; }
 .maintenance-card>.work-card__stripe { display:none; }
 .maintenance-card--en_revision { border-color:color-mix(in srgb,var(--color-accent-light) 48%,transparent)!important; }
-.maintenance-card__summary { padding:20px 24px; }
+.maintenance-card__summary { padding:18px 20px; }
 .maintenance-card__heading { display:flex;align-items:flex-start;gap:14px; }.maintenance-card__heading>div { flex:1;min-width:0; }
 .maintenance-card__icon { display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:10px;color:var(--color-accent-highlight);background:var(--color-accent-surface); }
 .maintenance-card__title-row { display:flex;align-items:flex-start;justify-content:space-between;gap:14px; }
@@ -48,16 +48,16 @@
 .work-page--maintenance .work-status--completada { color:var(--color-success);background:color-mix(in srgb,var(--color-success) 9%,transparent); }
 .work-page--maintenance .work-status--cancelada { color:var(--color-gray);background:rgba(148,163,184,.08); }
 .work-page--maintenance .work-status--bloqueada { color:var(--color-warning);background:color-mix(in srgb,var(--color-warning) 9%,transparent); }
-.maintenance-card__bottom { display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:19px;padding-left:56px; }
-.maintenance-card__bottom dl { display:flex;flex-wrap:wrap;gap:14px 28px;min-width:0; }
+.maintenance-card__bottom { display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:12px;padding-left:56px; }
+.maintenance-card__bottom dl { display:flex;flex-wrap:wrap;gap:10px 24px;min-width:0;margin:0; }
 .maintenance-card__bottom dl>div { min-width:0; }
 .maintenance-card__bottom dt { color:var(--color-gray);font-size:12px; }
 .maintenance-card__bottom dd { display:flex;align-items:center;gap:7px;margin:4px 0 0;color:var(--color-white);font-size:14px;overflow-wrap:anywhere; }
 .maintenance-card__bottom .work-priority { flex-shrink:0; }
 .maintenance-card__bottom .maintenance-result--completo { color:var(--color-success); }.maintenance-card__bottom .maintenance-result--incompleto { color:var(--color-warning); }
 .maintenance-open { flex-shrink:0; }.maintenance-open--review { background:var(--color-accent);color:#fff;border-color:var(--color-accent); }
-.maintenance-card__details { padding:22px 24px 24px;border-top:1px solid var(--maintenance-border); }
-.work-page--maintenance .work-card__description { margin:0 0 20px;color:var(--color-gray);font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere; }
+.maintenance-card__details { padding:0 20px 18px;border-top:1px solid var(--color-accent-border);background:color-mix(in srgb,var(--color-primary-dark) 94%,var(--color-accent) 6%); }
+.work-page--maintenance .work-card__description { margin:0;color:var(--color-gray);font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere; }
 .work-page--maintenance .work-card__meta { display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:18px;margin:0 0 20px;font-size:14px; }
 .work-page--maintenance .work-card__meta b { color:var(--color-gray);font-size:12px; }
 .work-page--maintenance .work-card__report { font-size:14px;line-height:1.8;color:var(--color-white);padding:0;margin:16px 0;background:transparent;white-space:pre-wrap;overflow-wrap:anywhere; }
@@ -67,10 +67,10 @@
 .work-page--maintenance .work-machine-state { margin-top:22px;padding:18px;border:1px solid var(--maintenance-border);border-radius:10px;font-size:14px; }
 .work-page--maintenance .work-machine-state select,.work-page--maintenance .work-card__actions select { min-height:44px;font-size:14px; }
 .work-page--maintenance .work-action { font-size:13px;min-height:44px;padding:11px 16px;border-radius:8px;transition:background .2s,border-color .2s; }
-.maintenance-workspace { margin-top:22px;padding-top:22px;border-top:1px solid var(--maintenance-border); }
-.maintenance-dates { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 24px; }
+.maintenance-workspace { margin:0;padding:0;border:0; }
+.maintenance-dates { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0; }
 .maintenance-dates dt { font-size:12px;color:var(--color-gray); }.maintenance-dates dd { margin:5px 0 0;font-size:14px;color:var(--color-white);overflow-wrap:anywhere; }
-.maintenance-editor { display:grid;gap:18px; }
+.maintenance-editor { display:grid;gap:12px; }
 .maintenance-editor h4 { color:var(--color-white);font-size:18px;margin:0; }.maintenance-editor p,.maintenance-confirm p { font-size:14px;line-height:1.8;color:var(--color-gray);margin:0; }
 .maintenance-editor label { display:grid;gap:9px;min-width:0;font-size:13px;color:var(--color-gray); }
 .maintenance-editor textarea,.maintenance-editor select { width:100%;min-width:0;padding:14px;border:1px solid var(--maintenance-border);border-radius:9px;background:#0d1420;color:var(--color-white);font:inherit;font-size:14px;line-height:1.8;resize:vertical; }
@@ -101,3 +101,61 @@
 .maintenance-continuation input { box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--color-accent-border);border-radius:8px;background:var(--color-primary-medium);color:var(--color-white);padding:10px 12px;font:inherit;color-scheme:dark; }
 .maintenance-continuation input:focus-visible { outline:2px solid var(--color-accent-light);outline-offset:2px; }
 .maintenance-continuation form { min-width:0; }
+
+/* MAQ-UI-002: one summary and four clearly bounded detail sections. */
+.work-page--maintenance .work-list { gap:22px; }
+.work-page--maintenance .maintenance-card--expanded { border-color:var(--color-accent-border); }
+.maintenance-card__summary { transition:background .28s ease; }
+.maintenance-card--expanded .maintenance-card__summary { background:color-mix(in srgb,var(--color-primary-medium) 96%,var(--color-accent) 4%); }
+.maintenance-card__title-group { display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0; }
+.maintenance-card__continuation { flex-shrink:0;padding:3px 7px;border:1px solid var(--color-accent-border);border-radius:5px;color:var(--color-accent-highlight);font-size:11px;line-height:1.4; }
+.maintenance-card__machine a { color:inherit; }.maintenance-card__machine a:hover { color:var(--color-accent-highlight); }
+.maintenance-card__details::after { display:block;height:3px;margin:18px -20px -18px;background:linear-gradient(90deg,var(--color-accent-border),transparent);content:''; }
+.maintenance-section { min-width:0;padding:16px 0;border-bottom:1px solid var(--maintenance-border); }
+.maintenance-section h4 { margin:0 0 10px;color:var(--color-white);font-size:14px;font-weight:650;line-height:1.5; }
+.maintenance-section h5,.maintenance-pending h5,.maintenance-history h5 { margin:0 0 7px;color:var(--color-gray);font-size:12px;font-weight:600;line-height:1.5; }
+.maintenance-report-grid { display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;min-width:0; }
+.maintenance-report-grid > * { min-width:0; }
+.maintenance-prose { margin:0;color:var(--color-white);font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+.maintenance-pending { padding:12px 0;border-bottom:1px solid var(--maintenance-border); }
+.maintenance-pending h5 { color:var(--color-warning); }
+.maintenance-machine-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.maintenance-machine-heading h4 { margin:0; }
+.maintenance-machine-status { font-size:12px;color:var(--color-gray); }
+.maintenance-machine-status--operativa { color:var(--color-success); }
+.maintenance-machine-status--en_mantenimiento { color:var(--color-accent-highlight); }
+.maintenance-machine-status--en_espera_mantenimiento,.maintenance-machine-status--fuera_de_servicio { color:var(--color-warning); }
+.maintenance-decisions { display:grid;gap:12px; }
+.work-page--maintenance .maintenance-decisions .work-machine-state { display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,1fr);align-items:center;gap:12px;margin:0;padding:0;border:0;border-radius:0;font-size:13px; }
+.work-page--maintenance .maintenance-decisions .work-cancel { justify-self:start;margin:0;padding:6px 0; }
+.maintenance-decisions .work-card__actions { margin:0; }
+.maintenance-continuation:empty { display:none; }
+.maintenance-continuation .work-action { justify-self:start; }
+.maintenance-history { margin:0;padding:12px 0 0;border:0; }
+.maintenance-history summary { display:list-item;min-height:32px;padding:6px 0;line-height:1.5;font-size:13px; }
+.maintenance-history .maintenance-prose { margin:0 0 12px; }
+.maintenance-history .work-hint { margin-bottom:0; }
+.maintenance-trace { margin-top:14px; }
+.maintenance-trace ul { margin:0;padding-left:18px; }
+.maintenance-trace li { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0; }
+.maintenance-trace li b { color:var(--color-white);font-size:13px;font-weight:500; }
+.maintenance-trace li > span { color:var(--color-gray);font-size:12px; }
+.work-page--maintenance .maintenance-card__details :focus-visible { outline:2px solid var(--color-accent-light);outline-offset:3px; }
+@media(max-width:760px) {
+ .maintenance-report-grid { grid-template-columns:1fr;gap:16px; }
+ .maintenance-card__title-row { flex-direction:row;flex-wrap:wrap; }
+ .maintenance-card__title-group { flex:1 1 220px; }
+ .maintenance-card__bottom { gap:12px; }
+ .work-page--maintenance .maintenance-decisions .work-machine-state { grid-template-columns:1fr; }
+ .maintenance-dates { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px) {
+ .maintenance-card__summary { padding:16px; }
+ .maintenance-card__details { padding:0 16px 16px; }
+ .maintenance-card__details::after { margin:16px -16px -16px; }
+ .maintenance-card__bottom dl { display:grid;grid-template-columns:1fr 1fr;width:100%;gap:12px; }
+ .maintenance-card__bottom dd { font-size:13px; }
+ .maintenance-dates { grid-template-columns:1fr; }
+ .maintenance-section { padding:14px 0; }
+ .maintenance-continuation .work-action { justify-self:stretch; }
+}

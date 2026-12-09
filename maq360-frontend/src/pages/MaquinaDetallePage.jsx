@@ -7,8 +7,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ClipboardList, Download, ExternalLink, Pencil, QrCode } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Download, ExternalLink, Factory, Pencil, QrCode } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
+import { ReportReference } from '../components/ReportElements';
+import '../styles/MachineryUI.css';
 import StatusBadge from '../components/StatusBadge';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +26,7 @@ function MaquinaDetallePage() {
   const qrContainerRef = useRef(null);
 
   const [maquina, setMaquina] = useState(null);
+  const [errorHistorial, setErrorHistorial] = useState('');
   const [historial, setHistorial] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
@@ -36,7 +39,7 @@ function MaquinaDetallePage() {
       try {
         const data = await maquinaService.obtenerPorId(id, empresaId);
         if (activo) setMaquina(data);
-        const ordenes = await ordenTrabajoService.listar().catch(() => []);
+        const ordenes = await ordenTrabajoService.listar().catch(() => { if (activo) setErrorHistorial('No se pudo consultar el historial de intervenciones.'); return []; });
         if (activo) setHistorial(ordenes.filter((orden) => orden.maquinaId === id && orden.estado === 'COMPLETADA')
           .sort((a, b) => new Date(b.completedAt || b.updatedAt) - new Date(a.completedAt || a.updatedAt)));
       } catch (err) {
@@ -86,146 +89,30 @@ function MaquinaDetallePage() {
   const rutaPasaporte = `/pasaporte/${maquina.identificadorPublicoQR}`;
   const urlCompletaPasaporte = `${window.location.origin}${rutaPasaporte}`;
 
-  return (
-    <section>
-      <div className="page-header">
-        <div>
-          <h1 className="page-header__title">{maquina.nombre}</h1>
-          <p className="page-header__subtitle">
-            Código interno: <span className="machine-code">{maquina.codigoInterno}</span>
-          </p>
-        </div>
-
-        <div className="table-actions">
-          <Link to={esJefe ? "/maquinas" : usuario?.rol === "TECNICO" ? "/mis-mantenimientos" : "/inicio"} className="btn btn--secondary">
-            <ArrowLeft size={16} />
-            <span>Volver</span>
-          </Link>
-          {esJefe && <Link to={`/maquinas/${maquina.id}/editar`} className="btn btn--primary">
-            <Pencil size={16} />
-            <span>Editar</span>
-          </Link>}
-        </div>
+  return <section className="machinery-page machine-detail-page">
+    <header className="page-header"><div><span className="machine-detail-eyebrow"><Factory size={15}/>FICHA DEL ACTIVO</span><h1 className="page-header__title">{maquina.nombre}</h1><p className="page-header__subtitle"><span className="machine-code">{maquina.codigoInterno}</span> · {maquina.marca} {maquina.modelo}</p><div className="detail-badges"><StatusBadge value={maquina.estadoOperativo}/><StatusBadge value={maquina.criticidad}/></div></div>
+      <div className="table-actions"><Link to={esJefe ? '/maquinas' : usuario?.rol === 'TECNICO' ? '/mis-mantenimientos' : '/inicio'} className="btn btn--secondary"><ArrowLeft size={16}/>Volver</Link>{esJefe && <Link to={`/maquinas/${maquina.id}/editar`} className="btn btn--primary"><Pencil size={16}/>Editar</Link>}</div>
+    </header>
+    <div className="machine-detail-layout">
+      <div className="detail-card"><h2 className="machine-section-title">Especificaciones técnicas</h2>
+        <dl className="detail-grid">{[['Marca',maquina.marca],['Modelo',maquina.modelo],['Número de serie',maquina.numeroSerie],['Año de fabricación',maquina.anioFabricacion],['Ubicación en planta',maquina.ubicacion],['Fecha de adquisición',maquina.fechaAdquisicion]].map(([label,value])=><div key={label}><dt className="detail-item__label">{label}</dt><dd className="detail-item__value">{value || 'No registrado'}</dd></div>)}</dl>
+        <div className="detail-description"><h3 className="detail-item__label">Observaciones técnicas</h3><p className="detail-description__text">{maquina.descripcion || 'Sin observaciones técnicas adicionales.'}</p></div>
+        <details className="machine-additional"><summary>Información adicional</summary><dl className="detail-grid"><div><dt className="detail-item__label">Identificador público QR</dt><dd className="detail-item__value detail-item__value--mono">{maquina.identificadorPublicoQR}</dd></div><div><dt className="detail-item__label">Fecha de registro</dt><dd className="detail-item__value">{maquina.createdAt ? new Date(maquina.createdAt).toLocaleString() : 'No registrada'}</dd></div><div><dt className="detail-item__label">Última actualización</dt><dd className="detail-item__value">{maquina.updatedAt ? new Date(maquina.updatedAt).toLocaleString() : 'No registrada'}</dd></div></dl></details>
       </div>
-
-      <div className="detail-card">
-        <div className="detail-badges">
-          <StatusBadge value={maquina.estadoOperativo} />
-          <StatusBadge value={maquina.criticidad} />
-        </div>
-
-        <div className="detail-grid">
-          <div>
-            <div className="detail-item__label">Marca</div>
-            <div className="detail-item__value">{maquina.marca}</div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Modelo</div>
-            <div className="detail-item__value">{maquina.modelo}</div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Número de Serie</div>
-            <div className="detail-item__value">{maquina.numeroSerie || 'No registrado'}</div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Año de Fabricación</div>
-            <div className="detail-item__value">{maquina.anioFabricacion}</div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Ubicación en Planta</div>
-            <div className="detail-item__value">{maquina.ubicacion}</div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Fecha de Adquisición</div>
-            <div className="detail-item__value">{maquina.fechaAdquisicion || 'No registrada'}</div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Identificador Público QR</div>
-            <div className="detail-item__value detail-item__value--mono">
-              {maquina.identificadorPublicoQR}
-            </div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Fecha de Registro</div>
-            <div className="detail-item__value">
-              {new Date(maquina.createdAt).toLocaleString()}
-            </div>
-          </div>
-
-          <div>
-            <div className="detail-item__label">Última Actualización</div>
-            <div className="detail-item__value">
-              {new Date(maquina.updatedAt).toLocaleString()}
-            </div>
-          </div>
-        </div>
-
-        <div className="detail-description">
-          <div className="detail-item__label">Descripción / Notas Técnicas</div>
-          <p className="detail-description__text">
-            {maquina.descripcion || 'Sin observaciones técnicas adicionales.'}
-          </p>
-        </div>
-      </div>
-
-      <section className="machine-history" aria-labelledby="machine-history-title">
-        <div className="machine-history__heading"><span><ClipboardList size={18} /></span><div><h2 id="machine-history-title">Historial de intervenciones</h2><p>Trabajos aprobados para esta máquina con su trazabilidad e informe técnico.</p></div></div>
-        {!historial.length ? <div className="machine-history__empty">Aún no hay intervenciones aprobadas registradas para esta máquina.</div> : <div className="machine-history__list">{historial.map((orden) => <article className="machine-history__item" key={orden.id}>
-          <div className="machine-history__timeline" />
-          <div className="machine-history__body"><div className="machine-history__top"><h3>{orden.titulo}</h3><span>{orden.tipo === 'REPORTE_FALLA' ? 'Falla atendida' : orden.tipo === 'MANTENIMIENTO' ? 'Mantenimiento' : orden.tipo}</span></div>
-            <p>{orden.informe || orden.descripcion}</p>
-            {orden.materialesUsados && <p className="machine-history__materials"><b>Materiales usados:</b> {orden.materialesUsados}</p>}
-            <div className="machine-history__meta"><span>Creada: {orden.createdAt ? new Date(orden.createdAt).toLocaleString() : '—'}</span><span>Aprobada: {orden.completedAt ? new Date(orden.completedAt).toLocaleString() : '—'}</span><span>Orden: {orden.id.slice(0, 8)}</span></div>
-          </div>
-        </article>)}</div>}
-      </section>
-
-      {/* Tarjeta de Pasaporte Digital QR */}
-      <div className="qr-card">
-        <div className="qr-card__canvas-box" ref={qrContainerRef}>
-          <QRCodeCanvas
-            value={urlCompletaPasaporte}
-            size={172}
-            bgColor="#F4F7FA"
-            fgColor="#101B2D"
-            level="M"
-            includeMargin
-          />
-        </div>
-
-        <div className="qr-card__info">
-          <h2 className="qr-card__title">
-            <QrCode size={18} style={{ verticalAlign: 'text-bottom', marginRight: '0.4rem', color: 'var(--color-accent)' }} />
-            Pasaporte Digital QR
-          </h2>
-          <p className="qr-card__subtitle">
-            Imprime y pega este código QR en la máquina. Al escanearlo desde cualquier
-            dispositivo, mostrará su ficha técnica pública sin exponer datos internos.
-          </p>
-
-          <div className="qr-card__url">{urlCompletaPasaporte}</div>
-
-          <div className="qr-card__actions">
-            <button type="button" className="btn btn--primary" onClick={descargarQR}>
-              <Download size={16} />
-              <span>Descargar QR (PNG)</span>
-            </button>
-            <Link to={rutaPasaporte} className="btn btn--secondary">
-              <ExternalLink size={16} />
-              <span>Abrir Pasaporte</span>
-            </Link>
-          </div>
-        </div>
-      </div>
+      <aside className="qr-card"><div className="qr-card__info"><h2 className="qr-card__title"><QrCode size={18}/>Pasaporte digital</h2><p className="qr-card__subtitle">Escanea el código para consultar la ficha pública del activo.</p></div>
+        <div className="qr-card__canvas-box" ref={qrContainerRef}><QRCodeCanvas value={urlCompletaPasaporte} size={172} bgColor="#F4F7FA" fgColor="#101B2D" level="M" includeMargin/></div>
+        <div className="qr-card__actions"><button type="button" className="btn btn--primary" onClick={descargarQR}><Download size={16}/>Descargar QR (PNG)</button><Link to={rutaPasaporte} className="btn btn--secondary"><ExternalLink size={16}/>Abrir pasaporte</Link></div>
+        <details className="machine-additional"><summary>Ver enlace del pasaporte</summary><div className="qr-card__url">{urlCompletaPasaporte}</div></details>
+      </aside>
+    </div>
+    <section className="machine-history" aria-labelledby="machine-history-title"><div className="machine-history__heading"><span><ClipboardList size={18}/></span><div><h2 id="machine-history-title">Historial de intervenciones</h2><p>Trabajos aprobados e informes registrados para este activo.</p></div></div>
+      {errorHistorial ? <div className="machine-history__empty" role="alert">{errorHistorial}</div> : !historial.length ? <div className="machine-history__empty">Aún no hay intervenciones aprobadas registradas para esta máquina.</div> : <div className="machine-history__list">{historial.map(orden=><article className="machine-history__item" key={orden.id}><div className="machine-history__timeline"/><div className="machine-history__body"><div className="machine-history__top"><h3>{orden.titulo}</h3><span>{orden.tipo === 'REPORTE_FALLA' ? 'Falla atendida' : orden.tipo === 'MANTENIMIENTO' ? 'Mantenimiento' : orden.tipo}</span>{orden.seguimiento?.resultado && <span>{orden.seguimiento.resultado === 'COMPLETO' ? 'Completo' : 'Incompleto'}</span>}</div>
+        <details className="machine-history__report-details"><summary>Informe técnico y materiales</summary><p className="machine-history__report">{orden.informe || orden.descripcion}</p>{orden.materialesUsados && <p className="machine-history__report"><b>Materiales usados:</b> {orden.materialesUsados}</p>}{orden.seguimiento?.pendientes && <p className="machine-history__report"><b>Actividades pendientes:</b> {orden.seguimiento.pendientes}</p>}
+        </details><details className="machine-additional"><summary>Fechas y trazabilidad</summary><div className="machine-history__meta"><span>Creada: {orden.createdAt ? new Date(orden.createdAt).toLocaleString() : '—'}</span><span>Aprobada: {orden.completedAt ? new Date(orden.completedAt).toLocaleString() : '—'}</span><ReportReference value={orden.id} label="Referencia de orden"/></div>
+          {orden.mantenimientoAnteriorId && <p>Intervención anterior: <ReportReference value={orden.mantenimientoAnteriorId}/></p>}{orden.seguimiento && <div className="machine-history__meta"><span>Inicio real: {orden.seguimiento.inicioReal || 'No registrado'}</span><span>Envío a revisión: {orden.seguimiento.enviadoAt || 'No registrado'}</span><span>Revisión: {orden.seguimiento.revisadoAt || 'No registrada'}</span></div>}{orden.seguimiento?.historialRevision && <p className="machine-history__report">{orden.seguimiento.historialRevision}</p>}
+        </details>
+      </div></article>)}</div>}
     </section>
-  );
+  </section>;
 }
-
 export default MaquinaDetallePage;

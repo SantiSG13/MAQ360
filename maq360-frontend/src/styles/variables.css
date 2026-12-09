@@ -17,8 +17,8 @@
 
 :root {
   /* ---- Colores principales ---- */
-  --color-primary-dark: #050810;
-  --color-primary-medium: #0D1420;
+  --color-primary-dark: #09090C;
+  --color-primary-medium: #101420;
   --color-accent-base: #4C2882;
   --color-accent: #7C4DCC;
   --color-accent-light: #9B72E8;
@@ -35,6 +35,34 @@
   --color-glass: rgba(13, 20, 32, .76);
   --color-glass-strong: rgba(9, 14, 23, .94);
   --color-border: rgba(226, 232, 240, .1);
+
+  /* Environmental identity: static CSS light, with four contextual intensities. */
+  --ambient-violet: #A78BFA;
+  --ambient-transition: #C88AB5;
+  --ambient-warm: #FFD28D;
+  --ambient-overlay: #10121C;
+  /* Shared authenticated workspace. Landing/auth/passport keep their own presets. */
+  --ambient-authenticated:
+    radial-gradient(ellipse 90% 95% at 102% 110%, color-mix(in srgb, var(--color-accent) 68%, transparent), transparent 77%),
+    radial-gradient(ellipse 100% 90% at 0% 118%, color-mix(in srgb, var(--ambient-transition) 58%, transparent) 0%, color-mix(in srgb, var(--ambient-warm) 30%, transparent) 35%, transparent 82%),
+    radial-gradient(ellipse 105% 95% at 50% 120%, color-mix(in srgb, var(--ambient-violet) 20%, transparent), transparent 76%),
+    linear-gradient(180deg, #080A13 0%, #0B0E1B 42%, #171124 100%);
+  --ambient-quiet:
+    radial-gradient(ellipse 95% 80% at 105% 110%, color-mix(in srgb, var(--ambient-violet) 8%, transparent), transparent 75%),
+    radial-gradient(ellipse 90% 70% at -10% 115%, color-mix(in srgb, var(--ambient-warm) 3%, transparent), transparent 76%),
+    var(--color-primary-dark);
+  --ambient-dashboard:
+    radial-gradient(ellipse 100% 80% at 105% 115%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 74%),
+    radial-gradient(ellipse 95% 70% at -15% 115%, color-mix(in srgb, var(--ambient-transition) 8%, transparent), transparent 78%),
+    var(--color-primary-dark);
+  --ambient-auth:
+    radial-gradient(ellipse 100% 90% at 110% 110%, color-mix(in srgb, var(--color-accent) 33%, transparent), transparent 76%),
+    radial-gradient(ellipse 90% 85% at -20% 115%, color-mix(in srgb, var(--ambient-warm) 14%, transparent), transparent 78%),
+    var(--color-primary-dark);
+  --ambient-hero:
+    radial-gradient(ellipse 90% 95% at 95% 120%, var(--color-accent) 0%, transparent 78%),
+    radial-gradient(ellipse 80% 90% at 20% 130%, var(--ambient-warm) 0%, var(--ambient-transition) 28%, transparent 80%),
+    linear-gradient(160deg, var(--color-primary-dark), #110D1E);
 
   /* ---- Tipografía ---- */
   --font-family: 'Inter', system-ui, -apple-system, sans-serif;

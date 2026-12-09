@@ -10,6 +10,7 @@ import { programacionOperadorService } from '../services/programacionOperadorSer
 import { reporteOperarioService } from '../services/reporteOperarioService';
 import { usuarioService } from '../services/usuarioService';
 import ReportesHistoricos from './ReportesHistoricos';
+import OperatorReportCard from '../components/OperatorReportCard';
 import './ReportesFallasPage.css';
 
 const estados = { PENDIENTE: 'Pendiente de revisión', INFORMATIVO: 'Resuelto como informativo', CONVERTIDO: 'Convertido en mantenimiento' };
@@ -112,7 +113,7 @@ export default function ReportesFallasPage() {
     setAccion((actual) => ({ ...actual, form: { ...actual.form, [campo]: valor, ...(campo !== 'confirmar' && { confirmar: false }) } }));
   }
 
-  return <motion.section className="failure-page" initial={{ opacity: 0, y: reducirMovimiento ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}>
+  return <motion.section className={`failure-page${!jefe ? ' failure-page--operator' : ''}`} initial={{ opacity: 0, y: reducirMovimiento ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}>
     <header className="failure-header">
       <div><span className="failure-eyebrow"><MessageSquare size={14} /> COMUNICACIÓN DE PLANTA</span><h1>{jefe ? 'Reportes recibidos' : 'Mis reportes'}</h1>
         <p>{jefe ? 'Revisa, clasifica y gestiona las novedades de tu equipo.' : 'Envía novedades y consulta la respuesta de tu jefe.'}</p></div>
@@ -145,12 +146,12 @@ export default function ReportesFallasPage() {
             </label>)}
           </fieldset>
           <label>Máquina relacionada
-            {form.tipo === 'MAQUINARIA' ? <input readOnly value={nombreMaquina(asignada) || 'Sin máquina asignada'} />
+            {form.tipo === 'MAQUINARIA' ? <span className="operator-assigned-machine"><Factory size={20}/><span><b>{asignada?.nombre || 'Sin máquina asignada'}</b><small>{asignada ? `${asignada.codigoInterno} · ${asignada.ubicacion || 'Ubicación no registrada'}` : 'Los problemas de maquinaria requieren una asignación vigente.'}</small></span></span>
               : <select value={form.maquinaId} onChange={(e) => setForm({ ...form, maquinaId: e.target.value })}>
                 <option value="">Sin máquina</option>{Object.values(maquinas).map((m) => <option key={m.id} value={m.id}>{nombreMaquina(m)}</option>)}
               </select>}
           </label>
-          <label>Urgencia percibida<select value={form.urgencia} onChange={(e) => setForm({ ...form, urgencia: e.target.value })}><Opciones valores={prioridades} /></select></label>
+          <fieldset className="operator-urgency-options"><legend>Urgencia percibida</legend><div>{Object.entries(prioridades).map(([id,label])=><label key={id} className={`operator-urgency--${id.toLowerCase()} ${form.urgencia===id ? 'is-selected' : ''}`}><input type="radio" name="urgencia-percibida" value={id} checked={form.urgencia===id} onChange={()=>setForm({...form,urgencia:id})}/><span>{label}</span></label>)}</div><p>Indica tu percepción de la novedad; el jefe define la prioridad técnica.</p></fieldset>
           <label className="failure-form__wide">Asunto<input required maxLength={150} value={form.asunto} onChange={(e) => setForm({ ...form, asunto: e.target.value })} /></label>
           <label className="failure-form__wide">Descripción<textarea required rows={4} maxLength={4000} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></label>
           <button type="submit" disabled={guardando || (form.tipo === 'MAQUINARIA' && !asignada)}><Send size={15} /> {guardando ? 'Enviando…' : 'Enviar reporte'}</button>
@@ -166,7 +167,7 @@ export default function ReportesFallasPage() {
 
       <div className="failure-list">
         {!visibles.length && <div className="failure-empty"><ClipboardList size={26} /><b>{reportes.length ? 'No hay coincidencias' : 'Todavía no hay novedades'}</b><span>{reportes.length ? 'Prueba con otro estado, tipo o término de búsqueda.' : 'Los reportes aparecerán aquí con su estado de revisión.'}</span></div>}
-        {visibles.map((r, indice) => <motion.article className={`failure-card report-card--${r.estado.toLowerCase()}`} key={r.id} initial={{ opacity: 0, y: reducirMovimiento ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .18, delay: reducirMovimiento ? 0 : Math.min(indice, 5) * .035 }}>
+        {visibles.map((r, indice) => !jefe ? <OperatorReportCard key={r.id} reporte={r} maquina={maquinas[r.maquinaId]}/> : <motion.article className={`failure-card report-card--${r.estado.toLowerCase()}`} key={r.id} initial={{ opacity: 0, y: reducirMovimiento ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .18, delay: reducirMovimiento ? 0 : Math.min(indice, 5) * .035 }}>
           <div className="report-card-icon" aria-hidden="true">{r.tipo === 'MAQUINARIA' ? <Factory size={22} /> : <Info size={22} />}</div>
           <div className="report-card-body">
           <div className="failure-card__top"><span className="failure-type">{tipos[r.tipo]}</span>

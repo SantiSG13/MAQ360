@@ -5,16 +5,17 @@
 
   Proporciona una estructura SaaS consistente para todas las pantallas:
   - Barra lateral de navegación (Sidebar)
-  - Barra superior (Topbar) con selector temporal de empresa activa
+  - Barra superior (Topbar) con identificación de empresa
   - Área de contenido donde React Router renderiza la página activa vía <Outlet />
 */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Building2, CalendarClock, ChevronLeft, ClipboardList, Cog, Factory, Home, LogOut, Menu, UsersRound, Wrench, X } from 'lucide-react';
+import { AlertTriangle, Building2, CalendarClock, ChevronLeft, ClipboardList, Cog, Factory, Home, Menu, UsersRound, Wrench, X } from 'lucide-react';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
+import UserMenu from '../components/UserMenu';
 import './MainLayout.css';
 
 function MainLayout() {
@@ -24,14 +25,32 @@ function MainLayout() {
   const { usuario, cerrarSesion } = useAuth();
   const navigate = useNavigate();
 
+  const [esMovil, setEsMovil] = useState(() => window.matchMedia('(max-width: 850px)').matches);
+  const abrirMenuRef = useRef(null);
+  const cerrarMenuRef = useRef(null);
   const cerrarMenu = () => setMenuAbierto(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 850px)');
+    const actualizar = () => { setEsMovil(media.matches); setMenuAbierto(false); };
+    media.addEventListener('change', actualizar);
+    return () => media.removeEventListener('change', actualizar);
+  }, []);
+  useEffect(() => {
+    if (!menuAbierto || !esMovil) return;
+    cerrarMenuRef.current?.focus();
+    const escape = (event) => {
+      if (event.key === 'Escape') { setMenuAbierto(false); abrirMenuRef.current?.focus(); }
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [menuAbierto, esMovil]);
 
   const manejarCerrarSesion = () => {
     cerrarSesion();
     navigate('/login', { replace: true });
   };
 
-  const iniciales = usuario?.nombreCompleto?.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase() || 'U';
 
   return (
     <div className={`layout ${sidebarColapsado ? 'layout--collapsed' : ''}`}>
@@ -42,17 +61,18 @@ function MainLayout() {
       />
 
       {/* Menú lateral izquierdo */}
-      <aside className={`sidebar ${menuAbierto ? 'sidebar--open' : ''} ${sidebarColapsado ? 'sidebar--collapsed' : ''}`}>
+      <aside inert={esMovil && !menuAbierto ? true : undefined} className={`sidebar ${menuAbierto ? 'sidebar--open' : ''} ${sidebarColapsado ? 'sidebar--collapsed' : ''}`}>
         <div>
           <div className="sidebar__header">
             <BrandLogo className="sidebar__brand" />
 
-            <button type="button" className="sidebar__collapse-btn" onClick={() => setSidebarColapsado((actual) => !actual)} aria-label={sidebarColapsado ? 'Expandir menú lateral' : 'Contraer menú lateral'} title={sidebarColapsado ? 'Expandir menú' : 'Contraer menú'}>
+            <button type="button" className="sidebar__collapse-btn" onClick={() => setSidebarColapsado((actual) => !actual)} aria-expanded={!sidebarColapsado} aria-label={sidebarColapsado ? 'Expandir menú lateral' : 'Contraer menú lateral'} title={sidebarColapsado ? 'Expandir menú' : 'Contraer menú'}>
               <ChevronLeft size={17} />
             </button>
 
             <button
               type="button"
+              ref={cerrarMenuRef}
               className="sidebar__close-btn"
               onClick={cerrarMenu}
               aria-label="Cerrar menú"
@@ -62,7 +82,6 @@ function MainLayout() {
           </div>
 
           <nav className="sidebar__nav" aria-label="Navegación principal">
-            <span className="sidebar__section-label">PLANTA</span>
 
             <NavLink
               to="/inicio"
@@ -124,7 +143,6 @@ function MainLayout() {
             </NavLink>}
 
             {usuario?.rol === 'ADMINISTRADOR' && <>
-              <span className="sidebar__section-label sidebar__section-label--secondary">ADMINISTRACIÓN</span>
               <NavLink
               to="/mantenimientos"
               onClick={cerrarMenu}
@@ -149,17 +167,20 @@ function MainLayout() {
         </div>
 
         <div className="sidebar__footer">
-          <div className="sidebar__profile"><span className="sidebar__avatar">{iniciales}</span><div className="sidebar__profile-copy"><b>{usuario?.nombreCompleto || 'Usuario'}</b><small>{usuario?.rol === 'ADMINISTRADOR' ? 'Jefe de planta' : usuario?.rol === 'TECNICO' ? 'Técnico' : 'Operador'}</small></div><span className="sidebar__online" title="Sesión activa" /></div>
+          <UserMenu usuario={usuario} empresa={empresaActual} onLogout={manejarCerrarSesion} visible={!esMovil || menuAbierto} />
           <div className="sidebar__footer-brand"><BrandLogo variant="wordmark" /></div>
         </div>
       </aside>
 
       {/* Columna derecha: Topbar + Contenido */}
       <div className="layout__main">
+        <div className="topbar-frame">
         <header className="topbar">
           <div className="topbar__left">
             <button
               type="button"
+              ref={abrirMenuRef}
+              aria-expanded={menuAbierto}
               className="topbar__menu-btn"
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú"
@@ -170,23 +191,12 @@ function MainLayout() {
           </div>
 
           {/* La empresa activa proviene del perfil autenticado, nunca de una selección local. */}
-          <div className="topbar__actions">
-            <div className="topbar__empresa">
-              <Building2 size={16} className="topbar__empresa-icon" />
-              <span className="topbar__empresa-label">{empresaActual?.nombre || 'Empresa'}</span>
-            </div>
-
-            <button
-              type="button"
-              className="topbar__logout"
-              onClick={manejarCerrarSesion}
-              title="Cerrar sesión"
-            >
-              <LogOut size={16} />
-              <span>Cerrar sesión</span>
-            </button>
-          </div>
+          {usuario?.rol !== 'SUPER_ADMIN' && <div className="topbar__empresa" title={empresaActual?.nombre || 'Empresa no disponible'}>
+            <span className="topbar__empresa-mark"><Building2 size={18} /></span>
+            <div><small>Tu empresa</small><span className="topbar__empresa-label">{empresaActual?.nombre || 'Empresa no disponible'}</span></div>
+          </div>}
         </header>
+        </div>
 
         <main className="layout__content">
           <Outlet />

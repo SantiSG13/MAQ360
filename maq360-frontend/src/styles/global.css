@@ -10,6 +10,7 @@
 */
 
 @import './variables.css';
+@import './ambient.css';
 
 /* ---- Reset básico ---- */
 *,
@@ -33,11 +34,8 @@ body {
   font-family: var(--font-family);
   font-size: var(--font-size-base);
   color: var(--color-white);
-  background:
-    radial-gradient(ellipse 38rem 28rem at 4% 13%, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 72%),
-    radial-gradient(ellipse 31rem 25rem at 92% 6%, color-mix(in srgb, var(--color-accent) 15%, transparent), transparent 72%),
-    radial-gradient(ellipse 42rem 28rem at 70% 102%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%),
-    linear-gradient(145deg, #04070d 0%, #080b13 46%, #050810 100%);
+  background: var(--ambient-quiet);
+  background-attachment: fixed;
   line-height: 1.6;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;

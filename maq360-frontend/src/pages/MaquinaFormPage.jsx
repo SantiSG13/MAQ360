@@ -7,10 +7,11 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, Cog, Factory, Fingerprint, Pencil, Plus, Save } from 'lucide-react';
 import { useEmpresa } from '../context/EmpresaContext';
 import { maquinaService } from '../services/maquinaService';
 import './MaquinaFormPage.css';
+import '../styles/MachineryUI.css';
 
 const ESTADO_INICIAL = {
   codigoInterno: '',
@@ -133,18 +134,18 @@ function MaquinaFormPage() {
   }
 
   return (
-    <section>
+    <section className="machinery-page machine-form-page">
       <div className="page-header">
-        <div>
+        <div className="machine-form-heading"><span className="machine-identification__icon">{esEdicion ? <Pencil size={21}/> : <Plus size={21}/>}</span><div>
           <h1 className="page-header__title">
-            {esEdicion ? 'Editar Máquina' : 'Registrar Nueva Máquina'}
+            {esEdicion ? 'Editar máquina' : 'Registrar máquina'}
           </h1>
           <p className="page-header__subtitle">
             {esEdicion
-              ? 'Actualiza los datos técnicos y administrativos del activo.'
+              ? `${form.codigoInterno} · ${form.nombre}`
               : 'Completa la ficha técnica para incorporar el equipo a MAQ360.'}
           </p>
-        </div>
+        </div></div>
 
         <Link to="/maquinas" className="btn btn--secondary">
           <ArrowLeft size={16} />
@@ -153,9 +154,25 @@ function MaquinaFormPage() {
       </div>
 
       <form className="form-card" onSubmit={manejarEnvio} noValidate>
-        {errorGeneral && <div className="form-alert">{errorGeneral}</div>}
+        {errorGeneral && <div className="form-alert" role="alert">{errorGeneral}</div>}
 
-        <div className="form-grid">
+        <fieldset className="machine-form-section"><legend><Fingerprint size={17}/>Identificación del activo</legend><p>Información básica de la maquinaria</p><div className="form-grid">
+          <div className="form-group">
+            <label htmlFor="nombre" className="form-label">
+              Nombre de la Máquina<span className="form-required">*</span>
+            </label>
+            <input
+              id="nombre"
+              name="nombre"
+              type="text"
+              className={`form-input ${fieldErrors.nombre ? 'form-input--error' : ''}`}
+              placeholder="Ej: Torno Paralelo CNC"
+              value={form.nombre}
+              onChange={manejarCambio}
+            />
+            {fieldErrors.nombre && <span className="form-error">{fieldErrors.nombre}</span>}
+          </div>
+
           <div className="form-group">
             <label htmlFor="codigoInterno" className="form-label">
               Código Interno<span className="form-required">*</span>
@@ -174,22 +191,8 @@ function MaquinaFormPage() {
             )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="nombre" className="form-label">
-              Nombre de la Máquina<span className="form-required">*</span>
-            </label>
-            <input
-              id="nombre"
-              name="nombre"
-              type="text"
-              className={`form-input ${fieldErrors.nombre ? 'form-input--error' : ''}`}
-              placeholder="Ej: Torno Paralelo CNC"
-              value={form.nombre}
-              onChange={manejarCambio}
-            />
-            {fieldErrors.nombre && <span className="form-error">{fieldErrors.nombre}</span>}
-          </div>
-
+        </div></fieldset>
+        <fieldset className="machine-form-section"><legend><Cog size={17}/>Información técnica</legend><p>Fabricante y características del equipo</p><div className="form-grid">
           <div className="form-group">
             <label htmlFor="marca" className="form-label">
               Marca<span className="form-required">*</span>
@@ -257,6 +260,8 @@ function MaquinaFormPage() {
             )}
           </div>
 
+        </div></fieldset>
+        <fieldset className="machine-form-section"><legend><Factory size={17}/>Información operativa</legend><p>Ubicación, adquisición y criticidad</p><div className="form-grid">
           <div className="form-group">
             <label htmlFor="ubicacion" className="form-label">
               Ubicación en Planta<span className="form-required">*</span>
@@ -338,9 +343,10 @@ function MaquinaFormPage() {
               onChange={manejarCambio}
             />
           </div>
-        </div>
+        </div></fieldset>
 
         <div className="form-actions">
+          <small className="machine-required-note">* Campos obligatorios</small>
           <Link to="/maquinas" className="btn btn--secondary">
             Cancelar
           </Link>

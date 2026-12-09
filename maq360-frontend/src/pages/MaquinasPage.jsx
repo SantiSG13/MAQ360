@@ -9,7 +9,9 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Eye, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Cog, MapPin, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import MachineActions from '../components/MachineActions';
+import '../styles/MachineryUI.css';
 import StatusBadge from '../components/StatusBadge';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useMaquinas } from '../hooks/useMaquinas';
@@ -25,6 +27,7 @@ function MaquinasPage() {
 
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('TODOS');
+  const [criticidadFiltro, setCriticidadFiltro] = useState('TODAS');
   const [actualizandoId, setActualizandoId] = useState(null);
   const [errorAccion, setErrorAccion] = useState(null);
   const [eliminandoId, setEliminandoId] = useState(null);
@@ -46,12 +49,13 @@ function MaquinasPage() {
       maquina.codigoInterno.toLowerCase().includes(texto) ||
       maquina.nombre.toLowerCase().includes(texto) ||
       maquina.marca.toLowerCase().includes(texto) ||
-      maquina.ubicacion.toLowerCase().includes(texto);
+      maquina.ubicacion.toLowerCase().includes(texto) ||
+      [maquina.modelo, maquina.anioFabricacion].join(' ').toLowerCase().includes(texto);
 
     const coincideEstado =
       filtroEstado === 'TODOS' || maquina.estadoOperativo === filtroEstado;
 
-    return coincideTexto && coincideEstado;
+    return coincideTexto && coincideEstado && (criticidadFiltro === 'TODAS' || maquina.criticidad === criticidadFiltro);
   });
 
   const manejarCambioEstado = async (maquinaId, nuevoEstado) => {
@@ -83,12 +87,12 @@ function MaquinasPage() {
   };
 
   return (
-    <section>
+    <section className="machinery-page">
       <div className="page-header">
         <div>
-          <h1 className="page-header__title">Maquinaria Industrial</h1>
+          <h1 className="page-header__title">Maquinaria</h1>
           <p className="page-header__subtitle">
-            Activos registrados en <strong>{empresaActual.nombre}</strong>
+            Activos registrados en <strong>{empresaActual?.nombre}</strong>
           </p>
         </div>
 
@@ -98,14 +102,16 @@ function MaquinasPage() {
         </Link>}
       </div>
 
+      {!loading && !error && <div className="machine-overview" aria-label="Resumen de inventario"><span><Cog size={17}/><b>{maquinas.length}</b> activos registrados</span>{[['OPERATIVA','Operativas'],['EN_ESPERA_MANTENIMIENTO','En espera'],['EN_MANTENIMIENTO','En mantenimiento'],['FUERA_DE_SERVICIO','Fuera de servicio']].map(([estado,label])=><span key={estado} className={'machine-overview--'+estado.toLowerCase()}><b>{maquinas.filter(item=>item.estadoOperativo===estado).length}</b>{label}</span>)}</div>}
       {/* Filtros de búsqueda */}
       <div className="filters-bar">
         <div className="search-box">
           <Search size={17} className="search-box__icon" />
           <input
             type="text"
+            aria-label="Buscar maquinaria"
             className="search-box__input"
-            placeholder="Buscar por código, nombre, marca o ubicación..."
+            placeholder="Buscar por activo, código, modelo o ubicación…"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
@@ -123,6 +129,7 @@ function MaquinasPage() {
             <option value="EN_MANTENIMIENTO">En mantenimiento</option>
           <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
         </select>
+        <select className="filter-select" aria-label="Filtrar por criticidad" value={criticidadFiltro} onChange={event=>setCriticidadFiltro(event.target.value)}><option value="TODAS">Todas las criticidades</option><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option></select>
       </div>
 
       {errorAccion && (
@@ -131,6 +138,7 @@ function MaquinasPage() {
         </div>
       )}
 
+      {!loading && !error && <p className="machine-result-count" role="status">{maquinasFiltradas.length} de {maquinas.length} activos coinciden</p>}
       {loading ? (
         <div className="state-card">Cargando maquinaria...</div>
       ) : error ? (
@@ -156,37 +164,30 @@ function MaquinasPage() {
           <table className="machines-table">
             <thead>
               <tr>
-                <th>Código</th>
-                <th>Máquina</th>
+                <th>Identificación del activo</th>
                 <th>Ubicación</th>
                 <th>Criticidad</th>
-                {esJefe && <th>Estado Actual</th>}
-                {esJefe && <th>Cambiar Estado</th>}
+                {esJefe && <th>Estado operativo</th>}
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
               {maquinasFiltradas.map((maquina) => (
                 <tr key={maquina.id}>
-                  <td>
+                  <td><div className="machine-identification"><span className="machine-identification__icon"><Cog size={19}/></span><div>
                     <span className="machine-code">{maquina.codigoInterno}</span>
-                  </td>
-                  <td>
                     <div className="machine-name">{maquina.nombre}</div>
                     <div className="machine-sub">
                       {maquina.marca} · {maquina.modelo} ({maquina.anioFabricacion})
-                    </div>
+                    </div></div></div>
                   </td>
-                  <td>{maquina.ubicacion}</td>
+                  <td><span className="machine-location"><MapPin size={14}/>{maquina.ubicacion}</span></td>
                   <td>
                     <StatusBadge value={maquina.criticidad} />
                   </td>
                   {esJefe && <td>
-                    <StatusBadge value={maquina.estadoOperativo} />
-                  </td>}
-                  {esJefe && <td>
                     <select
-                      className="status-select"
+                      className={'status-select machine-state--'+maquina.estadoOperativo.toLowerCase()}
                       value={maquina.estadoOperativo}
                       disabled={actualizandoId === maquina.id}
                       onChange={(e) => manejarCambioEstado(maquina.id, e.target.value)}
@@ -199,28 +200,7 @@ function MaquinasPage() {
                     </select>
                   </td>}
                   <td>
-                    <div className="table-actions">
-                      {(esJefe || usuario?.rol === 'TECNICO' || usuario?.rol === 'OPERARIO') && <Link
-                        to={`/maquinas/${maquina.id}`}
-                        className="icon-btn"
-                        title="Ver detalle"
-                        aria-label={`Ver detalles de ${maquina.nombre}`}
-                      >
-                        <Eye size={16} />
-                      </Link>}
-                      {esJefe && <Link
-                        to={`/maquinas/${maquina.id}/editar`}
-                        className="icon-btn"
-                        title="Editar máquina"
-                      >
-                        <Pencil size={16} />
-                      </Link>}
-                      {esJefe && <button type="button" className="icon-btn icon-btn--danger" title="Eliminar máquina"
-                        aria-label={`Eliminar máquina ${maquina.nombre}`} disabled={eliminandoId === maquina.id}
-                        onClick={() => setMaquinaPorEliminar(maquina)}>
-                        <Trash2 size={16} />
-                      </button>}
-                    </div>
+                    <MachineActions maquina={maquina} esJefe={esJefe} puedeVer={esJefe || usuario?.rol === 'TECNICO' || usuario?.rol === 'OPERARIO'} disabled={eliminandoId === maquina.id} onDelete={setMaquinaPorEliminar}/>
                   </td>
                 </tr>
               ))}
