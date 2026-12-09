@@ -19,6 +19,13 @@ public class OrdenTrabajo {
     private EstadoOrdenTrabajo estado;
     private LocalDate fechaInicio;
     private LocalDate fechaLimite;
+    private SeguimientoMantenimiento seguimiento = SeguimientoMantenimiento.vacio();
+    private UUID mantenimientoAnteriorId;
+    public UUID getMantenimientoAnteriorId(){ return mantenimientoAnteriorId; }
+    public void restaurarMantenimientoAnterior(UUID id){
+        if(this.id.equals(id) || mantenimientoAnteriorId!=null && !mantenimientoAnteriorId.equals(id)) throw new IllegalArgumentException("Vínculo de continuación inválido.");
+        mantenimientoAnteriorId=id;
+    }
     private String informe;
     private String comentarioRevision;
     private String materialesUsados;
@@ -103,6 +110,16 @@ public class OrdenTrabajo {
         if (estado == EstadoOrdenTrabajo.COMPLETADA || estado == EstadoOrdenTrabajo.CANCELADA)
             throw new IllegalArgumentException("Una orden finalizada no se puede cancelar.");
         this.estado = EstadoOrdenTrabajo.CANCELADA;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public SeguimientoMantenimiento getSeguimiento() { return seguimiento; }
+    public void restaurarSeguimiento(SeguimientoMantenimiento valor) { seguimiento = Objects.requireNonNull(valor); }
+
+    public void guardarAvances(String texto, String materiales) {
+        if (estado != EstadoOrdenTrabajo.EN_PROGRESO) throw new IllegalArgumentException("Solo puedes editar un informe en progreso.");
+        this.informe = texto;
+        this.materialesUsados = materiales;
         this.updatedAt = LocalDateTime.now();
     }
 

@@ -32,13 +32,19 @@ public class OrdenTrabajoJpaAdapter implements OrdenTrabajoRepositoryPort {
         return repository.findForUser(empresaId, usuarioId).stream().map(this::toDomain).toList();
     }
     private OrdenTrabajoEntity toEntity(OrdenTrabajo o) {
-        return new OrdenTrabajoEntity(o.getId(), o.getEmpresaId(), o.getMaquinaId(), o.getAsignadoAId(), o.getCreadoPorId(),
+        var entity = new OrdenTrabajoEntity(o.getId(), o.getEmpresaId(), o.getMaquinaId(), o.getAsignadoAId(), o.getCreadoPorId(),
                 o.getTipo(), o.getTitulo(), o.getDescripcion(), o.getPrioridad(), o.getEstado(), o.getFechaInicio(), o.getFechaLimite(),
                 o.getInforme(), o.getComentarioRevision(), o.getCreatedAt(), o.getUpdatedAt(), o.getCompletedAt(), o.getMaterialesUsados());
+        entity.setSeguimiento(o.getSeguimiento());
+        entity.setMantenimientoAnteriorId(o.getMantenimientoAnteriorId());
+        return entity;
     }
     private OrdenTrabajo toDomain(OrdenTrabajoEntity e) {
-        return OrdenTrabajo.reconstituir(e.getId(), e.getEmpresaId(), e.getMaquinaId(), e.getAsignadoAId(), e.getCreadoPorId(),
+        var orden = OrdenTrabajo.reconstituir(e.getId(), e.getEmpresaId(), e.getMaquinaId(), e.getAsignadoAId(), e.getCreadoPorId(),
                 e.getTipo(), e.getTitulo(), e.getDescripcion(), e.getPrioridad(), e.getEstado(), e.getFechaInicio(), e.getFechaLimite(),
                 e.getInforme(), e.getComentarioRevision(), e.getCreatedAt(), e.getUpdatedAt(), e.getCompletedAt(), e.getMaterialesUsados());
+        orden.restaurarSeguimiento(e.getSeguimiento());
+        orden.restaurarMantenimientoAnterior(e.getMantenimientoAnteriorId());
+        return orden;
     }
 }

@@ -14,6 +14,7 @@ import java.util.UUID;
         @Index(name = "idx_ordenes_asignado_estado", columnList = "asignado_a_id,estado")
 })
 public class OrdenTrabajoEntity {
+    @Embedded private SeguimientoMantenimientoEmbebido seguimiento = new SeguimientoMantenimientoEmbebido(com.maq360.domain.model.SeguimientoMantenimiento.vacio());
     @Id @Column(nullable = false, updatable = false) private UUID id;
     @Column(name = "empresa_id", nullable = false, updatable = false) private UUID empresaId;
     @Column(name = "maquina_id") private UUID maquinaId;
@@ -33,6 +34,9 @@ public class OrdenTrabajoEntity {
     @Column(name = "updated_at", nullable = false) private LocalDateTime updatedAt;
     @Column(name = "completed_at") private LocalDateTime completedAt;
 
+    @Column(name="mantenimiento_anterior_id") private UUID mantenimientoAnteriorId;
+    public UUID getMantenimientoAnteriorId(){return mantenimientoAnteriorId;}
+    public void setMantenimientoAnteriorId(UUID id){mantenimientoAnteriorId=id;}
     protected OrdenTrabajoEntity() {}
     public OrdenTrabajoEntity(UUID id, UUID empresaId, UUID maquinaId, UUID asignadoAId, UUID creadoPorId,
                               TipoOrdenTrabajo tipo, String titulo, String descripcion, PrioridadOrdenTrabajo prioridad,
@@ -44,6 +48,10 @@ public class OrdenTrabajoEntity {
         this.createdAt=createdAt; this.updatedAt=updatedAt; this.completedAt=completedAt;
         this.materialesUsados=materialesUsados;
     }
+    public com.maq360.domain.model.SeguimientoMantenimiento getSeguimiento() {
+        return seguimiento == null ? com.maq360.domain.model.SeguimientoMantenimiento.vacio() : seguimiento.dominio();
+    }
+    public void setSeguimiento(com.maq360.domain.model.SeguimientoMantenimiento s) { seguimiento = new SeguimientoMantenimientoEmbebido(s); }
     public UUID getId(){return id;} public UUID getEmpresaId(){return empresaId;} public UUID getMaquinaId(){return maquinaId;}
     public UUID getAsignadoAId(){return asignadoAId;} public UUID getCreadoPorId(){return creadoPorId;}
     public TipoOrdenTrabajo getTipo(){return tipo;} public String getTitulo(){return titulo;} public String getDescripcion(){return descripcion;}

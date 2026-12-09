@@ -197,6 +197,8 @@ public class Maquina {
     /**
      * Pone la máquina en estado de mantenimiento técnico.
      */
+    public void ponerEnEsperaMantenimiento() { this.estadoOperativo = EstadoOperativo.EN_ESPERA_MANTENIMIENTO; this.updatedAt = LocalDateTime.now(); }
+
     public void ponerEnMantenimiento() {
         this.estadoOperativo = EstadoOperativo.EN_MANTENIMIENTO;
         this.updatedAt = LocalDateTime.now();

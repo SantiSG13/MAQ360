@@ -21,6 +21,7 @@ public interface MaquinaRepositoryPort {
     Maquina guardar(Maquina maquina);
 
     void eliminar(UUID id);
+    boolean tieneProgramaciones(UUID empresaId, UUID maquinaId);
 
     Optional<Maquina> buscarParaActualizar(UUID id, UUID empresaId);
 

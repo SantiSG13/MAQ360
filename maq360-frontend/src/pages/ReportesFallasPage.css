@@ -230,16 +230,6 @@
 .reportes-metadatos dd { color: var(--color-white); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .report-urgency--alta, .failure-priority--alta { color: var(--color-warning) !important; }
 .report-urgency--urgente, .failure-priority--urgente { color: var(--color-danger-light) !important; }
-.report-reference { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; vertical-align: middle; }
-.report-reference > button {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 28px; border-radius: 5px;
-  padding: 2px 5px; border: 1px solid transparent; background: transparent;
-  color: var(--color-gray); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer;
-}
-.report-reference > button:hover { color: var(--color-accent-highlight); }
-.report-reference summary { color: var(--color-gray); font-size: 10px; cursor: pointer; }
-.report-reference details[open] { flex-basis: 100%; }
-.report-reference code { display: block; overflow-wrap: anywhere; color: var(--color-accent-highlight); font-size: 11px; margin-top: 5px; }
 .report-maintenance { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-gray); }
 .report-maintenance > svg { color: var(--color-accent-highlight); }
 .report-maintenance > a { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--color-accent-highlight); font-size: 12px; min-height: 30px; }
@@ -304,17 +294,7 @@
 .failure-review { display: grid; gap: 12px; }
 .failure-review > div { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.report-loading { display: grid; gap: 14px; }
-.report-skeleton { display: flex; gap: 16px; padding: 22px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--report-surface); }
-.report-skeleton > i { width: 42px; height: 42px; flex: none; border-radius: 10px; }
-.report-skeleton > div { flex: 1; display: grid; gap: 12px; }
-.report-skeleton span { display: block; height: 12px; border-radius: 4px; }
-.report-skeleton span:first-child { width: 35%; height: 17px; }
-.report-skeleton span:last-child { width: 65%; }
-.report-skeleton i, .report-skeleton span { background: color-mix(in srgb, var(--color-gray) 12%, transparent); animation: report-skeleton-pulse 1.3s ease-in-out infinite alternate; }
 .report-refreshing { animation: report-spin .9s linear infinite; }
-.report-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@keyframes report-skeleton-pulse { to { opacity: .35; } }
 @keyframes report-spin { to { transform: rotate(360deg); } }
 @keyframes report-card-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 

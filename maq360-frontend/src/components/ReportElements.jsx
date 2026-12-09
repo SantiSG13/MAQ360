@@ -1,3 +1,4 @@
+import './ReportElements.css';
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
@@ -22,11 +23,11 @@ export function ReportReference({ value, label = 'Referencia' }) {
   </span>;
 }
 
-export function ReportLoading() {
-  return <div className="report-loading" role="status" aria-label="Cargando reportes">
+export function ReportLoading({ label = 'Cargando reportes' }) {
+  return <div className="report-loading" role="status" aria-label={label}>
     {[0, 1, 2].map((key) => <div className="report-skeleton" key={key} aria-hidden="true">
       <i /><div><span /><span /><span /></div>
     </div>)}
-    <span className="report-sr-only">Cargando reportes…</span>
+    <span className="report-sr-only">{label}…</span>
   </div>;
 }

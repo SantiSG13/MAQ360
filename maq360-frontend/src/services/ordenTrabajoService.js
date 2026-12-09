@@ -1,6 +1,11 @@
 import { apiRequest } from './apiClient';
 
 export const ordenTrabajoService = {
+  async continuar(id,datos){const r=await apiRequest('/ordenes/'+id+'/intervencion/continuaciones',{method:'POST',body:datos});return r.data;},
+  async intervenir(id, datos) {
+    const response = await apiRequest('/ordenes/' + id + '/intervencion', { method: 'PATCH', body: datos });
+    return response.data;
+  },
   async listar() {
     const response = await apiRequest('/ordenes', { method: 'GET' });
     return response.data;

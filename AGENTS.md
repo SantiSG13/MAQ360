@@ -51,3 +51,9 @@ Estas instrucciones aplican a todo el repositorio. Consulta [README.md](README.m
 - Antes de arrancar Spring o ejecutar la prueba de contexto, confirma que el destino es una base de desarrollo o pruebas autorizada. La configuración actual permite que Hibernate actualice el esquema.
 - Verifica según el alcance. Si cambia un permiso, comprueba roles permitidos y denegados y el acceso entre dos empresas. Si cambian órdenes u horarios, considera transiciones, casos límite y concurrencia.
 - Al finalizar, informa los archivos modificados, las decisiones tomadas, las pruebas ejecutadas y sus resultados, y los riesgos o comprobaciones pendientes. No presentes inspección estática como ejecución de pruebas.
+
+### Ciclo técnico de mantenimiento
+
+- El único informe se guarda como borrador solo en EN_PROGRESO. Enviar exige resultado explícito COMPLETO o INCOMPLETO, con explicación de pendientes si es incompleto. EN_REVISION impide editar. La devolución conserva informe, materiales, plazo e historial de revisiones.
+- Aprobar el informe no reactiva maquinaria. El regreso a OPERATIVA requiere al jefe y ausencia de intervenciones abiertas; cada mantenimiento aprobado incompleto bloquea la reactivación hasta una continuación vinculada aprobada completa; una orden independiente o una cancelación no lo resuelve. No generar órdenes ni reasignar operarios automáticamente.
+- Mantén el bloqueo de orden → persona → máquina del ciclo técnico y comprueba la versión del informe en cada acción. No uses el contrato legado para eludir el resultado o la revisión. No arranques MAQ-008.4 contra Supabase antes de su migración específica autorizada y un respaldo actual recuperable.

@@ -1,0 +1,5 @@
+.maintenance-disclosure { display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .2s ease; }
+.maintenance-disclosure.is-open { grid-template-rows:1fr;opacity:1; }
+.maintenance-disclosure__clip { min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .24s; }
+.maintenance-disclosure.is-open>.maintenance-disclosure__clip { visibility:visible;transition:none; }
+@media(prefers-reduced-motion:reduce) { .maintenance-disclosure,.maintenance-disclosure__clip { transition:none; } }

@@ -61,7 +61,7 @@ public class OrdenTrabajoService implements GestionarOrdenesTrabajoUseCase {
                 c.tipo(), c.titulo(), c.descripcion(), prioridad, c.tipo() == TipoOrdenTrabajo.MANTENIMIENTO ? c.fechaInicio() : null, fechaLimite));
     }
 
-    private LocalDate fechaEnCincoDiasHabiles(LocalDate fechaInicio) {
+    static LocalDate fechaEnCincoDiasHabiles(LocalDate fechaInicio) {
         if (fechaInicio == null) throw new IllegalArgumentException("Selecciona la fecha de inicio del mantenimiento.");
         LocalDate fecha = fechaInicio;
         int diasHabiles = 0;

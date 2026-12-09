@@ -22,9 +22,10 @@ import java.util.UUID;
 @RequestMapping("/api/v1/ordenes")
 public class OrdenTrabajoController {
     private final GestionarOrdenesTrabajoUseCase useCase;
+    private final com.maq360.application.service.CicloMantenimientoService ciclo;
 
-    public OrdenTrabajoController(GestionarOrdenesTrabajoUseCase useCase) {
-        this.useCase = useCase;
+    public OrdenTrabajoController(GestionarOrdenesTrabajoUseCase useCase, com.maq360.application.service.CicloMantenimientoService ciclo) {
+        this.useCase = useCase; this.ciclo = ciclo;
     }
 
     @GetMapping
@@ -41,6 +42,7 @@ public class OrdenTrabajoController {
                                                                      @Valid @RequestBody CrearOrdenTrabajoRequest r) {
         var orden = useCase.crear(new CrearOrdenCommand(p.empresaId(), p.id(), r.maquinaId(), r.empleadoId(),
                 r.tipo(), r.titulo(), r.descripcion(), r.prioridad(), r.fechaInicio(), r.fechaLimite()));
+        if (orden.getTipo() == com.maq360.domain.model.TipoOrdenTrabajo.MANTENIMIENTO) ciclo.reservarNueva(orden);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Orden asignada", OrdenTrabajoResponse.fromDomain(orden)));
     }
 
@@ -59,6 +61,7 @@ public class OrdenTrabajoController {
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> cambiarEstado(@AuthenticationPrincipal UsuarioPrincipal p,
                                                                             @PathVariable UUID id,
                                                                             @Valid @RequestBody ActualizarOrdenRequest r) {
+        verificarFlujoLegado(p,id);
         if (r.estado() != EstadoOrdenTrabajo.EN_PROGRESO && r.estado() != EstadoOrdenTrabajo.BLOQUEADA
                 && r.estado() != EstadoOrdenTrabajo.EN_REVISION)
             throw new IllegalArgumentException("El empleado puede iniciar, bloquear o enviar a revisión una orden.");
@@ -71,6 +74,7 @@ public class OrdenTrabajoController {
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> revisar(@AuthenticationPrincipal UsuarioPrincipal p,
                                                                        @PathVariable UUID id,
                                                                        @Valid @RequestBody RevisionOrdenRequest r) {
+        verificarFlujoLegado(p,id);
         return ok(r.aprobado() ? "Trabajo aprobado" : "Trabajo devuelto para correcciones",
                 useCase.resolverRevision(p.empresaId(), id, r.aprobado(), r.comentario()));
     }
@@ -80,6 +84,11 @@ public class OrdenTrabajoController {
     @Transactional
     public ResponseEntity<ApiResponse<OrdenTrabajoResponse>> cancelar(@AuthenticationPrincipal UsuarioPrincipal p, @PathVariable UUID id) {
         return ok("Orden cancelada", useCase.cancelar(p.empresaId(), id));
+    }
+
+    private void verificarFlujoLegado(UsuarioPrincipal p, UUID id) {
+        if(useCase.listar(p.empresaId(),p.id(),p.rol()).stream().anyMatch(o -> o.getId().equals(id) && o.getTipo()==com.maq360.domain.model.TipoOrdenTrabajo.MANTENIMIENTO))
+            throw new IllegalArgumentException("Utiliza el espacio de intervención para guardar, enviar o revisar este mantenimiento.");
     }
 
     private ResponseEntity<ApiResponse<OrdenTrabajoResponse>> ok(String message, OrdenTrabajo orden) {

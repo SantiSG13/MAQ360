@@ -167,6 +167,11 @@ public class MaquinaService implements
             throw new IllegalArgumentException("La máquina tiene un mantenimiento pendiente o activo. Finaliza su revisión antes de reactivarla.");
         }
 
+        if (nuevoEstado == EstadoOperativo.OPERATIVA) {
+            var historial=ordenes.listarPorEmpresa(empresaId);
+            if(historial.stream().anyMatch(o->maquinaId.equals(o.getMaquinaId()) && com.maq360.domain.model.ContinuidadMantenimiento.incompletoAprobado(o) && !com.maq360.domain.model.ContinuidadMantenimiento.resuelto(o,historial)))
+                throw new IllegalArgumentException("Hay trabajos incompletos sin resolver. Programa su continuación antes de reactivar.");
+        }
         switch (nuevoEstado) {
             case OPERATIVA -> maquina.reactivarOperacion();
             case EN_ESPERA_MANTENIMIENTO -> throw new IllegalArgumentException("Usa la conversión de un reporte para programar una máquina en espera.");

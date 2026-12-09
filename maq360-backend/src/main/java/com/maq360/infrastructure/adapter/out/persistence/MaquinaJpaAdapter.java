@@ -35,6 +35,8 @@ public class MaquinaJpaAdapter implements MaquinaRepositoryPort {
         this.reportes = reportes;
     }
 
+    @Override public boolean tieneProgramaciones(UUID empresa, UUID maquina) { return programaciones.existsByEmpresaIdAndMaquinaId(empresa,maquina); }
+
     @Override
     public Maquina guardar(Maquina maquina) {
         MaquinaEntity entity = toEntity(maquina);
