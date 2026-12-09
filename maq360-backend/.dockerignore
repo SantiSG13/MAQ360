@@ -1,0 +1,8 @@
+**/.env*
+**/*.dump
+**/*.log
+**/*.conf
+target/
+.git/
+sql/
+src/test/
